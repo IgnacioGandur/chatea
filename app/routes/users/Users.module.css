@@ -3,9 +3,15 @@
     flex-direction: column;
     padding: 0;
 
+    .optionsList {
+        background-color: transparent;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        list-style-type: none;
+    }
+
     .usersContainer {
-        display: flex;
-        flex-direction: column;
+        overflow-y: auto;
 
         .buttonsSection {
             display: flex;
@@ -58,6 +64,13 @@
                 align-items: center;
                 gap: var(--size-2);
             }
+        }
+
+        .sentinel {
+            align-self: stretch;
+            min-height: 10px;
+            height: 100%;
+            flex: 1;
         }
     }
 }

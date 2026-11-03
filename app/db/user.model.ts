@@ -1,5 +1,6 @@
 import prisma from "./prisma";
 import {
+    type Prisma,
     PrismaClient,
     type User as UserType,
 } from "../../generated/prisma/client";
@@ -7,13 +8,65 @@ import type {
     GetUserPublicProfileByUsername,
     UserProfileStats,
     UserOmitPassword,
+    UsersPage,
 } from "./user.types";
+
+const pageSize = 40;
 
 class User {
     prisma: PrismaClient;
 
     constructor(prisma: PrismaClient) {
         this.prisma = prisma;
+    }
+
+    async getUsersPage(
+        username: string,
+        filter: string,
+        cursor: number | undefined,
+    ): Promise<UsersPage> {
+        const rows = await this.prisma.user.findMany({
+            ...(username
+                ? {
+                      where: {
+                          username: {
+                              contains: username.trim(),
+                              mode: "insensitive",
+                          },
+                      },
+                  }
+                : {}),
+            take: pageSize + 1,
+            ...(cursor !== undefined && {
+                cursor: {
+                    id: cursor,
+                },
+                skip: 1,
+            }),
+            orderBy: {
+                ...(filter === "asc" || filter === "desc"
+                    ? {
+                          joinedOn: filter,
+                      }
+                    : {
+                          id: "desc",
+                      }),
+            },
+            omit: {
+                password: true,
+            },
+        });
+
+        // If rows is greater than pageSize due to the +1 from take, there are more users.
+        const hasMoreUsers = rows.length > pageSize;
+
+        // If there are more users, cut the extra one, otherwise, send all the users.
+        const page = hasMoreUsers ? rows.slice(0, pageSize) : rows;
+
+        return {
+            users: page,
+            nextCursor: hasMoreUsers ? page[page.length - 1].id : null,
+        };
     }
 
     async create(

@@ -26,8 +26,6 @@ import CustomPageLoader from "~/components/custom-page-loader/CustomPageLoader";
 import LoaderErrorElement from "~/components/loader-error-element/LoaderErrorElement";
 import EmptySection from "~/components/empty-section/EmptySection";
 import Popover from "~/components/popover/Popover";
-// import CustomInput from "~/components/custom-input/CustomInput";
-// import PillButton from "~/components/pill-button/PillButton";
 import ValidationErrors from "~/components/validation-errors/ValidationErrors";
 
 // DB
@@ -48,6 +46,9 @@ import validateLeavingOrJoiningGroup from "~/validators/validateLeavingOrJoining
 import GroupsGrid from "./GroupsGrid";
 import { getLoggedUserId } from "~/utils/getLoggedUserId";
 import { groupFilters, type GroupFilter } from "~/db/groupFilters";
+import FilteringSection from "~/components/filtering-section/FilteringSection";
+import FilteringForm from "~/components/filtering-form/FilteringForm";
+import FilteringClear from "~/components/filtering-clear/FilteringClear";
 
 export function meta({}: Route.MetaArgs) {
     return [
@@ -256,10 +257,12 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
         },
     ];
 
-    const showFilteringByText =
-        title || (filter && groupFilters.includes(filter));
+    const showFilteringByText = !!(
+        title ||
+        (filter && groupFilters.includes(filter))
+    );
 
-    let filteringByText: string | undefined = undefined;
+    let filteringByText = "";
 
     if (filter || title) {
         if (title) {
@@ -298,137 +301,33 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
                     errors={fetcher.data!.errors || []}
                 />
             ) : null}
-            <section
-                className={`
-                    ${styles.filteringSection}
-                    ${classes.flexRowAlignCenterJustifyBetween}
-                `}
+            <FilteringSection
+                inputName="title"
+                placeholderText="Search group by it's title..."
+                defaultInputValue={title}
+                inputOnChangeFunction={(e) => {
+                    const form = e.currentTarget.form;
+
+                    if (timeout.current) clearTimeout(timeout.current);
+
+                    timeout.current = setTimeout(
+                        () => submit(form, { replace: true }),
+                        300,
+                    );
+                }}
             >
-                <Form
-                    className={`
-                        ${styles.searchForm}
-                        ${classes.flexColumn}
-                    `}
-                    method="get"
-                >
-                    <div
-                        className={`
-                            ${styles.inputWrapper}
-                            ${classes.flexRowCenter}
-                        `}
-                    >
-                        <span
-                            className={`
-                                material-symbols-rounded
-                                ${styles.icon}
-                            `}
-                        >
-                            search
-                        </span>
-                        <input
-                            ref={inputRef}
-                            className={styles.input}
-                            id="title"
-                            type="search"
-                            name="title"
-                            defaultValue={title}
-                            placeholder="Search groups by title..."
-                            onChange={(e) => {
-                                const form = e.currentTarget.form;
-
-                                if (timeout.current)
-                                    clearTimeout(timeout.current);
-
-                                timeout.current = setTimeout(
-                                    () => submit(form, { replace: true }),
-                                    300,
-                                );
-                            }}
-                        />
-                    </div>
-                </Form>
-                <Popover
-                    anchorName="--filter-groups"
-                    popoverTarget="filter-options"
-                    buttonContent={
-                        <span className="material-symbols-rounded">
-                            filter_alt
-                        </span>
-                    }
-                    anchorButtonAriaLabel="Open filter options"
-                    anchorButtonClass={`
-                        ${classes.roundDefaultButton}
-                        ${classes.gridCenter}
-                    `}
-                    altPopoverClass={styles.filterPopover}
-                >
-                    <Form
-                        method="get"
-                        className={`
-                            ${styles.dropdown}
-                            ${classes.flexColumn}
-                            `}
-                    >
-                        <label
-                            className={classes.textSmallSecondary}
-                            htmlFor="filter"
-                        >
-                            Filter conversations by:
-                        </label>
-                        <div className={styles.options}>
-                            {filterOptions.map((o) => {
-                                return (
-                                    <button
-                                        className={`
-                                        ${styles.option}
-                                        ${classes.flexRowStartCenter}
-                                        ${filter && filter === o.value ? styles.selected : ""}
-                                    `}
-                                        key={o.value}
-                                        type="submit"
-                                        name="filter"
-                                        value={o.value}
-                                    >
-                                        <span
-                                            className={`
-                                        material-symbols-rounded
-                                        ${styles.icon}
-                                    `}
-                                        >
-                                            {o.icon}
-                                        </span>
-                                        <div className={styles.separator}></div>
-                                        <span className={styles.text}>
-                                            {o.text}
-                                        </span>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </Form>
-                </Popover>
-            </section>
-            {showFilteringByText ? (
-                <div
-                    className={`
-                        ${styles.filteringText}
-                        ${classes.flexRowAlignCenterJustifyBetween}
-                    `}
-                >
-                    <p className={classes.textSmallSecondary}>
-                        {filteringByText}
-                    </p>
-                    <NavLink
-                        to="/groups"
-                        className={`
-                            ${styles.clearFiltersButton}
-                            ${classes.gridCenter}
-                        `}
-                    >
-                        Clear filter
-                    </NavLink>
-                </div>
-            ) : null}
+                <FilteringForm
+                    legendText="Filter groups"
+                    options={filterOptions}
+                    optionsContainerClass={styles.optionsGrid}
+                    currentActiveFilter={filter}
+                />
+            </FilteringSection>
+            <FilteringClear
+                showComponent={showFilteringByText}
+                filteringText={filteringByText}
+                navlinkTo="/groups"
+            />
             <Suspense
                 fallback={<CustomPageLoader message="Getting groups..." />}
             >

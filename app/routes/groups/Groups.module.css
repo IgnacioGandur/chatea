@@ -1,105 +1,13 @@
 .groups {
     border: none;
 
-    .filteringSection {
-        padding: var(--size-2);
-        gap: var(--size-2);
-        border-bottom: 1px solid var(--color-line);
-
-        .searchForm {
-            .inputWrapper {
-                border: 2px solid var(--color-line);
-                padding: var(--size-2);
-                border-radius: var(--radius-full);
-                transition: var(--transition-1);
-
-                input {
-                    background-color: transparent;
-                    border: none;
-                    outline: none;
-                    color: var(--color-text);
-                }
-            }
-
-            .inputWrapper:has(input:focus-visible),
-            .inputWrapper:has(input:hover) {
-                background-color: var(--color-main-transparent);
-            }
-        }
-
-        .filterPopover {
-            margin-top: var(--size-2);
-            margin-right: var(--size-2);
-            backdrop-filter: blur(12px);
-            background-color: #000000bb;
-            box-shadow: var(--shadow-2);
-            padding: var(--size-2);
-            gap: var(--size-2);
-
-            .dropdown {
-                padding: inherit;
-                gap: inherit;
-
-                .options {
-                    display: grid;
-                    grid-template-columns: 1fr 1fr;
-                    grid-template-rows: 1fr 1fr;
-                    gap: inherit;
-
-                    .option {
-                        padding: var(--size-2);
-                        gap: var(--size-2);
-                        border: 1px solid var(--color-line);
-                        transition: var(--transition-1);
-                        border-radius: var(--radius-md);
-
-                        .icon {
-                            font-size: var(--icon-size-1);
-                        }
-
-                        .separator {
-                            align-self: stretch !important;
-                            width: 2px;
-                            background-color: var(--color-line);
-                            border-radius: var(--radius-xl);
-                        }
-
-                        .text {
-                            text-transform: capitalize;
-                            font-size: var(--font-size-1);
-                        }
-                    }
-                    .option:last-of-type {
-                        border-bottom: none;
-                    }
-
-                    .option:hover,
-                    .option.selected {
-                        background-color: var(--color-main-transparent);
-                    }
-                }
-            }
-        }
+    .optionsGrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
     }
 
-    .filteringText {
-        border-bottom: 1px solid var(--color-line);
-        padding: var(--size-2);
-
-        .clearFiltersButton {
-            border-radius: var(--radius-md);
-            text-decoration: none;
-            font-size: var(--font-size-1);
-            border: 2px solid var(--color-line);
-            padding: var(--size-2) calc(var(--size-2) * 1.5);
-            transition: var(--transition-1);
-        }
-
-        .clearFiltersButton:hover {
-            background-color: var(--color-main-transparent);
-        }
-    }
-
+    /* FIX: Fix the grid layout using subgrid. */
     .groupsContainer {
         flex: 1;
         min-height: 0;
@@ -284,6 +192,6 @@
     /* Make the sentinel take a whole row in the grid. */
     .sentinel {
         grid-column: 1/-1;
-        height: 1px;
+        height: 10px;
     }
 }

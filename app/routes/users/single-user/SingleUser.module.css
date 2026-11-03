@@ -60,6 +60,22 @@
     }
 }
 
+.user.suspense {
+    .linkToProfile {
+        gap: var(--size-1);
+
+        .ppf,
+        .name,
+        .username {
+            color: transparent;
+        }
+    }
+
+    .buttons {
+        gap: var(--size-2);
+    }
+}
+
 .user:has(.linkToProfile:hover),
 .user:has(.linkToProfile:focus),
 .user:has(.buttonsSection:hover),

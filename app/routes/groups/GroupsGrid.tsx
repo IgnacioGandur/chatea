@@ -32,6 +32,7 @@ export default function GroupsGrid({
     const sentinelRef = useRef<HTMLDivElement>(null);
 
     const setToastData = useFetcherToast(fetcher);
+
     const rootData = useRootData();
     const user = rootData?.user;
 

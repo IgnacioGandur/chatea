@@ -1,5 +1,10 @@
 import type { Prisma, Friendship } from "../../generated/prisma/client";
 
+export type UsersPage = {
+    users: UserOmitPassword[];
+    nextCursor: number | null;
+};
+
 export type UserOmitPassword = Prisma.UserGetPayload<{
     omit: {
         password: true;

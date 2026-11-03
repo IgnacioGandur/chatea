@@ -16,7 +16,7 @@ interface ActionResponse {
 }
 
 interface SendMessageFormProps {
-    altFetcher?: FetcherWithComponents<ActionResponse>;
+    altFetcher?: FetcherWithComponents<any>;
     formAction?: string;
     userBId: number;
 }

@@ -45,6 +45,7 @@ export default [
         ),
 
         // API
+        route("api/users", "./routes/api.users/route.ts"),
 
         // Load conversations for the 'FloatingConversations' component.
         route("api/groups", "./routes/api.groups/route.ts"),

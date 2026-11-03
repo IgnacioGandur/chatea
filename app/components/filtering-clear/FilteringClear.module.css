@@ -1,0 +1,17 @@
+.filteringText {
+    border-bottom: 1px solid var(--color-line);
+    padding: var(--size-2);
+
+    .clearFiltersButton {
+        border-radius: var(--radius-md);
+        text-decoration: none;
+        font-size: var(--font-size-1);
+        border: 2px solid var(--color-line);
+        padding: var(--size-2) calc(var(--size-2) * 1.5);
+        transition: var(--transition-1);
+    }
+
+    .clearFiltersButton:hover {
+        background-color: var(--color-main-transparent);
+    }
+}
