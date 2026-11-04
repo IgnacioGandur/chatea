@@ -1,2 +1,71 @@
 .about {
+    gap: var(--size-6);
+
+    .logo {
+        width: 100px;
+    }
+
+    .title,
+    .para {
+        font-family: var(--font-secondary);
+    }
+
+    .para {
+        font-size: var(--font-size-9);
+    }
+
+    .title {
+        font-weight: var(--font-thickness-1);
+    }
+
+    .para {
+        max-width: 400px;
+        text-align: center;
+    }
+
+    .author {
+        display: grid;
+        position: relative;
+        overflow: hidden;
+
+        * {
+            color: var(--color-text);
+        }
+
+        > * {
+            grid-area: 1/-1;
+            padding: var(--size-2);
+            transition: var(--transition-1);
+        }
+
+        .closed {
+            gap: var(--size-2);
+
+            .icon {
+                font-size: var(--icon-size-3);
+            }
+        }
+
+        .opened {
+            transform: translateY(100%);
+
+            .authorName {
+                text-align: center;
+                text-wrap: nowrap;
+                font-family: var(--font-secondary);
+                font-size: var(--font-size-9);
+                color: var(--color-text-dimmed);
+            }
+        }
+    }
+
+    .author:hover {
+        .closed {
+            transform: translateY(-100%);
+        }
+
+        .opened {
+            transform: translateY(0);
+        }
+    }
 }
