@@ -1,6 +1,6 @@
+import { userPageSize } from "./user.pageSize";
 import prisma from "./prisma";
 import {
-    type Prisma,
     PrismaClient,
     type User as UserType,
 } from "../../generated/prisma/client";
@@ -10,8 +10,6 @@ import type {
     UserOmitPassword,
     UsersPage,
 } from "./user.types";
-
-const pageSize = 40;
 
 class User {
     prisma: PrismaClient;
@@ -36,7 +34,7 @@ class User {
                       },
                   }
                 : {}),
-            take: pageSize + 1,
+            take: userPageSize + 1,
             ...(cursor !== undefined && {
                 cursor: {
                     id: cursor,
@@ -57,14 +55,16 @@ class User {
             },
         });
 
-        // If rows is greater than pageSize due to the +1 from take, there are more users.
-        const hasMoreUsers = rows.length > pageSize;
+        // If rows is greater than userPageSize due to the +1 from take, there are more users.
+        const hasMoreUsers = rows.length > userPageSize;
 
         // If there are more users, cut the extra one, otherwise, send all the users.
-        const page = hasMoreUsers ? rows.slice(0, pageSize) : rows;
+        const page = hasMoreUsers ? rows.slice(0, userPageSize) : rows;
 
         return {
             users: page,
+            // Set the next cursor to the last element in the page or to
+            // null.
             nextCursor: hasMoreUsers ? page[page.length - 1].id : null,
         };
     }

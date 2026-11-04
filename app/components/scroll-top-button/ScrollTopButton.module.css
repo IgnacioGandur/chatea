@@ -1,0 +1,23 @@
+.scrollTopButton {
+    position: absolute;
+    bottom: var(--size-4);
+    left: 50%;
+    transform: translate(0%, -50%);
+    border-radius: var(--radius-total);
+    aspect-ratio: 1/1;
+    padding: var(--size-1);
+    border: 2px solid var(--color-line);
+    transition:
+        background-color 0.2s,
+        border 0.2s;
+
+    .icon {
+        font-size: var(--icon-size-3);
+        font-variation-settings: "FILL" 1;
+    }
+}
+
+.scrollTopButton:hover {
+    background-color: var(--color-main-transparent);
+    border: 2px solid var(--color-main);
+}

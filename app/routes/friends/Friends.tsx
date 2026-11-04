@@ -1,21 +1,23 @@
+import classes from "~/css/classes.module.css";
 import styles from "./Friends.module.css";
 import type { Route } from "./+types/Friends";
 import { getSession } from "~/session.server";
-import { Await, data, useFetcher } from "react-router";
+import { Await, data, useFetcher, useSubmit } from "react-router";
 import friendshipModel from "~/db/friendship.model";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import EmptySection from "~/components/empty-section/EmptySection";
 import PageHeader from "~/components/page-header/PageHeader";
 import CustomPageLoader from "~/components/custom-page-loader/CustomPageLoader";
-import SingleUser from "../users/single-user/SingleUser";
-import PillButton from "~/components/pill-button/PillButton";
-import Popover from "~/components/popover/Popover";
 import * as z from "zod";
-import LoggedUser from "~/components/navbar/logged-user/LoggedUser";
 import type { $ZodIssue } from "zod/v4/core";
 import ValidationErrors from "~/components/validation-errors/ValidationErrors";
-import SendMessageForm from "../users/single-user/send-message-form/SendMessageForm";
 import toast from "react-hot-toast";
+import { getLoggedUserId } from "~/utils/getLoggedUserId";
+import FilteringSection from "~/components/filtering-section/FilteringSection";
+import type { FilterOption } from "~/types/FitlerOptions";
+import FilteringForm from "~/components/filtering-form/FilteringForm";
+import FriendsList from "./FriendsList";
+import FilteringClear from "~/components/filtering-clear/FilteringClear";
 
 export function meta({}: Route.MetaArgs) {
     return [
@@ -25,18 +27,29 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-    const session = await getSession(request.headers.get("Cookie"));
-    const userId = session.get("userId");
+    const params = new URL(request.url).searchParams;
+    const filter = params.get("filter") ?? "";
+    const username = params.get("username") ?? "";
 
-    if (!userId) {
-        throw data("Unauthorized.", {
-            status: 401,
-            statusText: "This route is for logged users only.",
-        });
-    }
-    const friendsPromise = friendshipModel.getUserAcceptedFriendships(userId);
+    const { loggedUserId } = await getLoggedUserId(request);
 
-    return { friendsPromise, loggedUserId: userId };
+    const friendshipsCountPromise = friendshipModel.countUserFriendships(
+        Number(loggedUserId),
+    );
+
+    const friendshipsPagePromise = friendshipModel.getFriendshipsPage(
+        Number(loggedUserId!),
+        undefined,
+        filter,
+        username,
+    );
+
+    return {
+        friendshipsCountPromise,
+        friendshipsPagePromise,
+        filter,
+        username,
+    };
 }
 
 type FormFields = {
@@ -117,9 +130,36 @@ type ActionResponse = {
     errors?: $ZodIssue[];
 };
 
+function SuspenseFallback() {
+    return (
+        <div
+            className={`
+                ${styles.suspenseTitle}
+                ${classes.flexRowStartCenter}
+            `}
+        >
+            <span
+                className={`
+                    ${styles.count}
+                    ${classes.suspenseBackgroundAnimation}
+                `}
+            >
+                0
+            </span>
+            <h2 className={styles.text}>Friends</h2>
+        </div>
+    );
+}
+
 export default function Friends({ loaderData }: Route.ComponentProps) {
     const fetcher = useFetcher<ActionResponse>();
-    const { friendsPromise, loggedUserId } = loaderData;
+
+    const {
+        friendshipsPagePromise,
+        friendshipsCountPromise,
+        filter,
+        username,
+    } = loaderData;
 
     // Notifications if there's a response from the action function.
     useEffect(() => {
@@ -144,25 +184,94 @@ export default function Friends({ loaderData }: Route.ComponentProps) {
     }, [fetcher.state]);
 
     // Validation errors
-    const hasValidationErrors = fetcher.data?.success;
+    const hasValidationErrors = fetcher.data && !fetcher.data?.success;
     const validationErrorMessage = fetcher.data?.message;
     const validationErrors = fetcher.data?.errors;
 
     const showValidationErrors =
         hasValidationErrors && validationErrorMessage && validationErrors;
 
+    const filterOptions: FilterOption[] = [
+        {
+            icon: "clock_arrow_up",
+            text: "older first",
+            value: "asc",
+        },
+        {
+            icon: "clock_arrow_down",
+            text: "newer first",
+            value: "desc",
+        },
+    ];
+
+    const showFilteringByText = !!(
+        username || filterOptions.some((o) => o.value === filter)
+    );
+
+    let filteringByText = "";
+
+    if (filterOptions.some((o) => o.value === filter)) {
+        filteringByText = `Filtering friends by ${filter === "asc" ? "older first" : "newer first"}.`;
+    }
+
+    if (username) {
+        filteringByText = `Filtering friends by username: "${username}".`;
+    }
+
+    const submit = useSubmit();
+    const timeout = useRef<ReturnType<typeof setTimeout>>(null);
+
     return (
         <main className={styles.friends}>
             <PageHeader
                 title="Friends"
                 icon="handshake"
-            />
+            >
+                <Suspense fallback={<SuspenseFallback />}>
+                    <Await resolve={friendshipsCountPromise}>
+                        {(count) => {
+                            return (
+                                <h2 className={styles.title}>
+                                    {count} {count === 1 ? "Friend" : "Friends"}
+                                </h2>
+                            );
+                        }}
+                    </Await>
+                </Suspense>
+            </PageHeader>
             {showValidationErrors ? (
                 <ValidationErrors
                     title={validationErrorMessage}
                     errors={validationErrors}
                 />
             ) : null}
+            <FilteringSection
+                placeholderText="Search friends by username..."
+                inputName="username"
+                defaultInputValue={username}
+                inputOnChangeFunction={(e) => {
+                    const form = e.currentTarget.form;
+
+                    if (timeout.current) clearTimeout(timeout.current);
+
+                    timeout.current = setTimeout(
+                        () => submit(form, { replace: true }),
+                        300,
+                    );
+                }}
+            >
+                <FilteringForm
+                    currentActiveFilter={filter}
+                    legendText="Filter friends"
+                    options={filterOptions}
+                    optionsContainerClass={classes.flexRow}
+                />
+            </FilteringSection>
+            <FilteringClear
+                filteringText={filteringByText}
+                showComponent={showFilteringByText}
+                navlinkTo="/friends"
+            />
             <Suspense
                 fallback={
                     <CustomPageLoader
@@ -171,115 +280,41 @@ export default function Friends({ loaderData }: Route.ComponentProps) {
                     />
                 }
             >
-                <Await resolve={friendsPromise}>
-                    {(friendships) => {
+                <Await resolve={friendshipsPagePromise}>
+                    {({ friendships, nextCursor }) => {
                         return friendships.length === 0 ? (
                             <EmptySection
-                                message="You don't have any friends yet..."
-                                linkPath="/users"
-                                linkMessage="You can meet new friends here!"
-                                icon="sentiment_frustrated"
+                                message={
+                                    username
+                                        ? `None of your friends match the username: "${username}".`
+                                        : `You don't have any friends yet...`
+                                }
+                                linkPath={
+                                    username
+                                        ? `/users?username=${username}`
+                                        : `/users`
+                                }
+                                linkMessage={
+                                    username
+                                        ? `Maybe ${username} is here?...`
+                                        : `You can meet new friends here!`
+                                }
+                                icon={
+                                    username
+                                        ? "search_off"
+                                        : "sentiment_frustrated"
+                                }
                             />
                         ) : (
-                            <ul className={styles.friendsContainer}>
-                                {friendships.map((friendship, i) => {
-                                    const user =
-                                        friendship.userAId ===
-                                        Number(loggedUserId)
-                                            ? friendship.userB
-                                            : friendship.userA;
-
-                                    const name = `${user.firstName} ${user.lastName}`;
-
-                                    return (
-                                        <SingleUser
-                                            isYou={false}
-                                            user={user}
-                                            key={friendship.id}
-                                            altClassName={styles.friend}
-                                        >
-                                            <div className={styles.buttons}>
-                                                <Popover
-                                                    anchorButtonAriaLabel={`Send a message to ${user.username}`}
-                                                    anchorButtonTitle="Show message form"
-                                                    popoverTarget={`message-to-user-${i}`}
-                                                    anchorName={`--message-to-user-${i}`}
-                                                    anchorButtonClass={
-                                                        styles.button
-                                                    }
-                                                    buttonContent={
-                                                        <span
-                                                            className={`material-symbols-rounded ${styles.icon}`}
-                                                        >
-                                                            comic_bubble
-                                                        </span>
-                                                    }
-                                                    altPopoverClass={
-                                                        styles.sendMessagePopover
-                                                    }
-                                                >
-                                                    <SendMessageForm
-                                                        formAction="/send-message"
-                                                        userBId={user.id}
-                                                    />
-                                                </Popover>
-                                                <Popover
-                                                    altPopoverClass={
-                                                        styles.friendshipPopover
-                                                    }
-                                                    anchorButtonAriaLabel={`Remove ${user.username} from your friends list.`}
-                                                    anchorName={`--remove-friendship-with-${user.username}`}
-                                                    popoverTarget={`remove-friendship-with-${user.username}`}
-                                                    anchorButtonClass={
-                                                        styles.button
-                                                    }
-                                                    anchorButtonTitle={`Remove ${name} from your friends list.`}
-                                                    buttonContent={
-                                                        <span
-                                                            className={`${styles.icon} material-symbols-rounded`}
-                                                        >
-                                                            person_remove
-                                                        </span>
-                                                    }
-                                                >
-                                                    <fetcher.Form
-                                                        className={
-                                                            styles.friendshipForm
-                                                        }
-                                                        method="post"
-                                                    >
-                                                        <h3
-                                                            className={
-                                                                styles.formTitle
-                                                            }
-                                                        >
-                                                            Remove {name} from
-                                                            your friends list?
-                                                        </h3>
-                                                        <PillButton
-                                                            altButtonClassName={
-                                                                styles.pillButton
-                                                            }
-                                                            buttonAriaLabel="Confirm friendship deletion."
-                                                            buttonTitle="Confirm friendship deletion"
-                                                            includeEmptySpace={
-                                                                true
-                                                            }
-                                                            includeIcon={false}
-                                                            type="submit"
-                                                            buttonText="Confirm"
-                                                            name="friendshipId"
-                                                            value={
-                                                                friendship.id
-                                                            }
-                                                        />
-                                                    </fetcher.Form>
-                                                </Popover>
-                                            </div>
-                                        </SingleUser>
-                                    );
-                                })}
-                            </ul>
+                            <FriendsList
+                                key={`${username}-${filter}-${friendships[0].id}`}
+                                initialPage={{
+                                    friendships,
+                                    nextCursor,
+                                }}
+                                usernameFilter={username}
+                                dateFilter={filter}
+                            />
                         );
                     }}
                 </Await>

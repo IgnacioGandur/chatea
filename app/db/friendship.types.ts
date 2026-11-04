@@ -5,6 +5,27 @@ import type {
     includeUserA,
 } from "./friendship.include";
 
+export type FriendshipIncludeBothUsersOmitPasswords =
+    Prisma.FriendshipGetPayload<{
+        include: {
+            userA: {
+                omit: {
+                    password: true;
+                };
+            };
+            userB: {
+                omit: {
+                    password: true;
+                };
+            };
+        };
+    }>;
+
+export type FriendshipPage = {
+    friendships: FriendshipIncludeBothUsersOmitPasswords[];
+    nextCursor: number | null;
+};
+
 export type FriendshipIncludeUserA = Prisma.FriendshipGetPayload<{
     include: typeof createFriendshipInclude;
 }>;

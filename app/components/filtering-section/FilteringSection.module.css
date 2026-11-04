@@ -5,6 +5,7 @@
 
     .searchForm {
         .inputWrapper {
+            min-width: 300px;
             border: 2px solid var(--color-line);
             border-radius: var(--radius-full);
             transition: var(--transition-1);
@@ -22,6 +23,7 @@
             }
 
             input {
+                flex: 1;
                 background-color: transparent;
                 border: none;
                 outline: none;

@@ -5,15 +5,108 @@ import type {
 import type {
     FriendshipIncludeBothUsers,
     FriendshipIncludeUserA,
+    FriendshipPage,
     FriendshipWithUserA,
 } from "./friendship.types";
 import prisma from "./prisma";
+import { friendshipsPageSize } from "./friendship.pagesize";
 
 class Friendship {
     prisma: PrismaClient;
 
     constructor(prisma: PrismaClient) {
         this.prisma = prisma;
+    }
+
+    async countUserFriendships(loggedUserId: number) {
+        return await this.prisma.friendship.count({
+            where: {
+                status: "ACCEPTED",
+                OR: [
+                    {
+                        userAId: loggedUserId,
+                    },
+                    {
+                        userBId: loggedUserId,
+                    },
+                ],
+            },
+        });
+    }
+
+    async getFriendshipsPage(
+        loggedUserId: number,
+        cursor: number | undefined,
+        filter: string,
+        username: string,
+    ): Promise<FriendshipPage> {
+        const friendships = await this.prisma.friendship.findMany({
+            where: {
+                status: "ACCEPTED",
+                OR: [
+                    {
+                        userBId: loggedUserId,
+                        userA: username
+                            ? {
+                                  username: {
+                                      contains: username,
+                                      mode: "insensitive",
+                                  },
+                              }
+                            : undefined,
+                    },
+                    {
+                        userAId: loggedUserId,
+                        userB: username
+                            ? {
+                                  username: {
+                                      contains: username,
+                                      mode: "insensitive",
+                                  },
+                              }
+                            : undefined,
+                    },
+                ],
+            },
+            take: friendshipsPageSize + 1,
+            ...(cursor !== undefined && {
+                cursor: {
+                    id: cursor,
+                },
+                skip: 1,
+            }),
+            include: {
+                userA: {
+                    omit: {
+                        password: true,
+                    },
+                },
+                userB: {
+                    omit: {
+                        password: true,
+                    },
+                },
+            },
+            orderBy: {
+                ...(filter === "asc" || filter === "desc"
+                    ? {
+                          createdAt: filter,
+                      }
+                    : {
+                          id: "desc",
+                      }),
+            },
+        });
+
+        const hasMoreFriendships = friendships.length > friendshipsPageSize;
+        const page = hasMoreFriendships
+            ? friendships.slice(0, friendshipsPageSize)
+            : friendships;
+
+        return {
+            friendships: page,
+            nextCursor: hasMoreFriendships ? page[page.length - 1].id : null,
+        };
     }
 
     async create(

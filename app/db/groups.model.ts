@@ -1,3 +1,4 @@
+import { groupPageSize } from "./groups.pageSize";
 import {
     includeParticipantsWithUser,
     includeParticipantsOmitPassword,
@@ -14,8 +15,6 @@ import type {
     PrismaClient,
 } from "~/../generated/prisma/client";
 import type { GroupFilter } from "./groupFilters";
-
-const pageSize = 10;
 
 class Group {
     prisma: PrismaClient;
@@ -78,7 +77,7 @@ class Group {
                         }
                       : null),
             },
-            take: pageSize + 1,
+            take: groupPageSize + 1,
             ...(cursor !== undefined && {
                 cursor: {
                     id: cursor,
@@ -97,8 +96,8 @@ class Group {
             include: includeParticipantsWithUser,
         });
 
-        const hasMoreGroups = query.length > pageSize;
-        const page = hasMoreGroups ? query.slice(0, pageSize) : query;
+        const hasMoreGroups = query.length > groupPageSize;
+        const page = hasMoreGroups ? query.slice(0, groupPageSize) : query;
 
         return {
             groups: page as GroupConversation[],

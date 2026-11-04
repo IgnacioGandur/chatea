@@ -7,184 +7,190 @@
         grid-template-rows: 1fr 1fr;
     }
 
-    /* FIX: Fix the grid layout using subgrid. */
-    .groupsContainer {
-        flex: 1;
+    .scrollWrapper {
+        position: relative;
         min-height: 0;
-        overflow: auto;
-        display: grid;
-        /* grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); */
-        grid-template-columns: repeat(5, 1fr);
-        grid-template-rows: repeat(2, 1fr);
-        gap: var(--size-4);
-        padding: var(--size-4);
-        list-style-type: none;
+        flex: 1;
 
-        .group {
-            justify-content: flex-start;
-            border: 1px solid var(--color-line);
-            position: relative;
+        /* FIX: Fix the grid layout using subgrid. */
+        .groupsContainer {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            display: grid;
+            /* grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); */
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(2, 1fr);
             gap: var(--size-4);
-            padding: var(--size-3);
+            padding: var(--size-4);
+            list-style-type: none;
 
-            .description {
-                width: 100%;
-                flex: 1;
-            }
-
-            .description::first-letter {
-                text-transform: capitalize;
-            }
-
-            .yourGroup {
-                position: absolute;
-                top: var(--size-3);
-                left: var(--size-3);
-            }
-
-            .joinGroupButton,
-            .leaveGroupButton,
-            .loadingButton {
-                position: absolute;
-                top: var(--size-3);
-                right: var(--size-3);
-            }
-
-            .joinGroupPopover,
-            .leaveGroupPopover {
-                margin-top: var(--size-2);
-
-                .joinGroupForm,
-                .leaveGroupForm {
-                    display: flex;
-                    flex-direction: column;
-                    gap: var(--size-4);
-                }
-            }
-
-            .ppf {
-                align-self: center;
-            }
-
-            .groupTitle {
-                align-self: center;
-                text-transform: capitalize;
-                font-size: var(--font-size-3);
-                font-family: var(--font-secondary);
-                font-weight: 600;
-            }
-
-            .participants {
-                .participantsContainer {
-                    list-style-type: none;
-                    display: flex;
-                    justify-content: flex-start;
-
-                    .participant {
-                        .participantPpf,
-                        .moreParticipants {
-                            border: 1px solid var(--color-background);
-                        }
-
-                        .moreParticipants {
-                            display: grid;
-                            place-items: center;
-                        }
-                    }
-                }
-            }
-
-            .groupOwner,
-            .participants {
+            .group {
+                justify-content: flex-start;
                 border: 1px solid var(--color-line);
+                position: relative;
+                gap: var(--size-4);
+                padding: var(--size-3);
 
-                * {
-                    color: var(--color-text);
+                .description {
+                    width: 100%;
+                    flex: 1;
                 }
 
-                > * {
-                    padding: var(--size-1);
+                .description::first-letter {
+                    text-transform: capitalize;
                 }
 
-                .headerText {
-                    border-bottom: 1px solid var(--color-line);
-                    gap: var(--size-1);
+                .yourGroup {
+                    position: absolute;
+                    top: var(--size-3);
+                    left: var(--size-3);
+                }
 
-                    .icon {
-                        font-size: var(--icon-size-1);
-                    }
+                .joinGroupButton,
+                .leaveGroupButton,
+                .loadingButton {
+                    position: absolute;
+                    top: var(--size-3);
+                    right: var(--size-3);
+                }
 
-                    .text {
-                        font-size: var(--font-size-1);
+                .joinGroupPopover,
+                .leaveGroupPopover {
+                    margin-top: var(--size-2);
+
+                    .joinGroupForm,
+                    .leaveGroupForm {
+                        display: flex;
+                        flex-direction: column;
+                        gap: var(--size-4);
                     }
                 }
-            }
 
-            .groupOwner {
-                .ownerInfo {
-                    display: grid;
-                    grid-template-areas:
-                        "ppf name"
-                        "ppf username";
-                    grid-template-columns: auto 1fr;
-                    align-items: end;
-                    gap: 0 var(--size-2);
+                .ppf {
+                    align-self: center;
+                }
 
-                    .ppf {
-                        grid-area: ppf;
-                        width: 40px;
-                    }
+                .groupTitle {
+                    align-self: center;
+                    text-transform: capitalize;
+                    font-size: var(--font-size-3);
+                    font-family: var(--font-secondary);
+                    font-weight: 600;
+                }
 
-                    .name {
-                        grid-area: name;
-                        font-size: var(--font-size-9);
-                    }
+                .participants {
+                    .participantsContainer {
+                        list-style-type: none;
+                        display: flex;
+                        justify-content: flex-start;
 
-                    .username {
-                        grid-area: username;
-                        font-size: var(--font-size-1);
+                        .participant {
+                            .participantPpf,
+                            .moreParticipants {
+                                border: 1px solid var(--color-background);
+                            }
+
+                            .moreParticipants {
+                                display: grid;
+                                place-items: center;
+                            }
+                        }
                     }
                 }
-            }
 
-            .creationDate {
-                font-size: var(--font-size-1);
-                color: var(--color-text-dimmed);
-                align-self: center;
-            }
-        }
+                .groupOwner,
+                .participants {
+                    border: 1px solid var(--color-line);
 
-        .group.suspense {
-            .ppf {
-                border: none;
-            }
-            .groupTitle,
-            .description,
-            .participants > .headerText > .text > .count,
-            .creationDate {
-                color: transparent;
-            }
+                    * {
+                        color: var(--color-text);
+                    }
 
-            .participants {
-                .headerText {
-                    .text {
+                    > * {
+                        padding: var(--size-1);
+                    }
+
+                    .headerText {
+                        border-bottom: 1px solid var(--color-line);
                         gap: var(--size-1);
+
+                        .icon {
+                            font-size: var(--icon-size-1);
+                        }
+
+                        .text {
+                            font-size: var(--font-size-1);
+                        }
                     }
+                }
+
+                .groupOwner {
+                    .ownerInfo {
+                        display: grid;
+                        grid-template-areas:
+                            "ppf name"
+                            "ppf username";
+                        grid-template-columns: auto 1fr;
+                        align-items: end;
+                        gap: 0 var(--size-2);
+
+                        .ppf {
+                            grid-area: ppf;
+                            width: 40px;
+                        }
+
+                        .name {
+                            grid-area: name;
+                            font-size: var(--font-size-9);
+                        }
+
+                        .username {
+                            grid-area: username;
+                            font-size: var(--font-size-1);
+                        }
+                    }
+                }
+
+                .creationDate {
+                    font-size: var(--font-size-1);
+                    color: var(--color-text-dimmed);
+                    align-self: center;
                 }
             }
 
-            .groupOwner {
-                .ownerInfo {
-                    .name,
-                    .username {
-                        width: fit-content;
-                        color: transparent;
+            .group.suspense {
+                .ppf {
+                    border: none;
+                }
+                .groupTitle,
+                .description,
+                .participants > .headerText > .text > .count,
+                .creationDate {
+                    color: transparent;
+                }
+
+                .participants {
+                    .headerText {
+                        .text {
+                            gap: var(--size-1);
+                        }
                     }
                 }
-            }
 
-            .creationDate {
-                color: transparent;
+                .groupOwner {
+                    .ownerInfo {
+                        .name,
+                        .username {
+                            width: fit-content;
+                            color: transparent;
+                        }
+                    }
+                }
+
+                .creationDate {
+                    color: transparent;
+                }
             }
         }
     }
