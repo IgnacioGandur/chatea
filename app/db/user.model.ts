@@ -18,6 +18,10 @@ class User {
         this.prisma = prisma;
     }
 
+    async getUsersCount(): Promise<number> {
+        return await this.prisma.user.count();
+    }
+
     async getUsersPage(
         username: string,
         filter: string,

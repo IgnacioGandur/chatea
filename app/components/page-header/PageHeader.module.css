@@ -1,3 +1,20 @@
+.suspenseTitle > .text,
+.title {
+    font-size: var(--font-size-4);
+    font-family: var(--font-secondary);
+    font-weight: 400;
+}
+
+.suspenseTitle {
+    gap: var(--size-2);
+
+    .count {
+        color: transparent;
+        width: 2rem;
+        height: 2rem;
+    }
+}
+
 .header {
     padding: var(--size-2);
     border-bottom: 1px solid var(--color-line);

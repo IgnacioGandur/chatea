@@ -1,17 +1,41 @@
-import type { ReactNode } from "react";
+import classes from "~/css/classes.module.css";
+import { Suspense } from "react";
 import type { MaterialSymbols } from "material-design-icons-literal-types";
 import styles from "./PageHeader.module.css";
-
-// NOTE: Use children when a value resolves from a promise, otherwise use a
-// simple tag.
+import { Await } from "react-router";
 
 interface PageHeaderProps {
     title: string;
     icon: MaterialSymbols;
-    children?: ReactNode;
+    resolve?: Promise<any>;
 }
 
-export default function PageHeader({ title, icon, children }: PageHeaderProps) {
+interface PageHeaderSuspenseLoaderProps {
+    text: string;
+}
+
+function PageHeaderSuspenseLoader({ text }: PageHeaderSuspenseLoaderProps) {
+    return (
+        <div
+            className={`
+            ${styles.suspenseTitle}
+            ${classes.flexRowStartCenter}
+            `}
+        >
+            <span
+                className={`
+                ${styles.count}
+                ${classes.suspenseBackgroundAnimation}
+                `}
+            >
+                0
+            </span>
+            <h2 className={styles.text}>{text}</h2>
+        </div>
+    );
+}
+
+export default function PageHeader({ title, icon, resolve }: PageHeaderProps) {
     return (
         <header className={styles.header}>
             <div className={styles.text}>
@@ -19,8 +43,23 @@ export default function PageHeader({ title, icon, children }: PageHeaderProps) {
                     {icon}
                 </span>
                 <div className={styles.separator}></div>
-                {children ? (
-                    children
+                {resolve ? (
+                    <Suspense
+                        fallback={<PageHeaderSuspenseLoader text={title} />}
+                    >
+                        <Await resolve={resolve}>
+                            {(data) => {
+                                return (
+                                    <h2 className={styles.title}>
+                                        {data}{" "}
+                                        {data === 1
+                                            ? title.slice(0, -1)
+                                            : title}
+                                    </h2>
+                                );
+                            }}
+                        </Await>
+                    </Suspense>
                 ) : (
                     <h2 className={styles.title}>{title}</h2>
                 )}

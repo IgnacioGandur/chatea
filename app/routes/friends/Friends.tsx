@@ -130,27 +130,6 @@ type ActionResponse = {
     errors?: $ZodIssue[];
 };
 
-function SuspenseFallback() {
-    return (
-        <div
-            className={`
-                ${styles.suspenseTitle}
-                ${classes.flexRowStartCenter}
-            `}
-        >
-            <span
-                className={`
-                    ${styles.count}
-                    ${classes.suspenseBackgroundAnimation}
-                `}
-            >
-                0
-            </span>
-            <h2 className={styles.text}>Friends</h2>
-        </div>
-    );
-}
-
 export default function Friends({ loaderData }: Route.ComponentProps) {
     const fetcher = useFetcher<ActionResponse>();
 
@@ -226,19 +205,8 @@ export default function Friends({ loaderData }: Route.ComponentProps) {
             <PageHeader
                 title="Friends"
                 icon="handshake"
-            >
-                <Suspense fallback={<SuspenseFallback />}>
-                    <Await resolve={friendshipsCountPromise}>
-                        {(count) => {
-                            return (
-                                <h2 className={styles.title}>
-                                    {count} {count === 1 ? "Friend" : "Friends"}
-                                </h2>
-                            );
-                        }}
-                    </Await>
-                </Suspense>
-            </PageHeader>
+                resolve={friendshipsCountPromise}
+            />
             {showValidationErrors ? (
                 <ValidationErrors
                     title={validationErrorMessage}

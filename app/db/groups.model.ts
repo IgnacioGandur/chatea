@@ -23,6 +23,14 @@ class Group {
         this.prisma = prisma;
     }
 
+    async getGroupsCount(): Promise<number> {
+        return await this.prisma.conversation.count({
+            where: {
+                isGroup: true,
+            },
+        });
+    }
+
     async getGroupsPage(cursor?: number, search?: string): Promise<GroupsPage>;
     async getGroupsPage(
         cursor: number | undefined,

@@ -60,23 +60,16 @@ export async function loader({ request }: Route.LoaderArgs) {
 
     if (userId) {
         friendshipsPromise = friendshipModel.getUserFriendships(userId);
-        // friendshipsPromise = new Promise((resolve) => {
-        //     setTimeout(() => {
-        //         resolve(friendshipModel.getUserFriendships(userId))
-        //     }, 4000);
-        // })
     }
+
+    const usersCountPromise = userModel.getUsersCount();
 
     return {
         username,
         filter,
         usersPromise: userModel.getUsersPage(username, filter, undefined),
-        // usersPromise: new Promise((resolve) => {
-        //     setTimeout(() => {
-        //         resolve(userModel.getUsersPage(username, filter, undefined));
-        //     }, 4000);
-        // }),
         friendshipsPromise,
+        usersCountPromise,
     };
 }
 
@@ -226,7 +219,13 @@ interface FilterOption {
 export default function Users({ loaderData }: Route.ComponentProps) {
     const fetcher = useFetcher<ActionResponse>({ key: "users-page" });
 
-    const { usersPromise, friendshipsPromise, username, filter } = loaderData;
+    const {
+        usersPromise,
+        friendshipsPromise,
+        usersCountPromise,
+        username,
+        filter,
+    } = loaderData;
 
     const showValidationErrors =
         checkForValidationErrors(fetcher) && !fetcher.data?.isSendingMessage;
@@ -269,6 +268,7 @@ export default function Users({ loaderData }: Route.ComponentProps) {
             <PageHeader
                 title="Users"
                 icon="groups"
+                resolve={usersCountPromise}
             />
             {showValidationErrors && (
                 <ValidationErrors

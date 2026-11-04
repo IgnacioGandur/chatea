@@ -65,9 +65,12 @@ export async function loader({ request }: Route.LoaderArgs) {
         filter = rawFilter;
     }
 
+    const groupsCountPromise = groupsModel.getGroupsCount();
+
     return {
         title,
         filter,
+        groupsCountPromise,
         groupsPagePromise: filter
             ? groupsModel.getGroupsPage(undefined, title, filter, uId)
             : groupsModel.getGroupsPage(undefined, title),
@@ -212,7 +215,7 @@ interface FilterOption {
 }
 
 export default function Groups({ loaderData }: Route.ComponentProps) {
-    const { groupsPagePromise, title, filter } = loaderData;
+    const { groupsPagePromise, groupsCountPromise, title, filter } = loaderData;
 
     const fetcher = useFetcher<ActionResponse>({ key: "groups" });
     const inputRef = useRef<HTMLInputElement>(null);
@@ -285,6 +288,7 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
             <PageHeader
                 icon="groups_3"
                 title="Groups"
+                resolve={groupsCountPromise}
             />
             {hasValidationErrors ? (
                 <ValidationErrors
