@@ -198,6 +198,6 @@
     /* Make the sentinel take a whole row in the grid. */
     .sentinel {
         grid-column: 1/-1;
-        height: 10px;
+        height: 1px;
     }
 }

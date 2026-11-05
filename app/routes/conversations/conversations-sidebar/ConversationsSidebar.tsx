@@ -1,115 +1,55 @@
-import type { GetUserConversations } from "~/db/conversation.types";
-import ConversationPreview from "./conversation-preview/ConversationPreview";
+import ConversationsSidebarList from "./ConversationsSidebarList";
+import { ConversationsSidebarSkeleton } from "./ConversationsSidebarSkeleton";
+import type { UserConversationsPage } from "~/db/conversation.types";
 import styles from "./ConversationsSidebar.module.css";
 import classes from "~/css/classes.module.css";
-import { Await, NavLink } from "react-router";
+import { Await } from "react-router";
 import { Suspense } from "react";
-
-function Skeleton() {
-    return (
-        <aside className={styles.skeleton}>
-            <div
-                className={`
-                    ${styles.conversations}
-                    ${classes.flexColumn}
-                `}
-            >
-                {Array.from({ length: 13 }).map((_, i) => {
-                    return (
-                        <div
-                            key={i}
-                            className={`
-                                ${styles.skeletonConversation}
-                            `}
-                        >
-                            <div
-                                className={`
-                                ${styles.skeletonPpf}
-                                ${classes.suspenseBackgroundAnimation}
-                            `}
-                            ></div>
-                            <div
-                                className={`
-                                ${styles.skeletonTitle}
-                                ${classes.suspenseBackgroundAnimation}
-                            `}
-                            ></div>
-                            <div
-                                className={`
-                                ${styles.skeletonMessage}
-                                ${classes.suspenseBackgroundAnimation}
-                            `}
-                            ></div>
-                        </div>
-                    );
-                })}
-            </div>
-        </aside>
-    );
-}
+import ConversationsSidebarEmpty from "./ConversationsSidebarEmpty";
 
 interface ConversationsSidebarProps {
-    conversationsPromise: Promise<{
-        conversations: GetUserConversations[];
-        count: number;
-    }>;
+    className?: string;
+    conversationsPagePromise: Promise<UserConversationsPage>;
+    titleOrUsername: string;
+    filter: string;
 }
 
 export default function ConversationsSidebar({
-    conversationsPromise,
+    conversationsPagePromise,
+    className,
+    titleOrUsername,
+    filter,
 }: ConversationsSidebarProps) {
     //TODO: Update the conversation preview when a message is sent.
 
     return (
-        <aside className={styles.conversationsSidebar}>
-            <header
-                className={`${styles.header} ${classes.flexRowStartCenter}`}
-            >
-                <span
-                    className={`
-                        ${styles.icon}
-                        ${classes.iconWithGradientColors}
-                        material-symbols-rounded
-                    `}
-                >
-                    conversation
-                </span>
-                <div className={styles.separator}></div>
-                <h2 className={`${classes.titleMedium}`}>Conversations</h2>
-            </header>
-            <Suspense fallback={<Skeleton />}>
-                <Await resolve={conversationsPromise}>
-                    {({ conversations }) => {
-                        return conversations.length === 0 ? (
-                            <div
-                                className={`
-                                ${styles.noConversations}
-                                ${classes.flexColumnCenter}
-                                `}
-                            >
-                                <h4 className={classes.titleMedium}>
-                                    No conversations yet...
-                                </h4>
-                                <NavLink
-                                    className={classes.textSmallSecondary}
-                                    to="/users"
-                                >
-                                    Find people to chat with here!
-                                </NavLink>
-                            </div>
-                        ) : (
-                            conversations.map((conversation) => {
-                                return (
-                                    <ConversationPreview
-                                        key={conversation.id}
-                                        conversation={conversation}
-                                    />
-                                );
-                            })
+        <Suspense fallback={<ConversationsSidebarSkeleton />}>
+            <Await resolve={conversationsPagePromise}>
+                {(initialPage) => {
+                    if (initialPage.conversations.length === 0) {
+                        return (
+                            <ConversationsSidebarEmpty className={className} />
                         );
-                    }}
-                </Await>
-            </Suspense>
-        </aside>
+                    }
+
+                    return (
+                        <aside
+                            className={`
+                            ${styles.sidebar}
+                            ${classes.flexColumn}
+                            ${className ?? ""}
+                            `}
+                        >
+                            <ConversationsSidebarList
+                                key={`conversations-${initialPage.conversations[0].id}-${titleOrUsername}-${filter}`}
+                                initialPage={initialPage}
+                                titleOrUsername={titleOrUsername}
+                                filter={filter}
+                            />
+                        </aside>
+                    );
+                }}
+            </Await>
+        </Suspense>
     );
 }

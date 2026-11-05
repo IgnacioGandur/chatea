@@ -1,11 +1,31 @@
 .conversations {
-    padding: 0;
-    display: flex;
-    flex-direction: row;
-    /* max-width: initial; */
-    /* margin-left: 150px; */
-    max-width: initial;
-    /* margin-left: calc(75px + var(--size-2)); */
-    width: initial;
-    align-self: initial;
+    display: grid;
+    grid-template-areas:
+        "header header"
+        "filteringSection filteringSection"
+        "sidebar outletWrapper";
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto 1fr;
+
+    .header {
+        grid-area: header;
+    }
+
+    .filteringSection {
+        grid-area: filteringSection;
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+        }
+    }
+
+    .sidebar {
+        grid-area: sidebar;
+    }
+
+    .outletWrapper {
+        grid-area: outletWrapper;
+    }
 }

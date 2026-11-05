@@ -4,8 +4,8 @@ import classes from "~/css/classes.module.css";
 
 // Packages
 import * as z from "zod";
-import { Suspense, useRef, useEffect } from "react";
-import { Await, data, redirect, useFetcher, useSubmit } from "react-router";
+import { Suspense } from "react";
+import { Await, data, redirect, useFetcher } from "react-router";
 
 // Types
 import type { MaterialSymbol } from "material-symbols";
@@ -36,9 +36,8 @@ import { checkForValidationErrors } from "~/utils/checkForValidationErrors";
 import validateLeavingOrJoiningGroup from "~/validators/validateLeavingOrJoiningGroup";
 import GroupsGrid from "./GroupsGrid";
 import { getLoggedUserId } from "~/utils/getLoggedUserId";
-import { groupFilters, type GroupFilter } from "~/db/groupFilters";
+import { groupFilters } from "~/db/groupFilters";
 import FilteringSection from "~/components/filtering-section/FilteringSection";
-import FilteringForm from "~/components/filtering-form/FilteringForm";
 import FilteringClear from "~/components/filtering-clear/FilteringClear";
 
 export function meta({}: Route.MetaArgs) {
@@ -59,7 +58,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     const rawFilter = params.get("filter");
     const uId = Number(loggedUserId);
 
-    let filter: GroupFilter | undefined = undefined;
+    let filter = "";
 
     if (rawFilter && groupFilters.includes(rawFilter)) {
         filter = rawFilter;
@@ -218,14 +217,9 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
     const { groupsPagePromise, groupsCountPromise, title, filter } = loaderData;
 
     const fetcher = useFetcher<ActionResponse>({ key: "groups" });
-    const inputRef = useRef<HTMLInputElement>(null);
-
-    const submit = useSubmit();
-    const timeout = useRef<ReturnType<typeof setTimeout>>(null);
 
     // Validation errors
     const hasValidationErrors = checkForValidationErrors(fetcher);
-
     // const setToastData = useFetcherToast(fetcher);
 
     const filterOptions: FilterOption[] = [
@@ -238,16 +232,6 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
             icon: "hub",
             text: "owned groups",
             value: "owned-groups",
-        },
-        {
-            icon: "clock_arrow_up",
-            text: "older groups",
-            value: "asc",
-        },
-        {
-            icon: "clock_arrow_down",
-            text: "newer groups",
-            value: "desc",
         },
     ];
 
@@ -272,12 +256,6 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
         }
     }
 
-    useEffect(() => {
-        if (title === "" && inputRef.current) {
-            inputRef.current.value = "";
-        }
-    }, [title]);
-
     return (
         <main
             className={`
@@ -298,26 +276,11 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
             ) : null}
             <FilteringSection
                 inputName="title"
-                placeholderText="Search group by it's title..."
+                placeholderText="Search groups by title"
                 defaultInputValue={title}
-                inputOnChangeFunction={(e) => {
-                    const form = e.currentTarget.form;
-
-                    if (timeout.current) clearTimeout(timeout.current);
-
-                    timeout.current = setTimeout(
-                        () => submit(form, { replace: true }),
-                        300,
-                    );
-                }}
-            >
-                <FilteringForm
-                    legendText="Filter groups"
-                    options={filterOptions}
-                    optionsContainerClass={styles.optionsGrid}
-                    currentActiveFilter={filter}
-                />
-            </FilteringSection>
+                extraFilterOptions={filterOptions}
+                currentActiveFilter={filter}
+            />
             <FilteringClear
                 showComponent={showFilteringByText}
                 filteringText={filteringByText}

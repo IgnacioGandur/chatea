@@ -1,39 +1,88 @@
+import type { FilterOption } from "~/types/FilterOption";
+import classes from "~/css/classes.module.css";
 import styles from "./conversations.layout.module.css";
 import { Outlet } from "react-router";
 import ConversationsSidebar from "~/routes/conversations/conversations-sidebar/ConversationsSidebar";
-import { getSession } from "~/session.server";
 import type { Route } from "./+types/conversations.layout";
 import conversationsModel from "~/db/conversation.model";
+import { getLoggedUserId } from "~/utils/getLoggedUserId";
+import PageHeader from "~/components/page-header/PageHeader";
+import FilteringSection from "~/components/filtering-section/FilteringSection";
 
 export async function loader({ request }: Route.LoaderArgs) {
-    const session = await getSession(request.headers.get("Cookie"));
+    const { loggedUserId: userId } = await getLoggedUserId(request);
+    const params = new URL(request.url).searchParams;
+    const q = params.get("q") ?? "";
+    const filter = params.get("filter") ?? "";
 
-    const userId = session.get("userId");
+    const conversationsPagePromise =
+        conversationsModel.getUserConversationsPage(
+            Number(userId!),
+            q,
+            filter,
+            undefined,
+        );
 
-    if (!userId) {
-        throw new Response("Unauthorized", {
-            status: 401,
-            statusText: "Route only for logged users.",
-        });
-    }
+    const conversationsCountPromise =
+        conversationsModel.getUserConversationsCount(Number(userId));
 
-    const conversationsPromise = conversationsModel.getUserConversations(
-        userId,
-        null,
-    );
-
-    return { conversationsPromise };
+    return { conversationsPagePromise, conversationsCountPromise, q, filter };
 }
 
 export default function ConversationLayout({
     loaderData,
 }: Route.ComponentProps) {
-    const { conversationsPromise } = loaderData;
+    const { conversationsPagePromise, conversationsCountPromise, q, filter } =
+        loaderData;
+
+    const options: FilterOption[] = [
+        {
+            icon: "groups_3",
+            text: "group conversations",
+            value: "groups",
+        },
+        {
+            icon: "domino_mask",
+            text: "private conversations",
+            value: "private",
+        },
+    ];
 
     return (
-        <main className={styles.conversations}>
-            <ConversationsSidebar conversationsPromise={conversationsPromise} />
-            <Outlet />
+        <main
+            className={`
+            ${styles.conversations}
+            ${classes.flexRow}
+            `}
+        >
+            <PageHeader
+                icon="conversation"
+                title="Conversations"
+                className={styles.header}
+                resolve={conversationsCountPromise}
+            />
+            <FilteringSection
+                inputName="q"
+                defaultInputValue={q}
+                placeholderText="Search conversations by title or username"
+                className={styles.filteringSection}
+                currentActiveFilter={filter}
+                extraFilterOptions={options}
+            />
+            <ConversationsSidebar
+                titleOrUsername={q}
+                filter={filter}
+                className={styles.sidebar}
+                conversationsPagePromise={conversationsPagePromise}
+            />
+            <div
+                className={`
+                ${styles.outletWrapper}
+                ${classes.gridCenter}
+                `}
+            >
+                <Outlet />
+            </div>
         </main>
     );
 }

@@ -8,11 +8,10 @@ import LoaderErrorElement from "~/components/loader-error-element/LoaderErrorEle
 
 // Packages
 import * as z from "zod";
-import { Suspense, useRef } from "react";
-import { Await, useFetcher, data, useSubmit } from "react-router";
+import { Suspense } from "react";
+import { Await, useFetcher, data } from "react-router";
 
 // Types
-import type { MaterialSymbol } from "material-symbols";
 import type { Route } from "./+types/Users";
 import type { Friendship } from "~/../generated/prisma/client";
 import type { $ZodIssue } from "zod/v4/core";
@@ -34,7 +33,6 @@ import { validateFriendshipRequestResponse } from "~/validators/validateFriendsh
 import { getLoggedUserId } from "~/utils/getLoggedUserId";
 import FilteringSection from "~/components/filtering-section/FilteringSection";
 import UsersList from "./UsersList";
-import FilteringForm from "~/components/filtering-form/FilteringForm";
 import FilteringClear from "~/components/filtering-clear/FilteringClear";
 import { usersFilters } from "~/db/userFilters";
 
@@ -210,12 +208,6 @@ interface ActionResponse {
     isSendingMessage: boolean;
 }
 
-interface FilterOption {
-    icon: MaterialSymbol;
-    text: string;
-    value: string;
-}
-
 export default function Users({ loaderData }: Route.ComponentProps) {
     const fetcher = useFetcher<ActionResponse>({ key: "users-page" });
 
@@ -229,22 +221,6 @@ export default function Users({ loaderData }: Route.ComponentProps) {
 
     const showValidationErrors =
         checkForValidationErrors(fetcher) && !fetcher.data?.isSendingMessage;
-
-    const submit = useSubmit();
-    const timeout = useRef<ReturnType<typeof setTimeout>>(null);
-
-    const filteringOptions: FilterOption[] = [
-        {
-            icon: "clock_arrow_up",
-            text: "older first",
-            value: "asc",
-        },
-        {
-            icon: "clock_arrow_down",
-            text: "newer first",
-            value: "desc",
-        },
-    ];
 
     const showFilteringByText = !!(
         username ||
@@ -278,28 +254,10 @@ export default function Users({ loaderData }: Route.ComponentProps) {
             )}
             <FilteringSection
                 inputName="username"
-                placeholderText="Filter users by username..."
+                placeholderText="Search users by username"
                 defaultInputValue={username}
-                inputOnChangeFunction={(e) => {
-                    const form = e.currentTarget.form;
-
-                    // Clear the timeout everytime a key is pressed.
-                    if (timeout.current) clearTimeout(timeout.current);
-
-                    // Fire a submit request after 300ms.
-                    timeout.current = setTimeout(
-                        () => submit(form, { replace: true }),
-                        300,
-                    );
-                }}
-            >
-                <FilteringForm
-                    legendText="Filter users"
-                    options={filteringOptions}
-                    optionsContainerClass={styles.optionsList}
-                    currentActiveFilter={filter}
-                />
-            </FilteringSection>
+                currentActiveFilter={filter}
+            />
             <FilteringClear
                 showComponent={showFilteringByText}
                 filteringText={filteringByText}

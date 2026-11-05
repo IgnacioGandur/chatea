@@ -4,12 +4,6 @@ import type { MaterialSymbols } from "material-design-icons-literal-types";
 import styles from "./PageHeader.module.css";
 import { Await } from "react-router";
 
-interface PageHeaderProps {
-    title: string;
-    icon: MaterialSymbols;
-    resolve?: Promise<any>;
-}
-
 interface PageHeaderSuspenseLoaderProps {
     text: string;
 }
@@ -35,9 +29,26 @@ function PageHeaderSuspenseLoader({ text }: PageHeaderSuspenseLoaderProps) {
     );
 }
 
-export default function PageHeader({ title, icon, resolve }: PageHeaderProps) {
+interface PageHeaderProps {
+    title: string;
+    icon: MaterialSymbols;
+    resolve?: Promise<any>;
+    className?: string;
+}
+
+export default function PageHeader({
+    title,
+    icon,
+    resolve,
+    className,
+}: PageHeaderProps) {
     return (
-        <header className={styles.header}>
+        <header
+            className={`
+            ${styles.header}
+            ${className ?? ""}
+            `}
+        >
             <div className={styles.text}>
                 <span className={`${styles.icon} material-symbols-rounded`}>
                     {icon}

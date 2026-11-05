@@ -9,7 +9,7 @@ import type {
     FriendshipWithUserA,
 } from "./friendship.types";
 import prisma from "./prisma";
-import { friendshipsPageSize } from "./friendship.pagesize";
+import { friendsPageSize } from "./pageSizes";
 
 class Friendship {
     prisma: PrismaClient;
@@ -68,7 +68,7 @@ class Friendship {
                     },
                 ],
             },
-            take: friendshipsPageSize + 1,
+            take: friendsPageSize + 1,
             ...(cursor !== undefined && {
                 cursor: {
                     id: cursor,
@@ -98,9 +98,9 @@ class Friendship {
             },
         });
 
-        const hasMoreFriendships = friendships.length > friendshipsPageSize;
+        const hasMoreFriendships = friendships.length > friendsPageSize;
         const page = hasMoreFriendships
-            ? friendships.slice(0, friendshipsPageSize)
+            ? friendships.slice(0, friendsPageSize)
             : friendships;
 
         return {

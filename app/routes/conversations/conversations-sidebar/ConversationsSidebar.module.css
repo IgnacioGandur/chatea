@@ -1,82 +1,89 @@
-.conversationsSidebar,
-.skeleton {
-    display: flex;
-    flex-direction: column;
-}
-
-.conversationsSidebar {
+.sidebar {
+    overflow-y: auto;
+    width: 350px;
     border-right: 1px solid var(--color-line);
-    overflow: auto;
+    overflow-x: hidden;
+}
 
-    .header {
-        gap: var(--size-3);
-        padding: var(--size-3);
-        border-bottom: 1px solid var(--color-line);
+.sidebar.emptySidebar {
+    flex: 1;
+    gap: var(--size-4);
+    padding: var(--size-2) var(--size-4);
 
-        .separator {
-            background-image: var(--gradient-main-colors);
-            width: 6px;
-            height: 6px;
-            border-radius: var(--radius-total);
-        }
-
-        .icon {
-            font-size: var(--icon-size-4);
-        }
+    > * {
+        text-align: center;
     }
 
-    .noConversations {
-        flex: 1;
-        gap: var(--size-4);
-        min-width: max-content;
-        padding: var(--size-4);
+    .icon {
+        font-size: var(--icon-size-8);
+    }
 
-        > * {
-            text-align: center;
-        }
+    .title {
+        font-size: var(--font-size-2);
+        font-family: var(--font-main);
+        font-weight: var(--font-thickness-1);
+    }
 
-        .link {
-            color: var(--color-text-dimmed);
-            font-size: var(--font-size-1);
-            font-style: italic;
-        }
+    .link {
+        color: var(--color-text-dimmed);
+        font-size: var(--font-size-1);
+        font-style: italic;
     }
 }
 
-.skeleton {
-    .skeletonConversation {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        grid-template-areas:
-            "ppf title"
-            "ppf message";
-        gap: var(--size-2);
-        padding: var(--size-2);
-        border-bottom: 1px solid var(--color-line);
+.skeletonConversation {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+        "ppf title"
+        "ppf message";
+    align-items: center;
+    gap: 0 var(--size-2);
+    padding: var(--size-2);
+    border-bottom: 1px solid var(--color-line);
 
-        .skeletonPpf {
-            grid-area: ppf;
-            border-radius: var(--radius-total);
-            aspect-ratio: 1/1;
-            width: 45px;
-            height: 45px;
-            border: 1px solid var(--color-line);
-        }
+    .skeletonPpf {
+        grid-area: ppf;
+        border-radius: var(--radius-total);
+        aspect-ratio: 1/1;
+        width: 45px;
+        height: 45px;
+        border: none;
+    }
 
-        .skeletonTitle,
-        .skeletonMessage {
-            height: var(--font-size-2);
-            border-radius: var(--radius-md);
-        }
+    .skeletonTitle,
+    .skeletonMessage {
+        border-radius: var(--radius-md);
+        color: transparent;
+        width: fit-content;
+        font-size: var(--font-size-1);
+    }
 
-        .skeletonTitle {
-            grid-area: title;
-            width: 60%;
-        }
+    .skeletonTitle {
+        grid-area: title;
+    }
 
-        .skeletonMessage {
-            grid-area: message;
-            width: 100%;
+    .skeletonMessage {
+        grid-area: message;
+    }
+}
+
+.sidebar {
+    .scrollWrapper {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+
+        .conversationsContainer {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+
+            .sentinel {
+                min-height: 1px;
+                align-self: stretch;
+            }
         }
     }
 }

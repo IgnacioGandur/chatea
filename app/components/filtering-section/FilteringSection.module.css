@@ -4,6 +4,12 @@
     border-bottom: 1px solid var(--color-line);
 
     .searchForm {
+        gap: var(--size-2);
+
+        label {
+            padding-left: var(--size-1);
+        }
+
         .inputWrapper {
             min-width: 300px;
             border: 2px solid var(--color-line);
@@ -46,48 +52,66 @@
         padding: var(--size-2);
         gap: var(--size-2);
 
-        .dropdown {
-            padding: inherit;
-            gap: inherit;
+        .optionsForm {
+            background-color: transparent;
+            gap: var(--size-2);
+
+            .title {
+                color: var(--color-text-dimmed);
+            }
 
             .options {
+                list-style-type: none;
+                gap: var(--size-2);
                 display: grid;
                 grid-template-columns: 1fr 1fr;
-                grid-template-rows: 1fr 1fr;
-                gap: inherit;
 
                 .option {
-                    padding: var(--size-2);
-                    gap: var(--size-2);
-                    border: 1px solid var(--color-line);
-                    transition: var(--transition-1);
-                    border-radius: var(--radius-md);
+                    display: contents;
 
-                    .icon {
-                        font-size: var(--icon-size-1);
+                    .button {
+                        transition: var(--transition-1);
+                        padding: var(--size-2);
+                        gap: var(--size-2);
+                        border: 1px solid var(--color-line);
+                        border-radius: var(--radius-md);
+                        background-color: var(--color-background);
+
+                        .icon {
+                            font-size: 1.25rem;
+                        }
+
+                        .separator {
+                            min-width: 2px;
+                            min-height: 60%;
+                            align-self: stretch;
+                            border-radius: var(--radius-md);
+                            background-color: var(--color-line);
+                        }
+
+                        .text {
+                            font-size: var(--font-size-1);
+                            text-transform: capitalize;
+                        }
                     }
 
-                    .separator {
-                        align-self: stretch !important;
-                        width: 2px;
-                        background-color: var(--color-line);
-                        border-radius: var(--radius-xl);
+                    .button:hover,
+                    .button.selected {
+                        background-color: var(--color-main-transparent);
                     }
-
-                    .text {
-                        text-transform: capitalize;
-                        font-size: var(--font-size-1);
-                    }
-                }
-                .option:last-of-type {
-                    border-bottom: none;
-                }
-
-                .option:hover,
-                .option.selected {
-                    background-color: var(--color-main-transparent);
                 }
             }
         }
     }
+
+    /* .optionsButton { */
+    /*     border-radius: var(--radius-md); */
+    /*     border: 1px solid var(--color-line); */
+    /*     padding: var(--size-1); */
+    /*     transition: var(--transition-1); */
+    /* } */
+    /**/
+    /* .optionsButton:hover { */
+    /*     background-color: var(--color-main-transparent); */
+    /* } */
 }

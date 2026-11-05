@@ -1,4 +1,4 @@
-import { userPageSize } from "./user.pageSize";
+import { usersPageSize } from "./pageSizes";
 import prisma from "./prisma";
 import {
     PrismaClient,
@@ -38,7 +38,7 @@ class User {
                       },
                   }
                 : {}),
-            take: userPageSize + 1,
+            take: usersPageSize + 1,
             ...(cursor !== undefined && {
                 cursor: {
                     id: cursor,
@@ -60,10 +60,10 @@ class User {
         });
 
         // If rows is greater than userPageSize due to the +1 from take, there are more users.
-        const hasMoreUsers = rows.length > userPageSize;
+        const hasMoreUsers = rows.length > usersPageSize;
 
         // If there are more users, cut the extra one, otherwise, send all the users.
-        const page = hasMoreUsers ? rows.slice(0, userPageSize) : rows;
+        const page = hasMoreUsers ? rows.slice(0, usersPageSize) : rows;
 
         return {
             users: page,

@@ -1,5 +1,5 @@
 import classes from "~/css/classes.module.css";
-import { friendshipsPageSize } from "~/db/friendship.pagesize";
+import { friendsPageSize } from "~/db/pageSizes";
 import type { loader as LoadMoreFriendships } from "~/routes/api.friends/route";
 import PillButton from "~/components/pill-button/PillButton";
 import { useFetcher } from "react-router";
@@ -79,7 +79,7 @@ export default function FriendsList({
             },
             {
                 root: friendshipsContainerRef.current,
-                rootMargin: "500px",
+                rootMargin: "300px",
             },
         );
 
@@ -197,7 +197,7 @@ export default function FriendsList({
                     );
                 })}
                 {isLoadingMoreFriendships &&
-                    Array.from({ length: friendshipsPageSize }).map((_, i) => {
+                    Array.from({ length: friendsPageSize }).map((_, i) => {
                         return <SingleUserSuspense key={i} />;
                     })}
                 {nextCursor !== null && !isLoadingMoreFriendships ? (

@@ -5,6 +5,11 @@ import Logo from "~/components/logo/Logo";
 export default function ConversationsIndex() {
     return (
         <div className={styles.index}>
+            <title>Your Conversations | Chateá!</title>
+            <meta
+                name="description"
+                content="All your conversations with your friends in Chateá!"
+            />
             <h1 className={styles.title}>Your Conversations</h1>
             <Logo />
             <NavLink

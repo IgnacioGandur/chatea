@@ -1,10 +1,9 @@
-import classes from "~/css/classes.module.css";
 import styles from "./Friends.module.css";
 import type { Route } from "./+types/Friends";
 import { getSession } from "~/session.server";
-import { Await, data, useFetcher, useSubmit } from "react-router";
+import { Await, data, useFetcher } from "react-router";
 import friendshipModel from "~/db/friendship.model";
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect } from "react";
 import EmptySection from "~/components/empty-section/EmptySection";
 import PageHeader from "~/components/page-header/PageHeader";
 import CustomPageLoader from "~/components/custom-page-loader/CustomPageLoader";
@@ -14,8 +13,7 @@ import ValidationErrors from "~/components/validation-errors/ValidationErrors";
 import toast from "react-hot-toast";
 import { getLoggedUserId } from "~/utils/getLoggedUserId";
 import FilteringSection from "~/components/filtering-section/FilteringSection";
-import type { FilterOption } from "~/types/FitlerOptions";
-import FilteringForm from "~/components/filtering-form/FilteringForm";
+import type { FilterOption } from "~/types/FilterOption";
 import FriendsList from "./FriendsList";
 import FilteringClear from "~/components/filtering-clear/FilteringClear";
 
@@ -197,9 +195,6 @@ export default function Friends({ loaderData }: Route.ComponentProps) {
         filteringByText = `Filtering friends by username: "${username}".`;
     }
 
-    const submit = useSubmit();
-    const timeout = useRef<ReturnType<typeof setTimeout>>(null);
-
     return (
         <main className={styles.friends}>
             <PageHeader
@@ -214,27 +209,11 @@ export default function Friends({ loaderData }: Route.ComponentProps) {
                 />
             ) : null}
             <FilteringSection
-                placeholderText="Search friends by username..."
+                placeholderText="Search friends by username"
                 inputName="username"
                 defaultInputValue={username}
-                inputOnChangeFunction={(e) => {
-                    const form = e.currentTarget.form;
-
-                    if (timeout.current) clearTimeout(timeout.current);
-
-                    timeout.current = setTimeout(
-                        () => submit(form, { replace: true }),
-                        300,
-                    );
-                }}
-            >
-                <FilteringForm
-                    currentActiveFilter={filter}
-                    legendText="Filter friends"
-                    options={filterOptions}
-                    optionsContainerClass={classes.flexRow}
-                />
-            </FilteringSection>
+                currentActiveFilter={filter}
+            />
             <FilteringClear
                 filteringText={filteringByText}
                 showComponent={showFilteringByText}

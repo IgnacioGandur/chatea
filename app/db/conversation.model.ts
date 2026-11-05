@@ -1,3 +1,4 @@
+import { conversationsPageSize } from "./pageSizes";
 import prisma from "./prisma";
 import type {
     PrismaClient,
@@ -7,13 +8,99 @@ import type {
 import type {
     GetConversationById,
     GetUserConversations,
+    UserConversationsPage,
 } from "./conversation.types";
+import { getUserConversationsPageInclude } from "./conversation.includes";
 
 class Conversation {
     prisma: PrismaClient;
 
     constructor(prisma: PrismaClient) {
         this.prisma = prisma;
+    }
+
+    async getUserConversationsPage(
+        userId: number,
+        titleOrUsername: string,
+        filter: string,
+        cursor: number | undefined,
+    ): Promise<UserConversationsPage> {
+        const rows = await this.prisma.conversation.findMany({
+            where: {
+                participants: {
+                    some: {
+                        userId,
+                        listVisible: true,
+                    },
+                },
+                ...(titleOrUsername && {
+                    OR: [
+                        {
+                            title: {
+                                contains: titleOrUsername,
+                                mode: "insensitive",
+                            },
+                        },
+                        {
+                            participants: {
+                                some: {
+                                    user: {
+                                        username: {
+                                            contains: titleOrUsername,
+                                            mode: "insensitive",
+                                        },
+                                    },
+                                    NOT: {
+                                        userId,
+                                    },
+                                },
+                            },
+                        },
+                    ],
+                }),
+            },
+            include: getUserConversationsPageInclude,
+            take: conversationsPageSize + 1,
+            ...(cursor !== undefined && {
+                cursor: {
+                    id: cursor,
+                },
+                skip: 1,
+            }),
+            orderBy: {
+                ...(filter === "asc" || filter === "desc"
+                    ? {
+                          createdAt: filter,
+                      }
+                    : {
+                          lastMessageAt: "desc",
+                      }),
+            },
+        });
+
+        const hasMoreConversations = rows.length > conversationsPageSize;
+        const page = hasMoreConversations
+            ? rows.slice(0, conversationsPageSize)
+            : rows;
+
+        return {
+            conversations: page,
+            nextCursor: hasMoreConversations
+                ? page[conversationsPageSize - 1].id
+                : null,
+        };
+    }
+
+    async getUserConversationsCount(userId: number) {
+        return await this.prisma.conversation.count({
+            where: {
+                participants: {
+                    some: {
+                        userId,
+                    },
+                },
+            },
+        });
     }
 
     async create(

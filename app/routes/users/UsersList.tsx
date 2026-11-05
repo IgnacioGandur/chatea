@@ -1,4 +1,4 @@
-import { userPageSize } from "~/db/user.pageSize";
+import { usersPageSize } from "~/db/pageSizes";
 import type { loader as LoadMoreUsers } from "~/routes/api.users/route";
 import PillButton from "~/components/pill-button/PillButton";
 import { Suspense, useState, useEffect, useRef } from "react";
@@ -592,7 +592,7 @@ export default function UsersList({
                     );
                 })}
                 {isLoadingMoreUsers &&
-                    Array.from({ length: userPageSize }).map((_, i) => {
+                    Array.from({ length: usersPageSize }).map((_, i) => {
                         return <SingleUserSuspense key={i} />;
                     })}
                 {nextCursor !== null && !isLoadingMoreUsers ? (

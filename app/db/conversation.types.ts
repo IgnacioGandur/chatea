@@ -3,7 +3,15 @@ import type {
     createConversationInclude,
     getConversationByIdInclude,
     getUserConversationInclude,
+    getUserConversationsPageInclude,
 } from "./conversation.includes";
+
+export type UserConversationsPage = {
+    conversations: Prisma.ConversationGetPayload<{
+        include: typeof getUserConversationsPageInclude;
+    }>[];
+    nextCursor: number | null;
+};
 
 export type CreateConversation = Prisma.ConversationGetPayload<{
     include: typeof createConversationInclude;

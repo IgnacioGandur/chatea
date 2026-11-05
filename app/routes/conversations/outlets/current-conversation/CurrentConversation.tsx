@@ -56,18 +56,12 @@ import { useFetcherToast } from "~/hooks/useFetcherToast";
 import type { Message } from "../../../../../generated/prisma/client";
 import ConversationMessages from "./conversation-messages/ConversationMessages";
 import type { ValidationErrorsType } from "~/types/ValidationErrorsType";
+import { getLoggedUserId } from "~/utils/getLoggedUserId";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
     const { id: conversationId } = params;
-    const session = await getSession(request.headers.get("Cookie"));
-    const userId = session.get("userId");
 
-    if (!userId) {
-        throw data("Unauthorized", {
-            status: 401,
-            statusText: "Only for logged users.",
-        });
-    }
+    const { loggedUserId: userId } = await getLoggedUserId(request);
 
     // Validate user provided inputs.
     const validation = await z
@@ -98,7 +92,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
     const isParticipant =
         await participantModel.getParticipantByUserIdAndConversationId(
-            userId,
+            userId!,
             conversationId,
         );
 
@@ -110,7 +104,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     }
 
     const conversationPromise = conversationsModel.getConversationById(
-        userId,
+        userId!,
         conversationId,
         10,
     );

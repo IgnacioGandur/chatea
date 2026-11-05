@@ -14,6 +14,7 @@ export function CustomErrorBoundary({ error }: CustomErrorBoundaryProps) {
 
         return (
             <main className={styles.errorBoundary}>
+                <title>{errorMessage}</title>
                 <section className={styles.details}>
                     <header className={styles.header}>
                         <h1 className={styles.title}>{errorMessage}</h1>

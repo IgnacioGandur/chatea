@@ -3,9 +3,6 @@ import type { Route } from "./+types/route";
 import friendshipModel from "~/db/friendship.model";
 
 export async function loader({ request }: Route.LoaderArgs) {
-    console.log("api called");
-    await new Promise((r) => setTimeout(r, 4000));
-
     const { loggedUserId } = await getLoggedUserId(request);
     const params = new URL(request.url).searchParams;
     const filter = params.get("filter") ?? "";

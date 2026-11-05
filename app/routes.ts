@@ -3,6 +3,7 @@ import {
     route,
     index,
     layout,
+    prefix,
 } from "@react-router/dev/routes";
 
 export default [
@@ -22,8 +23,10 @@ export default [
         route("dashboard", "./routes/dashboard/Dashboard.tsx"),
 
         // Conversations
-        layout("./layouts/conversations-layout/conversations.layout.tsx", [
-            route("conversations", "./routes/conversations/Conversations.tsx", [
+        route(
+            "conversations",
+            "./layouts/conversations-layout/conversations.layout.tsx",
+            [
                 index(
                     "./routes/conversations/outlets/conversations-index/ConversationsIndex.tsx",
                 ),
@@ -31,8 +34,20 @@ export default [
                     ":id",
                     "./routes/conversations/outlets/current-conversation/CurrentConversation.tsx",
                 ),
-            ]),
-        ]),
+            ],
+        ),
+
+        // layout("./layouts/conversations-layout/conversations.layout.tsx", [
+        //     ...prefix("conversations", [
+        //         index(
+        //             "./routes/conversations/outlets/conversations-index/ConversationsIndex.tsx",
+        //         ),
+        //         route(
+        //             ":id",
+        //             "./routes/conversations/outlets/current-conversation/CurrentConversation.tsx",
+        //         ),
+        //     ]),
+        // ]),
 
         // Friendships
         route("friends", "./routes/friends/Friends.tsx"),

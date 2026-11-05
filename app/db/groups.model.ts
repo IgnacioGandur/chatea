@@ -1,4 +1,4 @@
-import { groupPageSize } from "./groups.pageSize";
+import { groupsPageSize } from "./pageSizes";
 import {
     includeParticipantsWithUser,
     includeParticipantsOmitPassword,
@@ -85,7 +85,7 @@ class Group {
                         }
                       : null),
             },
-            take: groupPageSize + 1,
+            take: groupsPageSize + 1,
             ...(cursor !== undefined && {
                 cursor: {
                     id: cursor,
@@ -104,8 +104,8 @@ class Group {
             include: includeParticipantsWithUser,
         });
 
-        const hasMoreGroups = query.length > groupPageSize;
-        const page = hasMoreGroups ? query.slice(0, groupPageSize) : query;
+        const hasMoreGroups = query.length > groupsPageSize;
+        const page = hasMoreGroups ? query.slice(0, groupsPageSize) : query;
 
         return {
             groups: page as GroupConversation[],

@@ -1,5 +1,30 @@
 import type { Prisma } from "../../generated/prisma/client";
 
+export const getUserConversationsPageInclude = {
+    participants: {
+        include: {
+            user: {
+                omit: {
+                    password: true,
+                },
+            },
+        },
+    },
+    messages: {
+        take: 1,
+        orderBy: {
+            createdAt: "desc",
+        },
+        include: {
+            sender: {
+                omit: {
+                    password: true,
+                },
+            },
+        },
+    },
+} satisfies Prisma.ConversationInclude;
+
 export const createConversationInclude = {
     participants: {
         include: {

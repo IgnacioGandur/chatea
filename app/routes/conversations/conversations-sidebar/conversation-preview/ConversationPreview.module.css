@@ -1,81 +1,85 @@
-.conversationPreview {
-    display: grid;
-    grid-template-areas:
-        "ppf title-and-date"
-        "ppf message";
-    grid-template-columns: auto 1fr;
-    gap: 0 var(--size-2);
-    padding: var(--size-2);
-    text-decoration: none;
-    border-bottom: 1px solid var(--color-line);
-    /* overflow: hidden; */
+.liWrapper {
+    display: contents;
 
-    .ppf {
-        grid-area: ppf;
-        width: 45px;
-        height: 45px;
-    }
-
-    .titleAndDate {
-        grid-area: title-and-date;
-        display: flex;
-        justify-content: space-between;
+    .conversationPreview {
+        display: grid;
+        grid-template-areas:
+            "ppf title-and-date"
+            "ppf message";
+        grid-template-columns: auto 1fr;
         align-items: center;
+        gap: 0 var(--size-2);
+        padding: var(--size-2);
+        text-decoration: none;
+        border-bottom: 1px solid var(--color-line);
 
-        .groupTitle {
-            gap: var(--size-2);
+        .ppf {
+            grid-area: ppf;
+            width: 45px;
+            height: 45px;
         }
 
-        .lastMessageAt {
-            color: var(--color-text-dimmed);
-            font-size: var(--font-size-1);
-            font-style: italic;
+        .titleAndDate {
+            grid-area: title-and-date;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            .groupTitle {
+                gap: var(--size-2);
+            }
+
+            .lastMessageAt {
+                color: var(--color-text-dimmed);
+                font-size: var(--font-size-1);
+                font-style: italic;
+            }
+        }
+
+        .lastMessageContent {
+            grid-area: message;
+            display: flex;
+            gap: var(--size-1);
+
+            .you {
+                font-style: italic;
+                color: var(--color-text-dimmed);
+            }
+
+            .content {
+            }
         }
     }
 
-    .lastMessageContent {
-        grid-area: message;
-        display: flex;
-        gap: var(--size-1);
-
-        .you {
-            font-style: italic;
-            color: var(--color-text-dimmed);
-        }
-
-        .content {
-        }
+    .conversationPreview:hover,
+    .conversationPreview:focus {
+        background-color: var(--color-main-transparent);
     }
-}
 
-.conversationPreview:hover,
-.conversationPreview:focus {
-    background-color: var(--color-main-transparent);
-}
+    .conversationPreview.active {
+        background-color: var(--color-main-transparent);
+        position: relative;
+        /* overflow: hidden; */
+    }
 
-.conversationPreview.active {
-    background-color: var(--color-main-transparent);
-    position: relative;
-    /* overflow: hidden; */
-}
+    .conversationPreview.active::before {
+        content: "";
+        width: 1px;
+        height: 100%;
+        position: absolute;
+        background-color: var(--color-main);
+        top: 0;
+        right: 0;
+    }
 
-.conversationPreview.active::before {
-    content: "";
-    width: 1px;
-    height: 100%;
-    position: absolute;
-    background-color: var(--color-main);
-    top: 0;
-    right: 0;
-}
-
-.conversationPreview.active::after {
-    content: "";
-    width: 10px;
-    height: 10px;
-    position: absolute;
-    background-color: var(--color-main);
-    top: 50%;
-    right: -5px;
-    transform: translateY(-50%) rotate(45deg);
+    .conversationPreview.active::after {
+        content: "";
+        width: 10px;
+        height: 10px;
+        position: absolute;
+        background-color: var(--color-main);
+        top: 50%;
+        right: -5px;
+        transform: translateY(-50%) rotate(45deg);
+    }
 }

@@ -11,7 +11,7 @@ import styles from "./Groups.module.css";
 import { useFetcher } from "react-router";
 import useRootData from "~/hooks/useRootData";
 import SuspenseGroup from "./SuspenseGroup";
-import { groupPageSize } from "~/db/groups.pageSize.js";
+import { groupsPageSize } from "~/db/pageSizes";
 import ScrollTopButton from "~/components/scroll-top-button/ScrollTopButton.js";
 
 interface GroupsGridProps {
@@ -434,7 +434,7 @@ export default function GroupsGrid({
                     );
                 })}
                 {isLoadingMoreGroups
-                    ? Array.from({ length: groupPageSize }).map((_, i) => {
+                    ? Array.from({ length: groupsPageSize }).map((_, i) => {
                           return <SuspenseGroup key={i} />;
                       })
                     : null}

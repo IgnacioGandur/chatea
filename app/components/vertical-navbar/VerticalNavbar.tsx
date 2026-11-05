@@ -28,14 +28,14 @@ const commonLinks: Link[] = [
 
 const loggedLinks: Link[] = [
     {
-        to: "/conversations",
-        icon: "conversation",
-        text: "conversations",
-    },
-    {
         to: "/dashboard",
         icon: "dashboard_2",
         text: "dashboard",
+    },
+    {
+        to: "/conversations",
+        icon: "conversation",
+        text: "conversations",
     },
     {
         to: "/users",
