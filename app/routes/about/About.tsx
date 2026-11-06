@@ -76,6 +76,15 @@ export default function About() {
                         </p>
                     </div>
                 </div>
+                <div className={styles.grid}>
+                    {Array.from({ length: 9 }).map((_, i) => {
+                        return (
+                            <div className={styles.item}>
+                                <p className={styles.subItem}>{i}</p>
+                            </div>
+                        );
+                    })}
+                </div>
             </div>
         </main>
     );

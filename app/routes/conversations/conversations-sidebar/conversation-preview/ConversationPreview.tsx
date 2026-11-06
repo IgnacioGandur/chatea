@@ -4,7 +4,6 @@ import classes from "~/css/classes.module.css";
 import { NavLink } from "react-router";
 import { formatDistanceToNow } from "date-fns";
 import avatar from "/images/avatar.png";
-import NavLinkLoader from "~/components/navlink-loader/NavLinkLoader";
 import useRootData from "~/hooks/useRootData";
 
 interface ConversationPreviewProps {
@@ -16,6 +15,9 @@ export default function ConversationPreview({
 }: ConversationPreviewProps) {
     const rootData = useRootData();
     const user = rootData!.user;
+
+    if (!user) return;
+
     const isGroup = conversation.isGroup;
 
     const userB = conversation.participants.find(
@@ -24,125 +26,98 @@ export default function ConversationPreview({
 
     const userBName = `${userB?.firstName} ${userB?.lastName}`;
     const title = isGroup ? conversation.title : userBName;
+    const username = userB && userB.username;
 
     const ppf = isGroup
         ? conversation.profilePicture
         : userB?.profilePictureUrl;
 
-    const titleElement = (
-        <h4
-            className={`
-            ${classes.ellipsisOnOverflowingText}
-            ${classes.titleSmallMainFont}
-        `}
-        >
-            {title}
-        </h4>
-    );
+    const lastMessage = conversation.messages[0];
+    const lastMessageIsFromLoggedUser =
+        lastMessage && lastMessage.senderId === user.id;
+    const lastMessageSenderName =
+        lastMessage &&
+        `${lastMessage.sender.firstName} ${lastMessage.sender.lastName}`;
 
     return (
-        <li className={styles.liWrapper}>
+        <li className={styles.wrapper}>
             <NavLink
                 to={`/conversations/${conversation.id}`}
-                className={({ isActive, isPending }) => {
-                    return isPending
-                        ? `${classes.flexRowStartCenter} ${classes.disabledLink}`
-                        : isActive
-                          ? `${styles.conversationPreview} ${styles.active}`
-                          : styles.conversationPreview;
+                className={({ isActive }) => {
+                    return `
+                    ${classes.outline1}
+                    ${styles.conversationPreview}
+                    ${isGroup ? styles.group : styles.private}
+                    ${isActive ? styles.active : ""}
+                    `;
                 }}
             >
-                {({ isPending }) => {
-                    return isPending ? (
-                        <NavLinkLoader
-                            style={{
-                                borderBottom: "1px solid var(--color-line)",
-                            }}
-                            message="Loading conversation..."
-                        />
+                <div className={styles.ppfWrapper}>
+                    <img
+                        src={ppf ?? avatar}
+                        alt={title ?? "Avatar"}
+                        className={`
+                        ${styles.ppf}
+                        ${classes.profilePictureRound}
+                        ${classes.correctImage}
+                        ${classes.pictureMedium}
+                        `}
+                    />
+                    {isGroup && (
+                        <span
+                            title="Group conversation"
+                            className={`
+                            material-symbols-rounded
+                            ${styles.icon}
+                            ${classes.textWithMainColorsGradient}
+                            `}
+                        >
+                            group
+                        </span>
+                    )}
+                </div>
+                <header
+                    className={`
+                    ${styles.header}
+                    `}
+                >
+                    <p className={styles.title}>{title}</p>
+                    {!isGroup && <p className={styles.username}>@{username}</p>}
+                </header>
+                <div
+                    className={`
+                    ${styles.lastMessage}
+                    ${classes.flexRowStartCenter}
+                    `}
+                >
+                    {lastMessage ? (
+                        <div
+                            className={`
+                            ${styles.contentWrapper}
+                            ${classes.flexRowStartCenter}
+                            `}
+                        >
+                            {lastMessageIsFromLoggedUser || isGroup ? (
+                                <span className={styles.sender}>
+                                    {lastMessageIsFromLoggedUser
+                                        ? "You"
+                                        : lastMessageSenderName}
+                                    {":"}
+                                </span>
+                            ) : null}
+                            <p className={styles.messageContent}>
+                                {lastMessage.content}
+                            </p>
+                        </div>
                     ) : (
-                        <>
-                            <img
-                                src={ppf || avatar}
-                                alt="Profile picture"
-                                className={`${classes.profilePictureRound} ${styles.ppf}`}
-                            />
-                            <div className={styles.titleAndDate}>
-                                {isGroup ? (
-                                    <div
-                                        className={`
-                                        ${styles.groupTitle}
-                                        ${classes.flexRowStartCenter}
-                                    `}
-                                    >
-                                        <span
-                                            title="Group conversation"
-                                            aria-label="This is a group conversation"
-                                            className={`
-                                            ${styles.icon}
-                                            ${classes.iconWithGradientColors}
-                                            material-symbols-rounded
-                                        `}
-                                        >
-                                            group
-                                        </span>
-                                        <div
-                                            className={classes.ballSeparator}
-                                        ></div>
-                                        {titleElement}
-                                    </div>
-                                ) : (
-                                    titleElement
-                                )}
-                                {conversation.lastMessageAt ? (
-                                    <span
-                                        className={`
-                                        ${styles.lastMessageAt}
-                                        ${classes.ellipsisOnOverflowingText}
-                                    `}
-                                    >
-                                        {formatDistanceToNow(
-                                            conversation.lastMessageAt,
-                                            {
-                                                addSuffix: true,
-                                            },
-                                        )}
-                                    </span>
-                                ) : null}
-                            </div>
-                            {conversation.messages.length === 0 ? (
-                                <p className={styles.lastMessageContent}>
-                                    No messages.
-                                </p>
-                            ) : (
-                                conversation.messages.map((m) => {
-                                    return (
-                                        <div
-                                            key={m.id}
-                                            className={
-                                                styles.lastMessageContent
-                                            }
-                                        >
-                                            {user!.id === m.senderId ? (
-                                                <span className={styles.you}>
-                                                    You:
-                                                </span>
-                                            ) : null}
-                                            <p
-                                                className={`
-                                                ${styles.content}
-                                                ${classes.ellipsisOnOverflowingText}
-                                            `}
-                                            >
-                                                {m.content}
-                                            </p>
-                                        </div>
-                                    );
-                                })
-                            )}
-                        </>
-                    );
-                }}
+                        <p className={styles.messageContent}>No messages.</p>
+                    )}
+                </div>
+                <span className={styles.lastMessageAt}>
+                    {formatDistanceToNow(conversation.lastMessageAt!, {
+                        addSuffix: true,
+                    })}
+                </span>
             </NavLink>
         </li>
     );

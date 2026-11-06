@@ -70,20 +70,4 @@
 }
 
 .sidebar {
-    .scrollWrapper {
-        position: relative;
-        flex: 1;
-        min-height: 0;
-
-        .conversationsContainer {
-            flex: 1;
-            min-height: 0;
-            overflow-y: auto;
-
-            .sentinel {
-                min-height: 1px;
-                align-self: stretch;
-            }
-        }
-    }
 }

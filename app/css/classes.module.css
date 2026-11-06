@@ -33,6 +33,12 @@
 
 /* Display Styles */
 
+.flexRowAlignEndJustifyStart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+}
+
 .flexRowAlignStretchJustifySpaceBetween {
     display: flex;
     flex-direction: row;

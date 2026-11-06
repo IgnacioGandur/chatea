@@ -6,6 +6,8 @@ import type { GetConversationById } from "~/db/conversation.types";
 export type GetConversationByIdResponse = GetConversationById | null;
 
 export async function loader({ request, params }: Route.LoaderArgs) {
+    await new Promise((r) => setTimeout(r, 3000));
+
     const { id: conversationId } = params;
     const { loggedUserId: userId } = await getLoggedUserId(request);
 

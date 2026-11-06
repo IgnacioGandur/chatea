@@ -43,7 +43,8 @@ h3,
 h4,
 h5,
 li,
-label {
+label,
+span {
     color: var(--color-text);
 }
 

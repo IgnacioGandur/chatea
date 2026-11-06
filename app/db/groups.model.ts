@@ -133,6 +133,7 @@ class Group {
                         role: "OWNER",
                     },
                 },
+                lastMessageAt: new Date(),
             },
         });
     }

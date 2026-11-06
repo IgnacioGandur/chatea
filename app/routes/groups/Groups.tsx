@@ -5,12 +5,11 @@ import classes from "~/css/classes.module.css";
 // Packages
 import * as z from "zod";
 import { Suspense } from "react";
-import { Await, data, redirect, useFetcher } from "react-router";
+import { Await, redirect, useFetcher } from "react-router";
 
 // Types
 import type { MaterialSymbol } from "material-symbols";
 import type { Route } from "./+types/Groups";
-import type { $ZodIssue } from "zod/v4/core";
 
 // Components
 import PageHeader from "~/components/page-header/PageHeader";
@@ -21,9 +20,6 @@ import ValidationErrors from "~/components/validation-errors/ValidationErrors";
 
 // DB
 import groupsModel from "~/db/groups.model";
-
-// Session
-import { getSession } from "~/session.server";
 
 // Validators
 import { validateGroupCreation } from "~/validators/validateGroupCreation";
@@ -39,6 +35,7 @@ import { getLoggedUserId } from "~/utils/getLoggedUserId";
 import { groupFilters } from "~/db/groupFilters";
 import FilteringSection from "~/components/filtering-section/FilteringSection";
 import FilteringClear from "~/components/filtering-clear/FilteringClear";
+import CreateGroupSection from "./CreateGroupSection";
 
 export function meta({}: Route.MetaArgs) {
     return [
@@ -88,20 +85,13 @@ type FormValues = {
 };
 
 export async function action({ request }: Route.ActionArgs) {
-    const session = await getSession(request.headers.get("Cookie"));
-    const userId = session.get("userId");
+    const { loggedUserId: userId } = await getLoggedUserId(request);
 
-    if (!userId) {
-        return data("Unauthorized.", {
-            status: 401,
-            statusText: "This route is for logged users only.",
-        });
-    }
-
-    await new Promise((r) => setTimeout(r, 3000));
+    if (!userId) return;
 
     const formData = await request.formData();
     const values = Object.fromEntries(formData) as FormValues;
+
     const validationErrorMessage =
         "Unable to create group, please check the following: ";
 
@@ -201,12 +191,6 @@ export async function action({ request }: Route.ActionArgs) {
     }
 }
 
-interface ActionResponse {
-    success: boolean;
-    message: string;
-    errors?: $ZodIssue[];
-}
-
 interface FilterOption {
     icon: MaterialSymbol;
     text: string;
@@ -216,7 +200,7 @@ interface FilterOption {
 export default function Groups({ loaderData }: Route.ComponentProps) {
     const { groupsPagePromise, groupsCountPromise, title, filter } = loaderData;
 
-    const fetcher = useFetcher<ActionResponse>({ key: "groups" });
+    const fetcher = useFetcher<typeof action>({ key: "groups" });
 
     // Validation errors
     const hasValidationErrors = checkForValidationErrors(fetcher);
@@ -286,6 +270,7 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
                 filteringText={filteringByText}
                 navlinkTo="/groups"
             />
+            <CreateGroupSection />
             <Suspense
                 fallback={<CustomPageLoader message="Getting groups..." />}
             >
@@ -299,16 +284,20 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
                     }
                 >
                     {({ groups, nextCursor }) => {
-                        return groups.length === 0 ? (
-                            <EmptySection
-                                icon={title ? "search_off" : "group_off"}
-                                message={
-                                    title
-                                        ? `No groups match: ${title}.`
-                                        : "Nobody has created a group yet."
-                                }
-                            />
-                        ) : (
+                        if (groups.length === 0) {
+                            return (
+                                <EmptySection
+                                    icon={title ? "search_off" : "group_off"}
+                                    message={
+                                        title
+                                            ? `No groups match: ${title}.`
+                                            : "Nobody has created a group yet."
+                                    }
+                                />
+                            );
+                        }
+
+                        return (
                             <GroupsGrid
                                 key={`${title}-${groups[0]?.id}`}
                                 initialPage={{

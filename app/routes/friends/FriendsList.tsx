@@ -1,4 +1,3 @@
-import classes from "~/css/classes.module.css";
 import { friendsPageSize } from "~/db/pageSizes";
 import type { loader as LoadMoreFriendships } from "~/routes/api.friends/route";
 import PillButton from "~/components/pill-button/PillButton";
@@ -11,7 +10,7 @@ import styles from "./Friends.module.css";
 import type { FriendshipPage } from "~/db/friendship.types";
 import useRootData from "~/hooks/useRootData";
 import SingleUserSuspense from "../users/single-user/SingleUserSuspense";
-import ScrollTopButton from "~/components/scroll-top-button/ScrollTopButton";
+import ScrollContainer from "~/components/scroll-container/ScrollContainer";
 
 interface FriendsListProps {
     initialPage: Omit<FriendshipPage, "_count">;
@@ -88,129 +87,95 @@ export default function FriendsList({
         return () => observer.disconnect();
     }, [nextCursor, friendshipsFetcher.state, usernameFilter, dateFilter]);
 
-    // function loadMoreFriends() {
-    //     const params = new URLSearchParams({ cursor: String(nextCursor) });
-    //
-    //     if (usernameFilter) params.set("username", usernameFilter);
-    //     if (dateFilter) params.set("filter", dateFilter);
-    //
-    //     friendshipsFetcher.load(`/api/friends?${params}`);
-    // }
-
     const isLoadingMoreFriendships = friendshipsFetcher.state === "loading";
 
-    const [showScrollTop, setShowScrollTop] = useState(false);
-
     return (
-        <div
-            className={`
-                ${styles.scrollWrapper}
-                ${classes.flexColumn}
-            `}
-        >
-            <ul
-                ref={friendshipsContainerRef}
-                className={`
-                    ${styles.friendsContainer}
-                    ${classes.flexColumn}
-                `}
-                onScroll={(e) =>
-                    setShowScrollTop(e.currentTarget.scrollTop > 300)
-                }
-            >
-                {friendships.map((friendship, i) => {
-                    const user =
-                        friendship.userAId === Number(loggedUserId)
-                            ? friendship.userB
-                            : friendship.userA;
+        <ScrollContainer>
+            {friendships.map((friendship, i) => {
+                const user =
+                    friendship.userAId === Number(loggedUserId)
+                        ? friendship.userB
+                        : friendship.userA;
 
-                    const name = `${user.firstName} ${user.lastName}`;
+                const name = `${user.firstName} ${user.lastName}`;
 
-                    return (
-                        <SingleUser
-                            isYou={false}
-                            user={user}
-                            key={friendship.id}
-                            altClassName={styles.friend}
-                        >
-                            <div className={styles.buttons}>
-                                <Popover
-                                    anchorButtonAriaLabel={`Send a message to ${user.username}`}
-                                    anchorButtonTitle="Show message form"
-                                    popoverTarget={`message-to-user-${i}`}
-                                    anchorName={`--message-to-user-${i}`}
-                                    anchorButtonClass={styles.button}
-                                    buttonContent={
-                                        <span
-                                            className={`material-symbols-rounded ${styles.icon}`}
-                                        >
-                                            comic_bubble
-                                        </span>
-                                    }
-                                    altPopoverClass={styles.sendMessagePopover}
-                                >
-                                    <SendMessageForm
-                                        formAction="/send-message"
-                                        userBId={user.id}
-                                    />
-                                </Popover>
-                                <Popover
-                                    altPopoverClass={styles.friendshipPopover}
-                                    anchorButtonAriaLabel={`Remove ${user.username} from your friends list.`}
-                                    anchorName={`--remove-friendship-with-${user.username}`}
-                                    popoverTarget={`remove-friendship-with-${user.username}`}
-                                    anchorButtonClass={styles.button}
-                                    anchorButtonTitle={`Remove ${name} from your friends list.`}
-                                    buttonContent={
-                                        <span
-                                            className={`${styles.icon} material-symbols-rounded`}
-                                        >
-                                            person_remove
-                                        </span>
-                                    }
-                                >
-                                    <fetcher.Form
-                                        className={styles.friendshipForm}
-                                        method="post"
+                return (
+                    <SingleUser
+                        isYou={false}
+                        user={user}
+                        key={friendship.id}
+                        altClassName={styles.friend}
+                    >
+                        <div className={styles.buttons}>
+                            <Popover
+                                anchorButtonAriaLabel={`Send a message to ${user.username}`}
+                                anchorButtonTitle="Show message form"
+                                popoverTarget={`message-to-user-${i}`}
+                                anchorName={`--message-to-user-${i}`}
+                                anchorButtonClass={styles.button}
+                                buttonContent={
+                                    <span
+                                        className={`material-symbols-rounded ${styles.icon}`}
                                     >
-                                        <h3 className={styles.formTitle}>
-                                            Remove {name} from your friends
-                                            list?
-                                        </h3>
-                                        <PillButton
-                                            altButtonClassName={
-                                                styles.pillButton
-                                            }
-                                            buttonAriaLabel="Confirm friendship deletion."
-                                            buttonTitle="Confirm friendship deletion"
-                                            includeEmptySpace={true}
-                                            includeIcon={false}
-                                            type="submit"
-                                            buttonText="Confirm"
-                                            name="friendshipId"
-                                            value={friendship.id}
-                                        />
-                                    </fetcher.Form>
-                                </Popover>
-                            </div>
-                        </SingleUser>
-                    );
+                                        comic_bubble
+                                    </span>
+                                }
+                                altPopoverClass={styles.sendMessagePopover}
+                            >
+                                <SendMessageForm
+                                    formAction="/send-message"
+                                    userBId={user.id}
+                                />
+                            </Popover>
+                            <Popover
+                                altPopoverClass={styles.friendshipPopover}
+                                anchorButtonAriaLabel={`Remove ${user.username} from your friends list.`}
+                                anchorName={`--remove-friendship-with-${user.username}`}
+                                popoverTarget={`remove-friendship-with-${user.username}`}
+                                anchorButtonClass={styles.button}
+                                anchorButtonTitle={`Remove ${name} from your friends list.`}
+                                buttonContent={
+                                    <span
+                                        className={`${styles.icon} material-symbols-rounded`}
+                                    >
+                                        person_remove
+                                    </span>
+                                }
+                            >
+                                <fetcher.Form
+                                    className={styles.friendshipForm}
+                                    method="post"
+                                >
+                                    <h3 className={styles.formTitle}>
+                                        Remove {name} from your friends list?
+                                    </h3>
+                                    <PillButton
+                                        altButtonClassName={styles.pillButton}
+                                        buttonAriaLabel="Confirm friendship deletion."
+                                        buttonTitle="Confirm friendship deletion"
+                                        includeEmptySpace={true}
+                                        includeIcon={false}
+                                        type="submit"
+                                        buttonText="Confirm"
+                                        name="friendshipId"
+                                        value={friendship.id}
+                                    />
+                                </fetcher.Form>
+                            </Popover>
+                        </div>
+                    </SingleUser>
+                );
+            })}
+            {isLoadingMoreFriendships &&
+                Array.from({ length: friendsPageSize }).map((_, i) => {
+                    return <SingleUserSuspense key={i} />;
                 })}
-                {isLoadingMoreFriendships &&
-                    Array.from({ length: friendsPageSize }).map((_, i) => {
-                        return <SingleUserSuspense key={i} />;
-                    })}
-                {nextCursor !== null && !isLoadingMoreFriendships ? (
-                    <div
-                        ref={sentinelRef}
-                        className={styles.sentinel}
-                    ></div>
-                ) : null}
-            </ul>
-            <ScrollTopButton
-                containerRef={friendshipsContainerRef}
-                showScrollTop={showScrollTop}
-            />
-        </div>
+            {nextCursor !== null && !isLoadingMoreFriendships ? (
+                <div
+                    ref={sentinelRef}
+                    className={styles.sentinel}
+                ></div>
+            ) : null}
+        </ScrollContainer>
     );
 }

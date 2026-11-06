@@ -37,18 +37,6 @@ export default [
             ],
         ),
 
-        // layout("./layouts/conversations-layout/conversations.layout.tsx", [
-        //     ...prefix("conversations", [
-        //         index(
-        //             "./routes/conversations/outlets/conversations-index/ConversationsIndex.tsx",
-        //         ),
-        //         route(
-        //             ":id",
-        //             "./routes/conversations/outlets/current-conversation/CurrentConversation.tsx",
-        //         ),
-        //     ]),
-        // ]),
-
         // Friendships
         route("friends", "./routes/friends/Friends.tsx"),
 

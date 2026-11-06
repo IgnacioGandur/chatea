@@ -4,6 +4,7 @@ import validateNewMessage from "~/validators/validateNewMessage";
 import conversationModel from "~/db/conversation.model";
 import { redirect } from "react-router";
 import messageModel from "~/db/message.model";
+import { getLoggedUserId } from "~/utils/getLoggedUserId";
 
 type FormValues = {
     userAId: string;
@@ -12,15 +13,9 @@ type FormValues = {
 };
 
 export async function action({ request }: Route.ActionArgs) {
-    const session = await getSession(request.headers.get("Cookie"));
-    const userId = session.get("userId");
+    const { loggedUserId: userId } = await getLoggedUserId(request);
 
-    if (!userId) {
-        throw new Response("Unauthorized", {
-            status: 401,
-            statusText: "Only logged users can send messages.",
-        });
-    }
+    if (!userId) return;
 
     const data = await request.formData();
     const values = Object.fromEntries(data) as FormValues;

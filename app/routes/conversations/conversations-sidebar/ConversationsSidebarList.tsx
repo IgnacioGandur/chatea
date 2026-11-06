@@ -1,8 +1,7 @@
 import type { loader as LoadMoreConversationsLoader } from "~/routes/api.conversations/route";
-import ScrollTopButton from "~/components/scroll-top-button/ScrollTopButton";
+import ScrollContainer from "~/components/scroll-container/ScrollContainer";
 import ConversationPreview from "./conversation-preview/ConversationPreview";
 import { useState, useRef, useEffect } from "react";
-import classes from "~/css/classes.module.css";
 import styles from "./ConversationsSidebar.module.css";
 import type { UserConversationsPage } from "~/db/conversation.types";
 import { useFetcher } from "react-router";
@@ -25,7 +24,6 @@ export default function ConversationsSidebarList({
         initialPage.conversations,
     );
     const [nextCursor, setNextCursor] = useState(initialPage.nextCursor);
-    const [showScrollTop, setShowScrollTop] = useState(false);
 
     const conversationsContainerRef = useRef<HTMLUListElement>(null);
     const sentinelRef = useRef<HTMLDivElement>(null);
@@ -70,45 +68,27 @@ export default function ConversationsSidebarList({
     const isLoadinMoreConversations = fetcher.state === "loading";
 
     return (
-        <div
-            className={`
-            ${styles.scrollWrapper}
-            ${classes.flexColumn}
-            `}
+        <ScrollContainer
+            elementContainerClassName={styles.conversationsContainer}
         >
-            <ul
-                ref={conversationsContainerRef}
-                onScroll={(e) =>
-                    setShowScrollTop(e.currentTarget.scrollTop > 300)
-                }
-                className={`
-                ${styles.conversationsContainer}
-                ${classes.flexColumn}
-                `}
-            >
-                {conversations.map((conversation) => {
-                    return (
-                        <ConversationPreview
-                            key={conversation.id}
-                            conversation={conversation}
-                        />
-                    );
-                })}
-                {isLoadinMoreConversations &&
-                    Array.from({ length: conversationsPageSize }).map(
-                        (_, i) => <ConversationPreviewSkeleton key={i} />,
-                    )}
-                {nextCursor !== null && !isLoadinMoreConversations ? (
-                    <div
-                        ref={sentinelRef}
-                        className={styles.sentinel}
-                    ></div>
-                ) : null}
-            </ul>
-            <ScrollTopButton
-                showScrollTop={showScrollTop}
-                containerRef={conversationsContainerRef}
-            />
-        </div>
+            {conversations.map((conversation) => {
+                return (
+                    <ConversationPreview
+                        key={conversation.id}
+                        conversation={conversation}
+                    />
+                );
+            })}
+            {isLoadinMoreConversations &&
+                Array.from({ length: conversationsPageSize }).map((_, i) => (
+                    <ConversationPreviewSkeleton key={i} />
+                ))}
+            {nextCursor !== null && !isLoadinMoreConversations ? (
+                <div
+                    ref={sentinelRef}
+                    className={styles.sentinel}
+                ></div>
+            ) : null}
+        </ScrollContainer>
     );
 }

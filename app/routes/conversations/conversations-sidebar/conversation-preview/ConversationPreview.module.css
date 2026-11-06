@@ -1,85 +1,114 @@
-.liWrapper {
+.wrapper {
     display: contents;
+
+    .conversationPreview.private {
+        grid-template-areas:
+            "ppf header"
+            "ppf lastMessage"
+            "ppf lastMessageAt";
+    }
+
+    .conversationPreview.group {
+        grid-template-areas:
+            "ppf header"
+            "ppf lastMessage"
+            "ppf lastMessageAt";
+    }
 
     .conversationPreview {
         display: grid;
-        grid-template-areas:
-            "ppf title-and-date"
-            "ppf message";
+        padding: var(--size-1);
         grid-template-columns: auto 1fr;
         align-items: center;
-        gap: 0 var(--size-2);
-        padding: var(--size-2);
         text-decoration: none;
-        border-bottom: 1px solid var(--color-line);
+        column-gap: var(--size-1);
+        row-gap: 0;
+        border-bottom: 1px solid var(--color-line) !important;
+        transition: var(--transition-1);
 
-        .ppf {
+        .ppfWrapper {
             grid-area: ppf;
-            width: 45px;
-            height: 45px;
+            position: relative;
+
+            .ppf {
+                width: 55px;
+                height: 55px;
+            }
+
+            .icon {
+                position: absolute;
+                left: 0;
+                bottom: 0;
+                font-variation-settings: "FILL" 1;
+                font-size: var(--icon-size-1);
+            }
         }
 
-        .titleAndDate {
-            grid-area: title-and-date;
+        .header {
+            grid-area: header;
             display: flex;
+            align-items: flex-end;
             justify-content: space-between;
-            align-items: center;
 
-            .groupTitle {
-                gap: var(--size-2);
-            }
-
-            .lastMessageAt {
-                color: var(--color-text-dimmed);
-                font-size: var(--font-size-1);
-                font-style: italic;
+            .title {
+                font-weight: var(--font-thickness-4);
+                text-transform: capitalize;
             }
         }
 
-        .lastMessageContent {
-            grid-area: message;
-            display: flex;
-            gap: var(--size-1);
+        .lastMessage {
+            grid-area: lastMessage;
 
-            .you {
-                font-style: italic;
-                color: var(--color-text-dimmed);
-            }
+            .contentWrapper {
+                gap: var(--size-1);
 
-            .content {
+                .sender {
+                    font-weight: var(--font-thickness-4);
+                    color: var(--color-text-dimmed);
+                }
             }
         }
-    }
 
-    .conversationPreview:hover,
-    .conversationPreview:focus {
-        background-color: var(--color-main-transparent);
+        .lastMessageAt {
+            grid-area: lastMessageAt;
+            text-transform: capitalize;
+        }
+
+        *:not(.sender) {
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            /* font-size: var(--font-size-9); */
+            font-size: 0.8rem;
+        }
+
+        .username,
+        .lastMessageAt {
+            font-size: var(--font-size-1);
+            font-weight: var(--font-thickness-3);
+            color: var(--color-text-dimmed);
+        }
     }
 
     .conversationPreview.active {
         background-color: var(--color-main-transparent);
         position: relative;
-        /* overflow: hidden; */
     }
-
-    .conversationPreview.active::before {
-        content: "";
-        width: 1px;
-        height: 100%;
-        position: absolute;
-        background-color: var(--color-main);
-        top: 0;
-        right: 0;
-    }
-
     .conversationPreview.active::after {
-        content: "";
-        width: 10px;
-        height: 10px;
         position: absolute;
+        content: "";
+        width: 2px;
+        height: 100%;
+        right: 0;
+        top: 0;
         background-color: var(--color-main);
-        top: 50%;
-        right: -5px;
-        transform: translateY(-50%) rotate(45deg);
+    }
+
+    .conversationPreview:hover:not(.active) {
+        background-color: var(--color-secondary-transparent);
+    }
+
+    .conversationPreview:last-of-type {
+        border: none;
     }
 }
