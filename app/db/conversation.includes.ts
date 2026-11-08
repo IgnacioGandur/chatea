@@ -21,6 +21,7 @@ export const getUserConversationsPageInclude = {
                     password: true,
                 },
             },
+            attachments: true,
         },
     },
 } satisfies Prisma.ConversationInclude;

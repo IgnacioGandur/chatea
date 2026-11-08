@@ -1,7 +1,5 @@
-import type {
-    PrismaClient,
-    Participant as ParticipantType,
-} from "../../generated/prisma/client";
+import type { GetParticipantByUserIdAndConversationId } from "./participant.types.ts";
+import type { PrismaClient } from "../../generated/prisma/client";
 import prisma from "./prisma";
 
 class Participant {
@@ -14,7 +12,7 @@ class Participant {
     async getParticipantByUserIdAndConversationId(
         userId: string | number,
         conversationId: number | string,
-    ): Promise<ParticipantType | null> {
+    ): GetParticipantByUserIdAndConversationId {
         return await this.prisma.participant.findUnique({
             where: {
                 userId_conversationId: {

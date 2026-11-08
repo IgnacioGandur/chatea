@@ -78,7 +78,7 @@ export default function ConversationLayout({
             <div
                 className={`
                 ${styles.outletWrapper}
-                ${classes.gridCenter}
+                ${classes.flexRow}
                 `}
             >
                 <Outlet />

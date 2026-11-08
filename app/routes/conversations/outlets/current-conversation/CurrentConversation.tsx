@@ -17,13 +17,7 @@ import conversationsModel from "~/db/conversation.model";
 import participantModel from "~/db/participant.model";
 
 // Packages
-import {
-    Await,
-    NavLink,
-    data,
-    useFetcher,
-    useRouteLoaderData,
-} from "react-router";
+import { Await, NavLink, data, useFetcher } from "react-router";
 import * as z from "zod";
 
 // Components
@@ -36,7 +30,6 @@ import type { Route } from "./+types/CurrentConversation";
 
 // Validators
 import { CustomErrorBoundary } from "~/components/custom-error-boundary/CustomErrorBoundary";
-import type { RootLoaderData } from "~/types/RootLoaderData";
 import { checkForValidationErrors } from "~/utils/checkForValidationErrors";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { validateGroupUpdate } from "~/validators/validateGroupUpdate";
@@ -57,6 +50,7 @@ import type { Message } from "../../../../../generated/prisma/client";
 import ConversationMessages from "./conversation-messages/ConversationMessages";
 import type { ValidationErrorsType } from "~/types/ValidationErrorsType";
 import { getLoggedUserId } from "~/utils/getLoggedUserId";
+import useRootData from "~/hooks/useRootData";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
     const { id: conversationId } = params;
@@ -71,7 +65,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         })
         .safeParseAsync({
             loggedUserId: Number(userId),
-            conversationId: Number(params.id),
+            conversationId: Number(conversationId),
         });
 
     if (!validation.success) {
@@ -79,6 +73,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
             status: 400,
             statusText: "Invalid ID format.",
         });
+        return;
     }
 
     const conversationExists = await conversationsModel.get(conversationId);
@@ -103,10 +98,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         });
     }
 
-    const conversationPromise = conversationsModel.getConversationById(
-        userId!,
-        conversationId,
-        10,
+    const conversationPromise = conversationsModel.getCurrentConversation(
+        Number(conversationId),
+        Number(userId),
     );
 
     return { conversationPromise };
@@ -186,13 +180,6 @@ export async function action({ request, params }: Route.ActionArgs) {
         // TODO: Remove this switch case because messages are being sent through the api endpoint: '/api/conversations/id/messages'.
 
         case "send-message": {
-            console.log("Message sent through the route's action function.");
-
-            return {
-                success: false,
-                message: "Not sent.",
-            };
-
             const file = formData.get("file") as File;
             const { message } = values;
 
@@ -512,8 +499,10 @@ export default function CurrentConversation({
     params,
 }: Route.ComponentProps) {
     const { id: conversationId } = params;
-    const { user: rootData } = useRouteLoaderData("root") as RootLoaderData;
-    const { conversationPromise } = loaderData;
+    const rootData = useRootData();
+    const loggedUser = rootData!.user;
+
+    const conversationPromise = loaderData?.conversationPromise;
 
     const [showInfo, setShowInfo] = useState(false);
 
@@ -529,7 +518,6 @@ export default function CurrentConversation({
 
     const showValidationErrors = checkForValidationErrors(fetcher);
 
-    // const isNotIdle = fetcher.state !== "idle";
     const currentIntent = fetcher.formData?.get("intent");
 
     const setToastData = useFetcherToast(fetcher);
@@ -582,6 +570,8 @@ export default function CurrentConversation({
     }, []);
     // ==============================================================
 
+    if (!conversationPromise || !loggedUser) return;
+
     return (
         <Suspense
             key={conversationId}
@@ -590,6 +580,8 @@ export default function CurrentConversation({
             <Await resolve={conversationPromise}>
                 {(promise) => {
                     const conversation = promise?.conversation;
+                    const messagesNextCursor =
+                        promise?.messagesNextCursor ?? null;
 
                     if (!conversation) {
                         return (
@@ -605,7 +597,7 @@ export default function CurrentConversation({
 
                     // User B info
                     const userB = conversation?.participants.find(
-                        (p) => p.userId !== rootData!.id,
+                        (p) => p.userId !== loggedUser.id,
                     )?.user;
 
                     const userBName = userB
@@ -626,10 +618,13 @@ export default function CurrentConversation({
                         ? conversation.title
                         : userBName;
 
+                    // TODO: Write the style for 'infoVisible' class.
+                    // TODO: Handle validation errors.
                     return (
                         <section
                             className={`
                             ${styles.currentConversation}
+                            ${classes.flexColumn}
                             ${showInfo ? styles.infoVisible : styles.infoHidden}
                             `}
                         >
@@ -654,7 +649,7 @@ export default function CurrentConversation({
                                     ? `${headerTitle} group conversation | Chateá!`
                                     : `Conversation with ${headerTitle} | Chateá!`}
                             </title>
-                            <header className={`${styles.header}`}>
+                            <header className={styles.header}>
                                 <NavLink
                                     title="Go to this user's profile"
                                     className={`
@@ -696,10 +691,9 @@ export default function CurrentConversation({
                                 </button>
                             </header>
                             <ConversationMessages
-                                initialData={{
+                                initialMessagesData={{
                                     messages: conversation.messages,
-                                    hasMoreMessages: promise.hasMoreMessages,
-                                    nextCursor: promise.nextCursor,
+                                    nextCursor: messagesNextCursor,
                                 }}
                                 conversationParticipants={participants}
                                 conversationIsGroup={isGroup}
@@ -720,52 +714,3 @@ export default function CurrentConversation({
 }
 
 export const ErrorBoundary = CustomErrorBoundary;
-
-// <MessagesList
-//     initialData={{
-//         messages: conversation.messages,
-//         hasMoreMessages: promise.hasMoreMessages,
-//         nextCursor: promise.nextCursor,
-//     }}
-// />
-// <sendMessageFetcher.Form
-//     ref={sendMessageFormRef}
-//     encType="multipart/form-data"
-//     className={styles.sendMessageForm}
-//     method="post"
-//     action={`/api/conversations/${conversationId}/messages`}
-// >
-//     <input
-//         type="hidden"
-//         name="temporaryId"
-//         value={temporaryId}
-//     />
-//     <input
-//         type="file"
-//         name="file"
-//     />
-//     <input
-//         type="hidden"
-//         name="intent"
-//         value="send-message"
-//     />
-//     <input
-//         className={styles.input}
-//         type="text"
-//         name="message"
-//         id="message"
-//         placeholder={`Hello ${isGroup ? "Guys" : userB ? userB.firstName : ""}, how are you doing today?`}
-//     />
-//     <button
-//         id="send-message-button"
-//         title="Send your message!"
-//         className={styles.sendMessageButton}
-//         type="submit"
-//     >
-//         <span
-//             className={`material-symbols-rounded ${styles.icon}`}
-//         >
-//             arrow_warm_up
-//         </span>
-//     </button>
-// </sendMessageFetcher.Form>

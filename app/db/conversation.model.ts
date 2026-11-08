@@ -19,6 +19,82 @@ class Conversation {
         this.prisma = prisma;
     }
 
+    async getCurrentConversation(conversationId: number, userId: number) {
+        const messagesPageSize = 2;
+
+        return await this.prisma.$transaction(async (tx) => {
+            const participant = await tx.participant.findUnique({
+                where: {
+                    userId_conversationId: {
+                        userId,
+                        conversationId,
+                    },
+                },
+            });
+
+            if (!participant) return null;
+
+            const messagesBoundaryDate = participant.lastDeletedAt;
+
+            const conversation = await tx.conversation.findUnique({
+                where: {
+                    id: conversationId,
+                },
+                include: {
+                    participants: {
+                        include: {
+                            user: {
+                                omit: {
+                                    password: true,
+                                },
+                            },
+                        },
+                    },
+                    messages: {
+                        ...(messagesBoundaryDate && {
+                            where: {
+                                createdAt: {
+                                    gt: messagesBoundaryDate,
+                                },
+                            },
+                        }),
+                        include: {
+                            attachments: true,
+                            sender: {
+                                omit: {
+                                    password: true,
+                                },
+                            },
+                        },
+                        // Newest first.
+                        orderBy: {
+                            createdAt: "desc",
+                        },
+                        take: messagesPageSize + 1,
+                    },
+                },
+            });
+
+            if (!conversation) return null;
+
+            const hasMoreMessages =
+                conversation.messages.length > messagesPageSize;
+
+            conversation.messages = hasMoreMessages
+                ? conversation.messages.slice(0, messagesPageSize)
+                : conversation.messages;
+
+            const messagesNextCursor = hasMoreMessages
+                ? conversation.messages[conversation.messages.length - 1].id
+                : null;
+
+            return {
+                conversation,
+                messagesNextCursor,
+            };
+        });
+    }
+
     async getUserConversationsPage(
         userId: number,
         titleOrUsername: string,
@@ -296,7 +372,8 @@ class Conversation {
             if (!participant) return null;
 
             // If the user left the conversation at some point, only retrieve conversation messages using a boundary date.
-            const boundaryDate = participant.lastDeletedAt || new Date(0);
+            // const boundaryDate = participant.lastDeletedAt || new Date(0);
+            const boundaryDate = participant.lastDeletedAt;
 
             const conversation = await tx.conversation.findUnique({
                 where: {
@@ -313,11 +390,13 @@ class Conversation {
                         },
                     },
                     messages: {
-                        where: {
-                            createdAt: {
-                                gt: boundaryDate,
+                        ...(boundaryDate && {
+                            where: {
+                                createdAt: {
+                                    gt: boundaryDate,
+                                },
                             },
-                        },
+                        }),
                         include: {
                             attachments: true,
                             sender: {

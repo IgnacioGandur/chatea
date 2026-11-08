@@ -1,28 +1,5 @@
-/* Update grid when conversation 'showInfo' is enabled */
-.infoVisible {
-    grid-template-areas:
-        "validationErrors info"
-        "header info"
-        "messages info"
-        "sendMessage info";
-    grid-template-columns: 1fr 250px;
-}
-
-/* Update grid when conversation 'showInfo' is disabled */
-.infoHidden {
-    grid-template-areas:
-        "validationErrors"
-        "header"
-        "messages"
-        "sendMessage";
-    grid-template-columns: 1fr;
-}
-
 .currentConversation {
-    width: 100%;
-    display: grid;
-    grid-template-rows: auto auto 1fr auto;
-    height: 94dvh;
+    flex: 1;
 
     .validationErrors {
         grid-area: validationErrors;
@@ -179,6 +156,28 @@
         gap: var(--size-6);
         padding: var(--size-4);
     }
+}
+
+/* Update grid when conversation 'showInfo' is enabled */
+.currentConversation,
+.infoVisible {
+    grid-template-areas:
+        "validationErrors info"
+        "header info"
+        "messages info"
+        "sendMessage info";
+    grid-template-columns: 1fr 250px;
+}
+
+/* Update grid when conversation 'showInfo' is disabled */
+.currentConversation,
+.infoHidden {
+    grid-template-areas:
+        "validationErrors"
+        "header"
+        "messages"
+        "sendMessage";
+    grid-template-columns: 1fr;
 }
 
 .errorBoundary {

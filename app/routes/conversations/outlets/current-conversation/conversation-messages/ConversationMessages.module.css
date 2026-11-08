@@ -1,5 +1,6 @@
 .messages {
     gap: var(--size-1);
+    flex: 1;
 
     .message {
         --ppf-size: 32px;

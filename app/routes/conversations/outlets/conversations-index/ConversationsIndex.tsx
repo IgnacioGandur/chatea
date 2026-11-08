@@ -1,10 +1,16 @@
+import classes from "~/css/classes.module.css";
 import { NavLink } from "react-router";
 import styles from "./ConversationsIndex.module.css";
 import Logo from "~/components/logo/Logo";
 
 export default function ConversationsIndex() {
     return (
-        <div className={styles.index}>
+        <div
+            className={`
+            ${styles.index}
+            ${classes.flexColumnCenter}
+            `}
+        >
             <title>Your Conversations | Chateá!</title>
             <meta
                 name="description"
