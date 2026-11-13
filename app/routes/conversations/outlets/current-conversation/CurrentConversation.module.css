@@ -48,15 +48,7 @@
             transition: var(--transition-1);
 
             .icon {
-                transition: transform 600ms ease 175ms;
-            }
-
-            .icon.infoClosed {
-                transform: rotate(540deg);
-            }
-
-            .icon.infoOpen {
-                transform: rotate(0deg);
+                font-size: var(--icon-size-2);
             }
         }
 
@@ -148,13 +140,6 @@
             background-color: var(--color-main-dark);
             border: 1px solid var(--color-main);
         }
-    }
-
-    .conversationInfo {
-        grid-area: info;
-        border-left: 1px solid var(--color-line);
-        gap: var(--size-6);
-        padding: var(--size-4);
     }
 }
 

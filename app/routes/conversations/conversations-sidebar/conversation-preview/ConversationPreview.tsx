@@ -5,6 +5,7 @@ import { NavLink } from "react-router";
 import { formatDistanceToNow } from "date-fns";
 import avatar from "/images/avatar.png";
 import useRootData from "~/hooks/useRootData";
+import LoggedUser from "~/components/navbar/logged-user/LoggedUser";
 
 interface ConversationPreviewProps {
     conversation: GetUserConversations;
@@ -39,6 +40,8 @@ export default function ConversationPreview({
         lastMessage &&
         `${lastMessage.sender.firstName} ${lastMessage.sender.lastName}`;
 
+    const loggedUserIsGroupOwner = conversation.ownerId === user.id;
+
     return (
         <li className={styles.wrapper}>
             <NavLink
@@ -69,10 +72,24 @@ export default function ConversationPreview({
                             className={`
                             material-symbols-rounded
                             ${styles.icon}
+                            ${styles.groupIcon}
                             ${classes.textWithMainColorsGradient}
                             `}
                         >
                             group
+                        </span>
+                    )}
+                    {loggedUserIsGroupOwner && isGroup && (
+                        <span
+                            title="Group owned by you"
+                            className={`
+                            material-symbols-rounded
+                            ${styles.icon}
+                            ${styles.ownerIcon}
+                            ${classes.textWithMainColorsGradient}
+                            `}
+                        >
+                            crown
                         </span>
                     )}
                 </div>

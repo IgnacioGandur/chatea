@@ -1,0 +1,65 @@
+.inputTypeFile {
+    position: relative;
+
+    .visibleFileButton {
+        padding: var(--size-1);
+        transition: var(--transition-1);
+        border-radius: var(--radius-total);
+        cursor: pointer;
+        border: 1px solid transparent;
+
+        .icon {
+            font-size: var(--icon-size-2);
+        }
+
+        .icon.filePresent {
+            color: var(--color-main);
+        }
+    }
+
+    .visibleFileButton:hover {
+        background-color: var(--color-main-dark);
+    }
+
+    .hiddenFileInput {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: rect(0, 0, 0, 0);
+        border: 0;
+
+        .icon {
+            font-size: var(--icon-size-3);
+        }
+    }
+
+    .filename {
+        background-color: var(--color-background);
+        border: 1px solid var(--color-line);
+
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translate(100%, -50%) scale(0);
+        transform-origin: center left;
+        padding: var(--size-3);
+        border-radius: var(--radius-full);
+        font-size: var(--font-size-9);
+        transition: var(--transition-1);
+        gap: var(--size-2);
+        white-space: nowrap;
+    }
+}
+
+.inputTypeFile:hover {
+    .filename {
+        transform: translate(105%, -50%) scale(1);
+    }
+}
+
+.inputTypeFile:has(.hiddenFileInput:focus) {
+    outline: 2px solid var(--color-outline);
+}

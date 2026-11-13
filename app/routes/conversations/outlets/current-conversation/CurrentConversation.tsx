@@ -5,9 +5,6 @@ import classes from "~/css/classes.module.css";
 // Assets
 import avatar from "/images/avatar.png";
 
-// Session
-import { getSession } from "~/session.server";
-
 // Validators
 import validateMessageInConversation from "~/validators/validateMessageInConversation";
 
@@ -17,7 +14,7 @@ import conversationsModel from "~/db/conversation.model";
 import participantModel from "~/db/participant.model";
 
 // Packages
-import { Await, NavLink, data, useFetcher } from "react-router";
+import { Await, NavLink, data, redirect, useFetcher } from "react-router";
 import * as z from "zod";
 
 // Components
@@ -51,6 +48,8 @@ import ConversationMessages from "./conversation-messages/ConversationMessages";
 import type { ValidationErrorsType } from "~/types/ValidationErrorsType";
 import { getLoggedUserId } from "~/utils/getLoggedUserId";
 import useRootData from "~/hooks/useRootData";
+import validateGroupDeletion from "~/validators/validateGroupDeletion";
+import validateParticipantLeavingGroup from "~/validators/validateParticipantLeavingGroup";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
     const { id: conversationId } = params;
@@ -110,6 +109,7 @@ const validIntents = [
     "send-message",
     "leave-group",
     "edit-group",
+    "delete-group",
     "remove-user",
     "update-participant-role",
     "upload-profile-picture",
@@ -134,16 +134,7 @@ type FormValues = {
 };
 
 export async function action({ request, params }: Route.ActionArgs) {
-    const session = await getSession(request.headers.get("Cookie"));
-    const loggedUserId = session.get("userId");
-
-    if (!loggedUserId) {
-        throw new Response("Not logged.", {
-            status: 401,
-            statusText: "User not logged.",
-        });
-    }
-
+    const { loggedUserId } = await getLoggedUserId(request);
     const { id: conversationId } = params;
 
     const cId = Number(conversationId);
@@ -341,7 +332,7 @@ export async function action({ request, params }: Route.ActionArgs) {
         }
 
         case "update-participant-role": {
-            const { participantId } = values;
+            const { participantId, role } = values;
             const pId = Number(participantId);
             const cId = Number(conversationId);
             const luId = Number(loggedUserId);
@@ -350,7 +341,7 @@ export async function action({ request, params }: Route.ActionArgs) {
                 pId,
                 cId,
                 luId,
-                values.role,
+                role,
             );
 
             if (!validation.success) {
@@ -491,6 +482,91 @@ export async function action({ request, params }: Route.ActionArgs) {
                 message: "Message deleted!",
             };
         }
+
+        case "delete-group": {
+            const validation = await validateGroupDeletion(cId, uId);
+
+            if (!validation.success) {
+                return {
+                    success: false,
+                    message: "Group deletion failed: ",
+                    errors: validation.error.issues,
+                };
+            }
+
+            await groupsModel.deleteGroup(validation.data.conversationId);
+
+            return redirect("/conversations?m=group-deleted");
+        }
+
+        case "leave-group": {
+            const validation = await validateParticipantLeavingGroup(cId, uId);
+
+            if (!validation.success) {
+                return {
+                    success: false,
+                    message: "Not able to leave group: ",
+                    errors: validation.error.issues,
+                };
+            }
+
+            //NOTE: When the user leaves the group, check if it's the group
+            //owner, if so, chekc if there are other members in the group,
+            //if so pass the ownership to the oldest group admin, if there
+            //are no group admins, pass the ownership to the oldest group
+            //member, if the owner is the only group participant, delete
+            //the group entirely.
+
+            const leavingParticipant =
+                await participantModel.getParticipantByUserIdAndConversationId(
+                    uId,
+                    cId,
+                );
+
+            if (leavingParticipant?.role === "OWNER") {
+                const newGroupOwner = await participantModel.findNewGroupOwner(
+                    cId,
+                    uId,
+                );
+
+                if (newGroupOwner) {
+                    // delete the current group owner and assign a new group
+                    // owner.
+                    await participantModel.setNewGroupOwner(
+                        cId,
+                        uId,
+                        newGroupOwner.userId,
+                    );
+
+                    return redirect(
+                        `/conversations?m=${encodeURIComponent("exited group successfully!")}`,
+                    );
+                } else {
+                    // delete the group.
+                    await groupsModel.deleteGroup(cId);
+
+                    return redirect(
+                        `/conversations?m=${encodeURIComponent("exited group successfully!")}`,
+                    );
+                }
+            } else {
+                await participantModel.deleteParticipantFromConversation(
+                    uId,
+                    cId,
+                );
+
+                return redirect(
+                    `/conversations?m=${encodeURIComponent("Exited group successfully!")}`,
+                );
+            }
+        }
+
+        default: {
+            return {
+                success: false,
+                message: "Invalid intent.",
+            };
+        }
     }
 }
 
@@ -569,6 +645,19 @@ export default function CurrentConversation({
             );
     }, []);
     // ==============================================================
+
+    const readMessagesFetcher = useFetcher();
+
+    // Mark messages as read when the component mounts.
+    useEffect(() => {
+        readMessagesFetcher.submit(
+            {},
+            {
+                action: `/api/conversations/${conversationId}/read`,
+                method: "post",
+            },
+        );
+    }, []);
 
     if (!conversationPromise || !loggedUser) return;
 
@@ -662,7 +751,10 @@ export default function CurrentConversation({
                                     <img
                                         src={userBProfilePicture || avatar}
                                         alt={headerTitle || "Profile picture"}
-                                        className={`${classes.profilePictureRound} ${styles.headerPpf}`}
+                                        className={`
+                                        ${classes.profilePictureRound}
+                                        ${styles.headerPpf}
+                                        `}
                                     />
                                     <div className={styles.names}>
                                         <h1 className={styles.title}>
@@ -676,7 +768,11 @@ export default function CurrentConversation({
                                     </div>
                                 </NavLink>
                                 <button
-                                    className={`${styles.toggleConversationInfoButton} ${classes.flexRowStartCenter} ${classes.noBorderNoOutline}`}
+                                    className={`
+                                    ${styles.toggleConversationInfoButton}
+                                    ${classes.flexRowStartCenter}
+                                    ${classes.noBorderNoOutline}
+                                    `}
                                     onClick={toggleInfoSection}
                                 >
                                     <span className={styles.text}>
@@ -684,9 +780,13 @@ export default function CurrentConversation({
                                         conversation info
                                     </span>
                                     <span
-                                        className={`${classes.defaultIcon} ${styles.icon} ${showInfo ? styles.infoOpen : styles.infoClosed} material-symbols-rounded`}
+                                        className={`
+                                        material-symbols-rounded
+                                        ${classes.defaultIcon}
+                                        ${styles.icon}
+                                        `}
                                     >
-                                        chip_extraction
+                                        page_info
                                     </span>
                                 </button>
                             </header>
@@ -701,8 +801,8 @@ export default function CurrentConversation({
                             {showInfo ? (
                                 <ConversationInfo
                                     className={styles.conversationInfo}
-                                    fetcher={fetcher}
                                     conversation={conversation}
+                                    closeInfo={() => setShowInfo(false)}
                                 />
                             ) : null}
                         </section>

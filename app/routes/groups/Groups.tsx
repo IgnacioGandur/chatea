@@ -251,20 +251,24 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
                 icon="groups_3"
                 title="Groups"
                 resolve={groupsCountPromise}
-            />
+                className={classes.flexRowAlignCenterJustifyBetween}
+            >
+                <FilteringSection
+                    inputName="title"
+                    placeholderText="Search groups by title"
+                    defaultInputValue={title}
+                    extraFilterOptions={filterOptions}
+                    currentActiveFilter={filter}
+                    showLabelText={false}
+                    wrapInContainer={false}
+                />
+            </PageHeader>
             {hasValidationErrors ? (
                 <ValidationErrors
                     title={fetcher.data!.message}
                     errors={fetcher.data!.errors || []}
                 />
             ) : null}
-            <FilteringSection
-                inputName="title"
-                placeholderText="Search groups by title"
-                defaultInputValue={title}
-                extraFilterOptions={filterOptions}
-                currentActiveFilter={filter}
-            />
             <FilteringClear
                 showComponent={showFilteringByText}
                 filteringText={filteringByText}

@@ -1,7 +1,7 @@
 import type { FilterOption } from "~/types/FilterOption";
 import classes from "~/css/classes.module.css";
 import styles from "./conversations.layout.module.css";
-import { Outlet } from "react-router";
+import { Outlet, useParams, useSearchParams } from "react-router";
 import ConversationsSidebar from "~/routes/conversations/conversations-sidebar/ConversationsSidebar";
 import type { Route } from "./+types/conversations.layout";
 import conversationsModel from "~/db/conversation.model";
@@ -32,6 +32,9 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function ConversationLayout({
     loaderData,
 }: Route.ComponentProps) {
+    const [searchParams] = useSearchParams();
+    const m = searchParams.get("m");
+    const { id: conversationId } = useParams();
     const { conversationsPagePromise, conversationsCountPromise, q, filter } =
         loaderData;
 
@@ -55,20 +58,27 @@ export default function ConversationLayout({
             ${classes.flexRow}
             `}
         >
+            {m ? <p className={styles.urlMessage}>{String(m)}</p> : null}
             <PageHeader
                 icon="conversation"
                 title="Conversations"
-                className={styles.header}
+                className={`
+                    ${styles.header}
+                    ${classes.flexRowAlignCenterJustifyBetween}
+                    `}
                 resolve={conversationsCountPromise}
-            />
-            <FilteringSection
-                inputName="q"
-                defaultInputValue={q}
-                placeholderText="Search conversations by title or username"
-                className={styles.filteringSection}
-                currentActiveFilter={filter}
-                extraFilterOptions={options}
-            />
+            >
+                <FilteringSection
+                    inputName="q"
+                    defaultInputValue={q}
+                    placeholderText="Search conversations by title or username"
+                    className={styles.filteringSection}
+                    currentActiveFilter={filter}
+                    extraFilterOptions={options}
+                    wrapInContainer={false}
+                    showLabelText={false}
+                />
+            </PageHeader>
             <ConversationsSidebar
                 titleOrUsername={q}
                 filter={filter}
@@ -76,6 +86,7 @@ export default function ConversationLayout({
                 conversationsPagePromise={conversationsPagePromise}
             />
             <div
+                key={conversationId}
                 className={`
                 ${styles.outletWrapper}
                 ${classes.flexRow}

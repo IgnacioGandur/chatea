@@ -1,4 +1,3 @@
-import { getSession } from "~/session.server";
 import type { Route } from "./+types/send-message";
 import validateNewMessage from "~/validators/validateNewMessage";
 import conversationModel from "~/db/conversation.model";

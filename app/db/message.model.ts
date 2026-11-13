@@ -17,6 +17,23 @@ class Message {
         this.prisma = prisma;
     }
 
+    async readMessages(conversationId: number, loggedUserId: number) {
+        return await this.prisma.message.updateMany({
+            where: {
+                conversationId,
+                senderId: {
+                    not: loggedUserId,
+                },
+                conversation: {
+                    isGroup: false,
+                },
+            },
+            data: {
+                isRead: true,
+            },
+        });
+    }
+
     async create(
         conversationId: number | string,
         content: string,

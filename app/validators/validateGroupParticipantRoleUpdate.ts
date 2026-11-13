@@ -33,7 +33,10 @@ export async function validateGroupParticipantRoleUpdate(
                 error: (issue) =>
                     errorMessage("number", "loggedUserId", String(issue.input)),
             }),
-            role: z.enum(["USER", "ADMIN"]),
+            role: z.enum(
+                ["USER", "ADMIN"],
+                'Invalid user role. "USER" and "ADMIN" are the only accepted values.',
+            ),
         })
         .superRefine(async (data, ctx) => {
             const { conversationId, participantId, loggedUserId } = data;

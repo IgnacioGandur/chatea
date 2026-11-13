@@ -1,4 +1,5 @@
 // CSS
+import classes from "~/css/classes.module.css";
 import styles from "./Users.module.css";
 
 // Components
@@ -245,19 +246,23 @@ export default function Users({ loaderData }: Route.ComponentProps) {
                 title="Users"
                 icon="groups"
                 resolve={usersCountPromise}
-            />
+                className={classes.flexRowAlignCenterJustifyBetween}
+            >
+                <FilteringSection
+                    inputName="username"
+                    placeholderText="Search users by username"
+                    defaultInputValue={username}
+                    currentActiveFilter={filter}
+                    wrapInContainer={false}
+                    showLabelText={false}
+                />
+            </PageHeader>
             {showValidationErrors && (
                 <ValidationErrors
                     errors={fetcher.data!.errors}
                     title={fetcher.data!.message}
                 />
             )}
-            <FilteringSection
-                inputName="username"
-                placeholderText="Search users by username"
-                defaultInputValue={username}
-                currentActiveFilter={filter}
-            />
             <FilteringClear
                 showComponent={showFilteringByText}
                 filteringText={filteringByText}

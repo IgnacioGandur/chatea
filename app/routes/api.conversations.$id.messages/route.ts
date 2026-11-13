@@ -1,3 +1,4 @@
+import { messagesPageSize } from "~/db/pageSizes";
 import messagesModel from "~/db/message.model";
 import type { Route } from "./+types/route";
 import { getLoggedUserId } from "~/utils/getLoggedUserId";
@@ -19,7 +20,12 @@ export async function loader({ params, request, url }: Route.LoaderArgs) {
     const { loggedUserId } = await getLoggedUserId(request);
     const uId = Number(loggedUserId);
 
-    const data = await messagesModel.loadMoreMessages(cId, uId, cursorId, 10);
+    const data = await messagesModel.loadMoreMessages(
+        cId,
+        uId,
+        cursorId,
+        messagesPageSize,
+    );
 
     return data;
 }

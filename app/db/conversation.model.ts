@@ -1,3 +1,4 @@
+import { messagesPageSize } from "./pageSizes";
 import { conversationsPageSize } from "./pageSizes";
 import prisma from "./prisma";
 import type {
@@ -19,9 +20,15 @@ class Conversation {
         this.prisma = prisma;
     }
 
-    async getCurrentConversation(conversationId: number, userId: number) {
-        const messagesPageSize = 2;
+    async getById(conversationId: number) {
+        return await this.prisma.conversation.findUnique({
+            where: {
+                id: conversationId,
+            },
+        });
+    }
 
+    async getCurrentConversation(conversationId: number, userId: number) {
         return await this.prisma.$transaction(async (tx) => {
             const participant = await tx.participant.findUnique({
                 where: {

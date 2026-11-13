@@ -1,3 +1,4 @@
+import classes from "~/css/classes.module.css";
 import styles from "./Friends.module.css";
 import type { Route } from "./+types/Friends";
 import { getSession } from "~/session.server";
@@ -201,19 +202,23 @@ export default function Friends({ loaderData }: Route.ComponentProps) {
                 title="Friends"
                 icon="handshake"
                 resolve={friendshipsCountPromise}
-            />
+                className={classes.flexRowAlignCenterJustifyBetween}
+            >
+                <FilteringSection
+                    placeholderText="Search friends by username"
+                    inputName="username"
+                    defaultInputValue={username}
+                    currentActiveFilter={filter}
+                    wrapInContainer={false}
+                    showLabelText={false}
+                />
+            </PageHeader>
             {showValidationErrors ? (
                 <ValidationErrors
                     title={validationErrorMessage}
                     errors={validationErrors}
                 />
             ) : null}
-            <FilteringSection
-                placeholderText="Search friends by username"
-                inputName="username"
-                defaultInputValue={username}
-                currentActiveFilter={filter}
-            />
             <FilteringClear
                 filteringText={filteringByText}
                 showComponent={showFilteringByText}

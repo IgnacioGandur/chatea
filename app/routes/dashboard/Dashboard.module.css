@@ -37,7 +37,6 @@
 .skeleton {
     display: flex;
     flex-direction: column;
-    max-width: 1420px;
 }
 
 .skeleton {

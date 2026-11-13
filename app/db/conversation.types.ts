@@ -1,3 +1,4 @@
+import conversationModel from "./conversation.model";
 import type { Prisma } from "../../generated/prisma/client";
 import type {
     createConversationInclude,
@@ -5,6 +6,10 @@ import type {
     getUserConversationInclude,
     getUserConversationsPageInclude,
 } from "./conversation.includes";
+
+export type GetCurrentConversation = Awaited<
+    ReturnType<typeof conversationModel.getCurrentConversation>
+>;
 
 export type UserConversationsPage = {
     conversations: Prisma.ConversationGetPayload<{

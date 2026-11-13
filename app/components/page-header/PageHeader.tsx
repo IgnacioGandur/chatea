@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import classes from "~/css/classes.module.css";
 import { Suspense } from "react";
 import type { MaterialSymbols } from "material-design-icons-literal-types";
@@ -34,6 +35,7 @@ interface PageHeaderProps {
     icon: MaterialSymbols;
     resolve?: Promise<any>;
     className?: string;
+    children?: ReactNode;
 }
 
 export default function PageHeader({
@@ -41,6 +43,7 @@ export default function PageHeader({
     icon,
     resolve,
     className,
+    children,
 }: PageHeaderProps) {
     return (
         <header
@@ -75,6 +78,7 @@ export default function PageHeader({
                     <h2 className={styles.title}>{title}</h2>
                 )}
             </div>
+            {children}
         </header>
     );
 }

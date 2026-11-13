@@ -2,116 +2,105 @@
     padding: var(--size-2);
     gap: var(--size-2);
     border-bottom: 1px solid var(--color-line);
+}
 
-    .searchForm {
-        gap: var(--size-2);
+.searchForm {
+    gap: var(--size-2);
 
-        label {
-            padding-left: var(--size-1);
-        }
-
-        .inputWrapper {
-            min-width: 300px;
-            border: 2px solid var(--color-line);
-            border-radius: var(--radius-full);
-            transition: var(--transition-1);
-
-            > * {
-                padding: calc(var(--size-1) * 1.5);
-            }
-
-            .iconWrapper {
-                border-right: 1px solid var(--color-line);
-
-                .icon {
-                    font-size: 1.25rem;
-                }
-            }
-
-            input {
-                flex: 1;
-                background-color: transparent;
-                border: none;
-                outline: none;
-                color: var(--color-text);
-            }
-        }
-
-        .inputWrapper:has(input:focus-visible),
-        .inputWrapper:has(input:hover) {
-            background-color: var(--color-main-transparent);
-        }
+    label {
+        padding-left: var(--size-1);
     }
 
-    .filterPopover {
-        margin-top: var(--size-2);
-        margin-right: var(--size-2);
-        backdrop-filter: blur(12px);
-        background-color: #000000bb;
-        box-shadow: var(--shadow-2);
-        padding: var(--size-2);
-        gap: var(--size-2);
+    .inputWrapper {
+        min-width: 300px;
+        border: 2px solid var(--color-line);
+        border-radius: var(--radius-full);
+        transition: var(--transition-1);
 
-        .optionsForm {
+        > * {
+            padding: calc(var(--size-1) * 1.5);
+        }
+
+        .iconWrapper {
+            border-right: 1px solid var(--color-line);
+
+            .icon {
+                font-size: 1.25rem;
+            }
+        }
+
+        input {
+            flex: 1;
             background-color: transparent;
+            border: none;
+            outline: none;
+            color: var(--color-text);
+        }
+    }
+
+    .inputWrapper:has(input:focus-visible),
+    .inputWrapper:has(input:hover) {
+        background-color: var(--color-main-transparent);
+    }
+}
+
+.filterPopover {
+    margin-top: var(--size-2);
+    margin-right: var(--size-2);
+    backdrop-filter: blur(12px);
+    background-color: #000000bb;
+    box-shadow: var(--shadow-2);
+    padding: var(--size-2);
+    gap: var(--size-2);
+
+    .optionsForm {
+        background-color: transparent;
+        gap: var(--size-2);
+
+        .title {
+            color: var(--color-text-dimmed);
+        }
+
+        .options {
+            list-style-type: none;
             gap: var(--size-2);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
 
-            .title {
-                color: var(--color-text-dimmed);
-            }
+            .option {
+                display: contents;
 
-            .options {
-                list-style-type: none;
-                gap: var(--size-2);
-                display: grid;
-                grid-template-columns: 1fr 1fr;
+                .button {
+                    transition: var(--transition-1);
+                    padding: var(--size-2);
+                    gap: var(--size-2);
+                    border: 1px solid var(--color-line);
+                    border-radius: var(--radius-md);
+                    background-color: var(--color-background);
 
-                .option {
-                    display: contents;
+                    .icon {
+                        font-size: 1.25rem;
+                    }
 
-                    .button {
-                        transition: var(--transition-1);
-                        padding: var(--size-2);
-                        gap: var(--size-2);
-                        border: 1px solid var(--color-line);
+                    .separator {
+                        min-width: 2px;
+                        min-height: 60%;
+                        align-self: stretch;
                         border-radius: var(--radius-md);
-                        background-color: var(--color-background);
-
-                        .icon {
-                            font-size: 1.25rem;
-                        }
-
-                        .separator {
-                            min-width: 2px;
-                            min-height: 60%;
-                            align-self: stretch;
-                            border-radius: var(--radius-md);
-                            background-color: var(--color-line);
-                        }
-
-                        .text {
-                            font-size: var(--font-size-1);
-                            text-transform: capitalize;
-                        }
+                        background-color: var(--color-line);
                     }
 
-                    .button:hover,
-                    .button.selected {
-                        background-color: var(--color-main-transparent);
+                    .text {
+                        font-size: var(--font-size-1);
+                        text-transform: capitalize;
                     }
+                }
+
+                .button:hover,
+                .button.selected {
+                    background-color: var(--color-main-transparent);
                 }
             }
         }
     }
-
-    /* .optionsButton { */
-    /*     border-radius: var(--radius-md); */
-    /*     border: 1px solid var(--color-line); */
-    /*     padding: var(--size-1); */
-    /*     transition: var(--transition-1); */
-    /* } */
-    /**/
-    /* .optionsButton:hover { */
-    /*     background-color: var(--color-main-transparent); */
-    /* } */
 }

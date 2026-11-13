@@ -84,10 +84,7 @@ export default function ConversationsSidebarList({
                     <ConversationPreviewSkeleton key={i} />
                 ))}
             {nextCursor !== null && !isLoadinMoreConversations ? (
-                <div
-                    ref={sentinelRef}
-                    className={styles.sentinel}
-                ></div>
+                <div ref={sentinelRef} className={styles.sentinel}></div>
             ) : null}
         </ScrollContainer>
     );

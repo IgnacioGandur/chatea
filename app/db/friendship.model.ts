@@ -18,6 +18,17 @@ class Friendship {
         this.prisma = prisma;
     }
 
+    async getFriendshipStatusBetweenUsers(userAId: number, userBId: number) {
+        return await this.prisma.friendship.findUnique({
+            where: {
+                userAId_userBId: {
+                    userAId,
+                    userBId,
+                },
+            },
+        });
+    }
+
     async countUserFriendships(loggedUserId: number) {
         return await this.prisma.friendship.count({
             where: {

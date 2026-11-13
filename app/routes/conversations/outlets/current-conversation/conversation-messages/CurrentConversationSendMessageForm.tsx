@@ -1,3 +1,4 @@
+import InputTypeFile from "~/components/input-type-file/InputTypeFile";
 import getErrorMessage from "~/utils/getErrorMessage";
 import currentConversationStyles from "../CurrentConversation.module.css";
 import classes from "~/css/classes.module.css";
@@ -133,31 +134,45 @@ export default function SendMessageForm({
 
     return (
         <form
-            onSubmit={sendMessage}
             className={`
-                ${styles.sendMessage}
-                ${classes.flexRowJustifySpaceBetween}
-                ${currentConversationStyles.sendMessageForm}
+            ${styles.sendMessage}
+            ${currentConversationStyles.sendMessageForm}
+            ${classes.flexRow}
             `}
             method="post"
+            onSubmit={sendMessage}
             encType="multipart/form-data"
         >
-            <input
-                type="hidden"
-                name="intent"
-                value="send-message"
-            />
-            <input
-                type="file"
-                name="file"
-            />
-            <input
-                className={styles.input}
-                type="text"
-                name="message"
-                required
-            />
-            <button type="submit">Send</button>
+            <div
+                className={`
+                ${styles.wrapper}
+                ${classes.flexRowAlignCenterJustifyBetween}
+                `}
+            >
+                <input type="hidden" name="intent" value="send-message" />
+                <InputTypeFile className={styles.fileInput} />
+                <input
+                    className={`
+                    ${styles.input}
+                    ${classes.outline1}
+                    `}
+                    type="text"
+                    name="message"
+                    placeholder="Type your message..."
+                    required
+                />
+                <button
+                    className={`
+                    ${styles.sendMessageButton}
+                    ${classes.gridCenter}
+                    `}
+                    type="submit"
+                >
+                    <span className="material-symbols-rounded">
+                        arrow_upward
+                    </span>
+                </button>
+            </div>
         </form>
     );
 }

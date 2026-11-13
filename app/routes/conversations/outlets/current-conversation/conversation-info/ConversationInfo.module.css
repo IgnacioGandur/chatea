@@ -1,179 +1,283 @@
 .conversationInfo {
-    border-left: 1px solid var(--color-line);
-    gap: var(--size-6);
-    padding: var(--size-4);
+    border-top: 1px solid var(--color-line);
 
-    .header {
-        align-self: stretch;
+    .closeInfoButton {
         gap: var(--size-2);
+        flex-direction: row-reverse;
+        border: 1px solid var(--color-line);
+        border-radius: var(--radius-md);
+        transition: var(--transition-1);
+        padding: var(--size-1) calc(var(--size-1) * 2);
+
+        .text {
+            font-size: var(--font-size-1);
+        }
 
         .icon {
-            font-size: var(--icon-size-4);
+            font-size: var(--icon-size-2);
         }
     }
 
-    .ppfWrapper {
-        width: fit-content;
-        height: fit-content;
-        position: relative;
-        border-radius: var(--radius-total);
-        display: grid;
-        place-items: center;
-
-        .editButton {
-            position: absolute;
-            bottom: 0%;
-            left: 50%;
-            transform: translate(-50%, 50%);
-            border-radius: var(--radius-total);
-            padding: var(--size-1);
-            border: 2px solid var(--color-line);
-        }
-
-        .uploadPpf {
-            position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%) translateY(-50%);
-        }
+    .closeInfoButton:hover {
+        background-color: var(--color-main-transparent);
     }
 
-    .titleWrapper {
-        gap: var(--size-2);
+    .ppf {
+        width: 100px;
+        height: 100px;
+        border: none;
+    }
 
-        .infoTitle {
-            font-size: var(--font-size-2);
-            text-transform: capitalize;
-        }
+    .title,
+    .count,
+    .description::first-letter {
+        text-transform: capitalize;
+    }
+
+    .count {
+        font-size: var(--font-size-1);
+        font-style: italic;
+        color: var(--color-text-dimmed);
+    }
+
+    .title {
+        font-size: var(--font-size-4);
+        font-weight: var(--font-thickness-4);
+    }
+
+    .username {
+        font-style: italic;
+        font-size: var(--font-size-1);
+        font-weight: var(--font-thickness-3);
+    }
+
+    .groupLayout,
+    .privateLayout {
+        padding: var(--size-3);
+    }
+
+    .countsContainer {
+        grid-area: countsContainer;
+        gap: inherit;
+        align-self: end;
     }
 
     .wrapper {
-        display: flex;
-        flex-direction: column;
-        gap: var(--size-1);
-        align-self: stretch;
-        align-items: flex-start;
+        .owner {
+            border: 1px solid var(--color-line);
+            font-size: var(--font-size-9);
+            column-gap: var(--size-1);
 
-        .groupOwner,
-        .participants {
-            display: flex;
-            align-items: center;
-            gap: var(--size-2);
-        }
-
-        .participants {
-            gap: 0;
-            list-style-type: none;
-
-            .participant {
+            > * {
+                padding: var(--size-1);
             }
-        }
-    }
 
-    .wrapper.showParticipantsModalButton:hover,
-    .wrapper.showParticipantsModalButton:focus-visible {
-        .participants {
-            .participant {
-                .participantPpf {
-                    border: 2px solid var(--color-main);
-                    box-shadow: 0px 0px 12px var(--color-main);
-                    transition: all 400ms linear;
+            .header {
+                grid-area: header;
+                text-transform: capitalize;
+                gap: var(--size-2);
+                border-bottom: 1px solid var(--color-line);
+
+                .icon {
+                    font-size: var(--font-size-4);
                 }
             }
-        }
-    }
 
-    .participantsModal {
-        display: flex;
-        flex-direction: column;
-        gap: var(--size-4);
-        padding: var(--size-4);
-        min-width: 600px;
-
-        .modalHeader {
-            gap: var(--size-3);
-
-            .icon {
-                font-size: var(--icon-size-4);
-            }
-        }
-
-        .modalParticipantsList {
-            list-style-type: none;
-            flex: 1;
-            gap: var(--size-2);
-
-            .participant {
+            .ownerInfo {
                 padding: var(--size-2);
-                border-radius: var(--radius-xl);
-                border: 1px solid var(--color-line);
                 display: grid;
                 grid-template-areas:
-                    "ppf roleIcon name options"
-                    "ppf username username options"
-                    "ppf joinDate joinDate options";
-                grid-template-columns: max-content max-content 1fr max-content;
-                gap: 0 var(--size-1);
+                    "ownerPpf ownerName"
+                    "ownerPpf ownerUsername";
+                grid-template-columns: auto minmax(0, 1fr);
                 align-items: center;
+                column-gap: var(--size-1);
 
-                .ppf,
-                .options {
-                    align-self: center;
+                .ownerPpf {
+                    grid-area: ownerPpf;
                 }
 
-                .ppf {
-                    grid-area: ppf;
+                .ownerName,
+                .ownerUsername {
+                    font-weight: var(--font-thickness-3);
+                    text-transform: capitalize;
                 }
 
-                .name,
-                .username {
-                    height: fit-content;
+                .ownerName {
+                    grid-area: ownerName;
+                    align-self: end;
                 }
 
-                .name {
-                    align-self: stretch;
-                    justify-self: stretch;
-                    grid-area: name;
+                .ownerUsername {
+                    grid-area: ownerUsername;
+                    align-self: start;
+                    font-size: var(--font-size-1);
+                    color: var(--color-text-dimmed);
+                }
+            }
+        }
+
+        .groupLayout {
+            flex: 1;
+            display: grid;
+            grid-template-areas:
+                "ppf title buttons"
+                "ppf description description"
+                "ppf countsContainer participants";
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            grid-template-rows: auto 1fr;
+            align-items: center;
+            gap: var(--size-3);
+
+            .ppf {
+                grid-area: ppf;
+            }
+
+            .title {
+                grid-area: title;
+                text-transform: capitalize;
+            }
+
+            .description {
+                grid-area: description;
+                color: var(--color-text-dimmed);
+                font-size: var(--font-size-9);
+                font-weight: var(--font-thickness-3);
+            }
+
+            .participants {
+                grid-area: participants;
+                justify-self: end;
+                gap: var(--size-2);
+
+                h4 {
+                    font-size: var(--font-size-1);
+                    text-align: end;
                 }
 
-                .roleIcon {
+                .participantsContainer {
+                    border-radius: var(--radius-full);
+                    list-style-type: none;
+                    padding: calc(var(--size-1) / 2);
+                    border: 2px solid var(--color-main-dark);
                     width: fit-content;
-                    grid-area: roleIcon;
+                    height: fit-content;
+                    transition: var(--transition-1);
 
-                    .altButtonStyle {
-                        border: none !important;
-                        padding: 0;
-                        background-color: transparent;
+                    .participant {
+                        .ppf {
+                            border: 2px solid var(--color-background);
+                            width: 35px;
+                            height: 35px;
+                        }
+                    }
 
-                        span {
-                            font-size: var(--icon-size-2);
+                    .participant + .participant {
+                        margin-inline-start: -15px;
+                    }
+
+                    .participant.moreParticipants {
+                        background-color: var(--color-background-alt);
+                        border-radius: var(--radius-total);
+                        border: 1px solid var(--color-line);
+
+                        .count {
+                            font-size: var(--font-size-1);
                         }
                     }
                 }
 
-                .username {
-                    width: fit-content;
-                    grid-area: username;
+                .participantsContainer:hover {
+                    background-color: var(--color-main-dark);
+                }
+            }
+
+            .buttons {
+                grid-area: buttons;
+                gap: inherit;
+
+                button {
+                    transition: var(--transition-1);
+                    padding: var(--size-1) calc(var(--size-1) * 2);
+                    border-radius: var(--radius-md);
+                    border: 1px solid var(--color-line);
+                    gap: var(--size-2);
+
+                    .text {
+                        font-size: var(--font-size-1);
+                    }
                 }
 
-                .you {
-                    grid-area: options;
+                button:hover {
+                    background-color: var(--color-error);
+                    border: 1px solid var(--color-error-bright);
                 }
 
-                .options {
-                    grid-area: options;
+                button:focus {
+                    outline: 2px solid var(--color-outline);
                 }
 
-                .joinDate {
-                    grid-area: joinDate;
+                .deleteGroupForm {
+                    gap: var(--size-4);
+
+                    h2 {
+                        grid-area: title;
+                    }
+
+                    p {
+                        grid-area: para;
+                        font-size: var(--font-size-9);
+                        font-weight: var(--font-thickness-3);
+                        color: var(--color-text-dimmed);
+                    }
+                }
+
+                .confirmButton {
+                    padding: var(--size-2) calc(var(--size-2) * 1.5);
+                    border-radius: var(--radius-md);
+                    font-weight: var(--font-thickness-2);
+                    font-size: var(--font-size-9);
+                    border: 1px solid var(--color-line);
+                    background-color: var(--color-error);
+                    border: 2px solid var(--color-error-bright);
                 }
             }
         }
     }
 
-    .creationDate {
-        color: var(--color-text);
-        font-size: var(--font-size-1);
-        margin-top: auto;
+    .privateLayout {
+        display: grid;
+        grid-template-areas:
+            "ppf name friendship"
+            "ppf username username"
+            "ppf countsContainer countsContainer";
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-rows: max-content 1fr;
+        column-gap: var(--size-2);
+        align-items: start;
+        align-content: start;
+
+        .title {
+            grid-area: name;
+        }
+
+        .ppf {
+            grid-area: ppf;
+        }
+
+        .username {
+            grid-area: username;
+            align-self: stretch;
+        }
+
+        .friendshipStatus {
+            grid-area: friendship;
+            padding: var(--size-2) calc(var(--size-2) * 2);
+            border-radius: var(--radius-md);
+            background-color: var(--color-background-alt);
+            font-size: var(--font-size-9);
+            font-weight: var(--font-thickness-3);
+            gap: var(--size-2);
+        }
     }
 }

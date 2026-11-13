@@ -1,438 +1,419 @@
-import type { GetConversationByIdMessagesInclude } from "~/db/conversation.types";
+import ParticipantsList from "./ParticipantsList";
+import type { action as currentConversationAction } from "~/routes/conversations/outlets/current-conversation/CurrentConversation";
+import { useEffect } from "react";
+import type { loader as apiFriendshipsLoader } from "~/routes/api.friendships/route";
+import { useFetcher } from "react-router";
+import { format } from "date-fns";
+import type { GetCurrentConversation } from "~/db/conversation.types";
 import styles from "./ConversationInfo.module.css";
 import classes from "~/css/classes.module.css";
-import RoundInfoTooltip from "~/components/round-info-tooltip/RoundInfoTooltip";
-import {
-    NavLink,
-    useRouteLoaderData,
-    type FetcherWithComponents,
-} from "react-router";
-import InvokerModal from "~/components/invoker-modal/InvokerModal";
-import { customFormatDate } from "~/utils/formatDate";
-import EditFieldButton from "~/components/edit-field-button/EditFieldButton";
-import AltPopover from "~/components/alt-popover/AltPopover";
-import { useFetcherToast } from "~/hooks/useFetcherToast";
+import PageHeader from "~/components/page-header/PageHeader";
+import useRootData from "~/hooks/useRootData";
+import DialogBox from "~/components/dialog-box/DialogBox";
 
 interface ConversationInfoProps {
+    closeInfo: () => void;
     className?: string;
-    fetcher: FetcherWithComponents<any>;
-    conversation: GetConversationByIdMessagesInclude;
+    conversation: NonNullable<GetCurrentConversation>["conversation"];
 }
 
 export default function ConversationInfo({
+    closeInfo,
     className,
-    fetcher,
     conversation,
 }: ConversationInfoProps) {
-    const { user: loggedUser } = useRouteLoaderData("root");
-    const groupOwner = conversation?.participants.find((p) => {
-        return p.role === "OWNER";
-    });
-    const participants = conversation.participants;
+    const loadFetcher = useFetcher<typeof apiFriendshipsLoader>();
+    const actionFetcher = useFetcher<typeof currentConversationAction>();
+    const rootData = useRootData();
+    const loggedUser = rootData?.user;
+
+    if (!loggedUser) return;
 
     const isGroup = conversation.isGroup;
-    const userB = participants.find((p) => p.userId !== loggedUser.id);
+    const participants = conversation.participants;
+    const visibleParticipants = participants.slice(0, 11);
 
-    const ppf = isGroup
+    const userB =
+        !isGroup && participants.find((p) => p.userId !== loggedUser.id)?.user;
+
+    const userBName = userB && `${userB.firstName} ${userB.lastName}`;
+
+    // const userBIsLoggedUserFriend =
+
+    const title = isGroup ? conversation.title : userB && userBName;
+
+    const ppfSrc = isGroup
         ? conversation.profilePicture
-        : userB?.user.profilePictureUrl;
-    const userBName = `${userB?.user.firstName} ${userB?.user.lastName}`;
+        : userB
+          ? userB.profilePictureUrl
+          : "";
 
-    const title = isGroup ? conversation.title : userBName;
-    const description = conversation.description;
+    const username = !isGroup && userB && userB.username;
 
-    const loggedUserAsParticipant = participants.find(
-        (p) => p.userId === loggedUser.id,
+    const creationDate = format(conversation.createdAt, "dd/mm/yyyy");
+
+    const description = isGroup && conversation.description;
+
+    const messagesCount = conversation.messages.length;
+
+    const loggedUserMessagesCount = conversation.messages.filter(
+        (m) => m.senderId === loggedUser.id,
+    ).length;
+
+    const owner = isGroup
+        ? participants.find((p) => p.role === "OWNER")?.user
+        : null;
+
+    const loggedUserIsGroupOwner = isGroup && owner?.id === loggedUser.id;
+
+    const ppfHtml = (
+        <img
+            src={ppfSrc ?? ""}
+            alt={`${isGroup ? "Group" : "User"} avatar`}
+            className={`
+            ${styles.ppf}
+            ${classes.profilePictureRound}
+            ${classes.pictureMedium}
+            ${classes.correctImage}
+            `}
+        />
     );
 
-    const loggedUserIsGroupOwner = loggedUserAsParticipant?.role === "OWNER";
-    const loggedUserIsGroupAdmin = loggedUserAsParticipant?.role === "ADMIN";
+    const titleHtml = <h3 className={styles.title}>{title}</h3>;
 
-    const setToastData = useFetcherToast(fetcher);
-
-    const isNotIdle = fetcher.state !== "idle";
-    const isUpdatingProfilePicture =
-        (isNotIdle && fetcher.formData?.get("profilePictureUrl")) ||
-        fetcher.formData?.get("file");
-
-    return (
-        <aside
+    const groupOwnerHtml = (
+        <article
             className={`
-                ${className ? className : ""}
-                ${styles.conversationInfo}
-                ${classes.flexColumnStartCenter}
+            ${styles.owner}
+            ${classes.flexColumn}
             `}
         >
-            <header
-                className={`${classes.flexRowStartCenter} ${styles.header}`}
-            >
-                <span
-                    className={`${classes.iconWithGradientColors} ${styles.icon} material-symbols-rounded`}
-                >
-                    {isGroup ? "groups_3" : "domino_mask"}
-                </span>
-                <div className={`${classes.ballSeparator}`}></div>
-                <h2 className={classes.titleSmallMainFont}>
-                    {isGroup ? "Group conversation" : "Private conversation"}
-                </h2>
-            </header>
-            {loggedUserIsGroupOwner ? (
-                <RoundInfoTooltip
-                    tooltipMessage="You group"
-                    icon="crown"
-                />
-            ) : null}
-            {isUpdatingProfilePicture ? (
-                <div
-                    className={`${styles.ppfLoader} ${classes.profilePictureRound} ${classes.pictureBig} ${classes.suspenseBackgroundAnimation}`}
-                ></div>
-            ) : (
-                <div className={styles.ppfWrapper}>
-                    <img
-                        className={`${classes.profilePictureRound} ${classes.pictureBig}`}
-                        src={ppf ?? undefined}
-                        alt={title ?? undefined}
-                    />
-                    {loggedUserIsGroupOwner ? (
-                        <>
-                            <EditFieldButton
-                                anchorButtonClass={styles.editButton}
-                                buttonIcon="background_replace"
-                                labelText="Edit group's profile picture URL"
-                                fieldId="edit-group-ppf"
-                                inputIcon="edit"
-                                placeholder="https://placehold.co/600x400.png"
-                                inputName="profilePictureUrl"
-                                intentValue="edit-group"
-                                fetcher={fetcher}
-                            />
-                            <AltPopover
-                                icon="upload"
-                                className={styles.uploadPpf}
-                            >
-                                <fetcher.Form
-                                    onSubmit={() =>
-                                        setToastData({
-                                            failMessage:
-                                                "Profile picture update failed.",
-                                            loadingMessage:
-                                                "Updating profile picture...",
-                                            toastId: "upload-profile-picture",
-                                        })
-                                    }
-                                    encType="multipart/form-data"
-                                    method="post"
-                                >
-                                    <input
-                                        type="hidden"
-                                        name="intent"
-                                        value="upload-profile-picture"
-                                    />
-                                    <input
-                                        type="file"
-                                        name="file"
-                                        accept="image/*"
-                                        required
-                                    />
-                                    <button type="submit">Upload</button>
-                                </fetcher.Form>
-                            </AltPopover>
-                        </>
-                    ) : null}
-                </div>
-            )}
             <div
-                className={`${styles.titleWrapper} ${classes.flexRowStartCenter}`}
-            >
-                {loggedUserIsGroupOwner ? (
-                    <EditFieldButton
-                        fieldId="groupTitle"
-                        labelText="Edit group's title."
-                        inputIcon="edit"
-                        placeholder="New group name"
-                        inputName="title"
-                        intentValue="edit-group"
-                        fetcher={fetcher}
-                    />
-                ) : null}
-                <h2 className={styles.infoTitle}>{title}</h2>
-            </div>
-            {description ? (
-                <div className={styles.wrapper}>
-                    <div
-                        className={`${styles.titleWrapper} ${classes.flexRowStartCenter}`}
-                    >
-                        {loggedUserIsGroupOwner ? (
-                            <EditFieldButton
-                                fieldId="group-description"
-                                labelText="Edit group's description."
-                                inputIcon="edit"
-                                placeholder="This is group is about programming!"
-                                inputName="description"
-                                intentValue="edit-group"
-                                fetcher={fetcher}
-                            />
-                        ) : null}
-                        <h4 className={classes.smallText}>Description</h4>
-                    </div>
-                    <p
-                        className={`
-                    ${styles.description}
-                    ${classes.textMainDimmedItalic}
-                    `}
-                    >
-                        {description}
-                    </p>
-                </div>
-            ) : null}
-            {groupOwner ? (
-                <NavLink
-                    to={`/users/${groupOwner.user.username}`}
-                    className={styles.wrapper}
-                >
-                    <h4 className={classes.smallText}>Group owner</h4>
-                    <div className={styles.groupOwner}>
-                        <img
-                            className={`${classes.profilePictureRound} ${classes.pictureMedium}`}
-                            src={groupOwner.user.profilePictureUrl}
-                            alt={`${groupOwner.user.firstName} ${groupOwner.user.lastName}`}
-                        />
-                        <h3
-                            className={classes.titleSmallMainFont}
-                        >{`${groupOwner.user.firstName} ${groupOwner.user.lastName}`}</h3>
-                    </div>
-                </NavLink>
-            ) : null}
-            {isGroup ? (
-                <button
-                    aria-label="Show participants list."
-                    title="Show participants."
-                    className={`${styles.wrapper} ${styles.showParticipantsModalButton} ${classes.noBorderNoOutline}`}
-                    commandfor="participants-modal"
-                    command="show-modal"
-                >
-                    <h4 className={classes.smallText}>Participants</h4>
-                    <ul className={styles.participants}>
-                        {participants.map((p, i) => {
-                            const name =
-                                p.user.firstName + " " + p.user.lastName;
-                            return (
-                                <li
-                                    key={p.userId}
-                                    style={{
-                                        transform: `translateX(-${12 * i}px)`,
-                                    }}
-                                    className={styles.participant}
-                                >
-                                    <img
-                                        className={`${classes.profilePictureRound} ${classes.pictureSmall} ${styles.participantPpf}`}
-                                        src={p.user.profilePictureUrl}
-                                        alt={name}
-                                    />
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </button>
-            ) : null}
-            <button>Leave group</button>
-            <p
                 className={`
-                    ${styles.creationDate}
-                    ${classes.textMainDimmedItalic}
-                    ${classes.textAlignCenter}
+                ${styles.header}
+                ${classes.flexRowStartCenter}
                 `}
             >
-                <span className="date">
-                    Created on {customFormatDate(conversation.createdAt)}
+                <span
+                    className={`
+                    material-symbols-rounded
+                    ${styles.icon}
+                    `}
+                >
+                    crown
                 </span>
-            </p>
-            <InvokerModal
-                id="participants-modal"
-                className={styles.participantsModal}
+                <h4 className={styles.headerText}>group owner</h4>
+            </div>
+            <div className={styles.ownerInfo}>
+                <img
+                    src={owner?.profilePictureUrl ?? ""}
+                    alt="Group owner's avatar"
+                    className={`
+                    ${styles.ownerPpf}
+                    ${classes.correctImage}
+                    ${classes.pictureMedium}
+                    ${classes.profilePictureRound}
+                    `}
+                />
+                <p className={styles.ownerName}>
+                    {owner?.firstName} {owner?.lastName}
+                </p>
+                <span className={styles.ownerUsername}>@{owner?.username}</span>
+            </div>
+        </article>
+    );
+
+    const totalMessagesCountHtml = (
+        <p className={styles.count}>{messagesCount} total messages</p>
+    );
+    const loggedUserMessagesCountHtml = (
+        <p className={styles.count}>
+            {loggedUserMessagesCount} messages from you
+        </p>
+    );
+
+    const creationDateCountHtml = (
+        <p className={styles.count}>Conversation started on {creationDate}</p>
+    );
+
+    const friendshipStatus = loadFetcher.data && loadFetcher.data.status;
+    const isLoadingFriendshipStatus = loadFetcher.state === "loading";
+
+    useEffect(() => {
+        if (isGroup || !userB) return;
+
+        const params = new URLSearchParams({
+            userAId: String(loggedUser.id),
+            userBId: String(userB.id),
+        });
+
+        loadFetcher.load(`/api/friendships?${params}`);
+    }, [isGroup, userB]);
+
+    const countsContainerHtml = (
+        <div
+            className={`
+                            ${styles.countsContainer}
+                            ${classes.flexRowStartCenter}
+                            `}
+        >
+            {totalMessagesCountHtml}
+            {loggedUserMessagesCountHtml}
+            {creationDateCountHtml}
+        </div>
+    );
+
+    return (
+        <section
+            className={`
+            ${styles.conversationInfo}
+            ${className ?? ""}
+            `}
+        >
+            <PageHeader
+                className={classes.flexRowAlignCenterJustifyBetween}
+                icon={isGroup ? "groups_3" : "domino_mask"}
+                title={isGroup ? "Group Conversation" : "Private Conversation"}
             >
-                <header
-                    className={`${classes.flexRowStartCenter} ${styles.modalHeader}`}
+                <button
+                    className={`
+                    ${styles.closeInfoButton}
+                    ${classes.flexRowStartCenter}
+                    ${classes.outline1}
+                    `}
+                    onClick={closeInfo}
                 >
                     <span
-                        className={`${classes.iconWithGradientColors} ${styles.icon} material-symbols-rounded`}
+                        className={`
+                        material-symbols-rounded
+                        ${styles.icon}
+                        `}
                     >
-                        diversity_2
+                        expand_circle_down
                     </span>
-                    <div
-                        className={`${classes.ballSeparator} ${classes.ballSeparator}`}
-                    ></div>
-                    <h2 className={classes.titleMedium}>Participants list</h2>
-                </header>
-                <ul
-                    className={`${styles.modalParticipantsList} ${classes.flexColumn}`}
+                    <span className={styles.text}>Close details</span>
+                </button>
+            </PageHeader>
+            {isGroup ? (
+                <div
+                    className={`
+                    ${styles.wrapper}
+                    ${classes.flexRow}
+                    `}
                 >
-                    {participants.map((participant, i) => {
-                        const {
-                            role,
-                            userId,
-                            joinedAt,
-                            user: {
-                                profilePictureUrl,
-                                firstName,
-                                lastName,
-                                username,
-                            },
-                        } = participant;
+                    <div className={styles.groupLayout}>
+                        {ppfHtml}
+                        {titleHtml}
+                        {isGroup ? (
+                            <p className={styles.description}>{description}</p>
+                        ) : null}
+                        {countsContainerHtml}
+                        <DialogBox
+                            headerText={`${participants.length} Participants in this group`}
+                            openModalButtonTitle="Show participants list"
+                            buttonContent={
+                                <section
+                                    className={`
+                                    ${styles.participants}
+                                    ${classes.flexColumn}
+                                    `}
+                                >
+                                    <h4>Participants</h4>
+                                    <div
+                                        className={`
+                                        ${styles.participantsContainer}
+                                        ${classes.flexRowStartCenter}
+                                        `}
+                                    >
+                                        {visibleParticipants.map((p) => {
+                                            const participantPpf =
+                                                p.user.profilePictureUrl;
+                                            const participantName = `${p.user.firstName} ${p.user.lastName}`;
 
-                        const name = `${firstName} ${lastName}`;
-
-                        const joinDate = customFormatDate(joinedAt);
-
-                        const isLoggedUser = userId === loggedUser!.id;
-
-                        const isOwner = role === "OWNER";
-                        const isAdmin = role === "ADMIN";
-                        const isRegularParticipant = role === "USER";
-
-                        const adminControls = (
-                            <fetcher.Form
-                                onSubmit={() =>
-                                    setToastData({
-                                        loadingMessage: "Removing user...",
-                                        failMessage: "Unable to remove user.",
-                                        toastId: "remove-user",
-                                    })
+                                            return (
+                                                <li
+                                                    key={p.userId}
+                                                    className={`
+                                                    ${styles.participant}
+                                                    ${classes.gridCenter}
+                                                    `}
+                                                >
+                                                    <img
+                                                        src={participantPpf}
+                                                        alt={`${participantName} avatar`}
+                                                        className={`
+                                                        ${styles.ppf}
+                                                        ${classes.pictureSmall}
+                                                        ${classes.correctImage}
+                                                        ${classes.profilePictureRound}
+                                                        `}
+                                                    />
+                                                </li>
+                                            );
+                                        })}
+                                        {participants.length >
+                                        visibleParticipants.length ? (
+                                            <li
+                                                className={`
+                                                ${styles.participant}
+                                                ${styles.moreParticipants}
+                                                ${classes.gridCenter}
+                                                `}
+                                            >
+                                                <div
+                                                    className={`
+                                                    ${styles.ppf}
+                                                    ${classes.pictureSmall}
+                                                    ${classes.correctImage}
+                                                    ${classes.profilePictureRound}
+                                                    ${classes.gridCenter}
+                                                    `}
+                                                >
+                                                    <span
+                                                        className={styles.count}
+                                                    >
+                                                        {
+                                                            visibleParticipants.length
+                                                        }
+                                                        +
+                                                    </span>
+                                                </div>
+                                            </li>
+                                        ) : null}
+                                    </div>
+                                </section>
+                            }
+                        >
+                            <ParticipantsList participants={participants} />
+                        </DialogBox>
+                        <div
+                            className={`
+                            ${styles.buttons}
+                            ${classes.flexRowAlignCenterJustifyEnd}
+                            `}
+                        >
+                            {loggedUserIsGroupOwner ? (
+                                <DialogBox
+                                    buttonClassName={`
+                                        ${styles.deleteGroupButton}
+                                        ${classes.flexRowStartCenter}
+                                        `}
+                                    headerText="Are you sure you want to delete this group?"
+                                    openModalButtonTitle="Confirm group deletion"
+                                    buttonContent={
+                                        <>
+                                            <span
+                                                className={`
+                                            material-symbols-rounded
+                                            ${styles.icon}
+                                            `}
+                                            >
+                                                delete
+                                            </span>
+                                            <span className={styles.text}>
+                                                Delete group
+                                            </span>
+                                        </>
+                                    }
+                                >
+                                    <actionFetcher.Form
+                                        method="post"
+                                        className={`
+                                        ${styles.deleteGroupForm}
+                                        ${classes.flexColumn}
+                                        `}
+                                    >
+                                        <p>
+                                            If you delete this group everything
+                                            inside this conversation would be
+                                            lost.
+                                        </p>
+                                        <button
+                                            name="intent"
+                                            value="delete-group"
+                                            type="submit"
+                                            className={`
+                                            ${classes.outline1}
+                                            ${styles.confirmButton}
+                                            `}
+                                        >
+                                            Delete group
+                                        </button>
+                                    </actionFetcher.Form>
+                                </DialogBox>
+                            ) : null}
+                            <DialogBox
+                                buttonClassName={`
+                                    ${styles.leaveGroupButton}
+                                    ${classes.flexRowStartCenter}
+                                    `}
+                                headerText="Are you sure you want to leave this group?"
+                                openModalButtonTitle="Confirm leave group"
+                                buttonContent={
+                                    <>
+                                        <span
+                                            className={`
+                                            material-symbols-rounded
+                                            ${styles.icon}
+                                            `}
+                                        >
+                                            door_open
+                                        </span>
+                                        <span className={styles.text}>
+                                            Leave group
+                                        </span>
+                                    </>
                                 }
-                                method="post"
                             >
-                                <input
-                                    type="hidden"
-                                    name="intent"
-                                    value="remove-user"
-                                />
-                                <input
-                                    type="hidden"
-                                    name="participantId"
-                                    value={participant.userId}
-                                />
-                                <button>remove user</button>
-                            </fetcher.Form>
-                        );
-
-                        const ownerControls = (
-                            <>
-                                {adminControls}
-                                <fetcher.Form
-                                    onSubmit={() =>
-                                        setToastData({
-                                            failMessage:
-                                                "Unable to update participant role.",
-                                            loadingMessage:
-                                                "Updating participant role...",
-                                            toastId: "update-p-role",
-                                        })
-                                    }
-                                    method="post"
-                                >
-                                    <input
-                                        type="hidden"
+                                <actionFetcher.Form method="post">
+                                    <button
+                                        type="submit"
                                         name="intent"
-                                        value="update-participant-role"
-                                    />
-                                    <input
-                                        type="hidden"
-                                        name="participantId"
-                                        value={participant.userId}
-                                    />
-                                    {isAdmin ? (
-                                        <button
-                                            name="role"
-                                            value="USER"
-                                        >
-                                            remove adminship
-                                        </button>
-                                    ) : (
-                                        <button
-                                            name="role"
-                                            value="ADMIN"
-                                        >
-                                            make admin
-                                        </button>
-                                    )}
-                                </fetcher.Form>
-                            </>
-                        );
-
-                        return (
-                            <li
-                                key={i}
-                                className={`${styles.participant} ${classes.flexRowStartCenter}`}
+                                        value="leave-group"
+                                        className={`
+                                        ${classes.outline1}
+                                        ${styles.leaveGroupButton}
+                                        `}
+                                    >
+                                        Leave group
+                                    </button>
+                                </actionFetcher.Form>
+                            </DialogBox>
+                        </div>
+                    </div>
+                </div>
+            ) : (
+                <div className={styles.privateLayout}>
+                    {titleHtml}
+                    {ppfHtml}
+                    {countsContainerHtml}
+                    {username && <p className={styles.username}>@{username}</p>}
+                    {isLoadingFriendshipStatus ? (
+                        <p className={styles.friendshipStatus}>Loading...</p>
+                    ) : friendshipStatus === "ACCEPTED" ? (
+                        <div
+                            className={`
+                            ${styles.friendshipStatus}
+                            ${classes.flexRowStartCenter}
+                            `}
+                        >
+                            <span
+                                className={`
+                                material-symbols-rounded
+                                ${styles.icon}
+                                `}
                             >
-                                <img
-                                    className={`${classes.profilePictureRound} ${classes.pictureMedium} ${styles.ppf}`}
-                                    src={profilePictureUrl}
-                                    alt={name}
-                                />
-                                <h4
-                                    className={`${classes.titleSmallMainFont} ${styles.name}`}
-                                >
-                                    {name}
-                                </h4>
-                                <p
-                                    className={`${classes.textMainDimmedItalic} ${styles.username}`}
-                                >
-                                    @{username}
-                                </p>
-                                {isLoggedUser ? (
-                                    <p
-                                        className={`${classes.textMainDimmedItalic} ${styles.you}`}
-                                    >
-                                        (You)
-                                    </p>
-                                ) : null}
-                                <RoundInfoTooltip
-                                    className={`${styles.roleIcon}`}
-                                    buttonClassName={styles.altButtonStyle}
-                                    iconClassName={`${classes.iconWithGradientColors}`}
-                                    icon={
-                                        isOwner
-                                            ? "crown"
-                                            : isAdmin
-                                              ? "shield"
-                                              : "person"
-                                    }
-                                    tooltipMessage={
-                                        isOwner
-                                            ? "Group owner"
-                                            : isAdmin
-                                              ? "Group admin"
-                                              : "User"
-                                    }
-                                />
-                                {isLoggedUser ? null : loggedUserIsGroupOwner ||
-                                  (loggedUserIsGroupAdmin &&
-                                      isRegularParticipant) ? (
-                                    <AltPopover
-                                        popoverPosition="left"
-                                        className={styles.options}
-                                        buttonClassName={
-                                            classes.roundDefaultButton
-                                        }
-                                    >
-                                        {loggedUserIsGroupOwner
-                                            ? ownerControls
-                                            : loggedUserIsGroupAdmin &&
-                                                isRegularParticipant
-                                              ? adminControls
-                                              : null}
-                                    </AltPopover>
-                                ) : null}
-                                <p
-                                    className={`${styles.joinDate} ${classes.smallText}`}
-                                >
-                                    Joined on {joinDate}
-                                </p>
-                            </li>
-                        );
-                    })}
-                </ul>
-            </InvokerModal>
-        </aside>
+                                handshake
+                            </span>
+                            <p className={styles.text}>Already friends</p>
+                        </div>
+                    ) : (
+                        <p className={styles.friendshipStatus}>
+                            Not your friend.
+                        </p>
+                    )}
+                </div>
+            )}
+        </section>
     );
 }

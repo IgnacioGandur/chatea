@@ -5,11 +5,13 @@ import styles from "./ScrollContainer.module.css";
 import { useRef, useState } from "react";
 
 interface ScrollTopButtonProps {
+    scrollTo?: "top" | "bottom";
     elementContainerClassName?: string;
     children: ReactNode;
 }
 
 export default function ScrollContainer({
+    scrollTo = "top",
     elementContainerClassName,
     children,
 }: ScrollTopButtonProps) {
@@ -26,10 +28,10 @@ export default function ScrollContainer({
             <ul
                 ref={containerRef}
                 className={`
-                    ${classes.flexColumn}
-                    ${styles.elementsContainer}
-                    ${elementContainerClassName ?? ""}
-                    `}
+                ${classes.flexColumn}
+                ${styles.elementsContainer}
+                ${elementContainerClassName ?? ""}
+                `}
                 onScroll={(e) =>
                     setShowScrollTop(e.currentTarget.scrollTop > 300)
                 }
@@ -64,7 +66,10 @@ export default function ScrollContainer({
                         title="Scroll to top"
                         onClick={() =>
                             containerRef.current?.scrollTo({
-                                top: 0,
+                                ...(scrollTo === "top"
+                                    ? { top: 0 }
+                                    : { bottom: 0 }),
+                                // top: 0,
                                 behavior: "smooth",
                             })
                         }

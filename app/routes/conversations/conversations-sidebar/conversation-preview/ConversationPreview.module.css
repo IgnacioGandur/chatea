@@ -37,10 +37,18 @@
 
             .icon {
                 position: absolute;
-                left: 0;
-                bottom: 0;
                 font-variation-settings: "FILL" 1;
                 font-size: var(--icon-size-1);
+            }
+
+            .groupIcon {
+                left: 0;
+                bottom: 0;
+            }
+
+            .ownerIcon {
+                right: 0;
+                bottom: 0;
             }
         }
 

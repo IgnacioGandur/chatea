@@ -12,6 +12,8 @@ interface FilteringSectionProps {
     defaultInputValue: string;
     placeholderText: string;
     className?: string;
+    wrapInContainer?: boolean;
+    showLabelText?: boolean;
 }
 
 export default function FilteringSection({
@@ -21,6 +23,8 @@ export default function FilteringSection({
     defaultInputValue,
     placeholderText,
     className,
+    wrapInContainer = true,
+    showLabelText = true,
 }: FilteringSectionProps) {
     const location = useLocation();
     const inputRef = useRef<HTMLInputElement>(null);
@@ -50,113 +54,111 @@ export default function FilteringSection({
         }
     }, [defaultInputValue]);
 
-    return (
-        <section
+    const form = (
+        <Form
+            method="get"
             className={`
-                ${styles.filteringSection}
-                ${classes.flexRowAlignCenterJustifyBetween}
-                ${className ?? ""}
-            `}
-        >
-            <Form
-                method="get"
-                className={`
                     ${styles.searchForm}
                     ${classes.flexColumn}
                 `}
-            >
+        >
+            {showLabelText && (
                 <label
                     className={classes.textSmallSecondary}
                     htmlFor="search"
                 >
                     {placeholderText}
                 </label>
-                <div
-                    className={`
+            )}
+            <div
+                className={`
                         ${styles.inputWrapper}
                         ${classes.flexRowStartCenter}
                     `}
-                >
-                    <div
-                        className={`
+            >
+                <div
+                    className={`
                             ${styles.iconWrapper}
                             ${classes.gridCenter}
                         `}
-                    >
-                        <span
-                            className={`
+                >
+                    <span
+                        className={`
                                 material-symbols-rounded
                                 ${styles.icon}
                             `}
-                        >
-                            search
-                        </span>
-                    </div>
-                    <input
-                        ref={inputRef}
-                        className={styles.input}
-                        id="search"
-                        type="search"
-                        name={inputName}
-                        defaultValue={defaultInputValue}
-                        placeholder="Search..."
-                        onChange={(e) => {
-                            const form = e.currentTarget.form;
-
-                            if (timeoutRef.current)
-                                clearTimeout(timeoutRef.current);
-
-                            timeoutRef.current = setTimeout(
-                                () =>
-                                    submit(form, {
-                                        replace: true,
-                                    }),
-                                300,
-                            );
-                        }}
-                    />
+                    >
+                        search
+                    </span>
                 </div>
-            </Form>
-            <Popover
-                anchorButtonTitle="Open filter options"
-                anchorName="--filter-options"
-                popoverTarget="filter-options"
-                buttonContent={
-                    <span className="material-symbols-rounded">tune</span>
-                }
-                anchorButtonAriaLabel="Open filter options"
-                anchorButtonClass={`
+                <input
+                    ref={inputRef}
+                    className={styles.input}
+                    id="search"
+                    type="search"
+                    name={inputName}
+                    defaultValue={defaultInputValue}
+                    placeholder="Search..."
+                    onChange={(e) => {
+                        const form = e.currentTarget.form;
+
+                        if (timeoutRef.current)
+                            clearTimeout(timeoutRef.current);
+
+                        timeoutRef.current = setTimeout(
+                            () =>
+                                submit(form, {
+                                    replace: true,
+                                }),
+                            300,
+                        );
+                    }}
+                />
+            </div>
+        </Form>
+    );
+
+    const filterButtonsPopover = (
+        <Popover
+            anchorButtonTitle="Open filter options"
+            anchorName="--filter-options"
+            popoverTarget="filter-options"
+            buttonContent={
+                <span className="material-symbols-rounded">tune</span>
+            }
+            anchorButtonAriaLabel="Open filter options"
+            anchorButtonClass={`
                     ${styles.optionsButton}
                     ${classes.gridCenter}
                     ${classes.outline1}
                 `}
-                altPopoverClass={styles.filterPopover}
-            >
-                <Form
-                    method="get"
-                    className={`
+            altPopoverClass={styles.filterPopover}
+        >
+            <Form
+                method="get"
+                className={`
                     ${styles.optionsForm}
                     ${classes.flexColumn}
                     `}
-                >
-                    <p
-                        className={`
+            >
+                <p
+                    className={`
                         ${styles.title}
                         ${classes.textSmallSecondary}
                         `}
-                    >
-                        Filter{" "}
-                        {location.pathname.slice(1, location.pathname.length)}
-                    </p>
-                    <ul className={styles.options}>
-                        {options.map((o) => {
-                            return (
-                                <li
-                                    key={o.value}
-                                    className={styles.option}
-                                >
-                                    <button
-                                        className={`
+                >
+                    Filter{" "}
+                    {location.pathname.slice(1, location.pathname.length)}
+                </p>
+                <ul className={styles.options}>
+                    {options.map((o) => {
+                        return (
+                            <li
+                                key={o.value}
+                                className={styles.option}
+                            >
+                                <button
+                                    className={`
                                         ${styles.button}
                                         ${classes.outline1}
                                         ${classes.flexRowStartCenter}
@@ -167,33 +169,51 @@ export default function FilteringSection({
                                                 : ""
                                         }
                                         `}
-                                        name="filter"
-                                        value={o.value}
-                                        type="submit"
-                                    >
-                                        <span
-                                            aria-hidden
-                                            className={`
+                                    name="filter"
+                                    value={o.value}
+                                    type="submit"
+                                >
+                                    <span
+                                        aria-hidden
+                                        className={`
                                             ${styles.icon}
                                             material-symbols-rounded
                                             `}
-                                        >
-                                            {o.icon}
-                                        </span>
-                                        <div
-                                            aria-hidden
-                                            className={styles.separator}
-                                        ></div>
-                                        <span className={styles.text}>
-                                            {o.text}
-                                        </span>
-                                    </button>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </Form>
-            </Popover>
+                                    >
+                                        {o.icon}
+                                    </span>
+                                    <div
+                                        aria-hidden
+                                        className={styles.separator}
+                                    ></div>
+                                    <span className={styles.text}>
+                                        {o.text}
+                                    </span>
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </Form>
+        </Popover>
+    );
+
+    return wrapInContainer ? (
+        <section
+            className={`
+                ${styles.filteringSection}
+                ${classes.flexRowAlignCenterJustifyBetween}
+                ${className ?? ""}
+                ${!wrapInContainer ? styles.spaceBetween : ""}
+            `}
+        >
+            {form}
+            {filterButtonsPopover}
         </section>
+    ) : (
+        <>
+            {form}
+            {filterButtonsPopover}
+        </>
     );
 }

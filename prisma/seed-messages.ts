@@ -49,6 +49,13 @@ async function main(
         throw new Error(`User with an ID of ${senderId} doesn't exist.`);
     }
 
+    // Delete all previous messages from the conversation before seeding.
+    await prisma.message.deleteMany({
+        where: {
+            conversationId,
+        },
+    });
+
     for (let i = 0; i < messagesAmount; i++) {
         await prisma.$transaction([
             prisma.message.create({

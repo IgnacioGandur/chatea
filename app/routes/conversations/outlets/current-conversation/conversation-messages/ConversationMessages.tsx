@@ -18,7 +18,8 @@ import useRootData from "~/hooks/useRootData";
 import SendMessageForm from "./CurrentConversationSendMessageForm";
 
 type StateMessage =
-    MessageWithAttachmentsAndSenderOmitPassword | OptimisticMessage;
+    | MessageWithAttachmentsAndSenderOmitPassword
+    | OptimisticMessage;
 
 interface ConversationMessagesProps {
     initialMessagesData: {
@@ -112,7 +113,7 @@ export default function ConversationMessages({
     // Handle the loading of older messages.
     const isLoadingMoreMessages = loadMoreMessagesFetcher.state === "loading";
 
-    function loadMoreMessage() {
+    function loadMoreMessages() {
         const params = new URLSearchParams({ cursor: String(nextCursor) });
         const url = `/api/conversations/${id}/messages?${params}`;
         loadMoreMessagesFetcher.load(url);
@@ -175,17 +176,30 @@ export default function ConversationMessages({
         ...optimisticMessages,
     ];
 
+    // HTML
+    const sendMessageFormHtml = (
+        <SendMessageForm
+            onMessageConfirmed={onMessageConfirmed}
+            onMessageFailed={onMessageFailed}
+            onOptimisticMessage={onOptimisticMessage}
+        />
+    );
+    // ====
+
     if (displayedMessages.length === 0) {
         return (
-            <div
-                className={`
+            <>
+                <div
+                    className={`
                 ${styles.emptyMessages}
                 ${currentConversationStyles.noMessages}
                 ${classes.flexColumnCenter}
                 `}
-            >
-                <h1>This conversation doesn't have messages.</h1>
-            </div>
+                >
+                    <h1>This conversation doesn't have messages.</h1>
+                </div>
+                {sendMessageFormHtml}
+            </>
         );
     }
 
@@ -199,7 +213,7 @@ export default function ConversationMessages({
                 `}
             >
                 {nextCursor !== null && !isLoadingMoreMessages && (
-                    <button onClick={loadMoreMessage}>Load more</button>
+                    <button onClick={loadMoreMessages}>Load more</button>
                 )}
                 {displayedMessages.map((m, i) => {
                     const dayDateFormat = formatMessageDate(m.createdAt);
@@ -493,6 +507,27 @@ export default function ConversationMessages({
                                     <span className={styles.hourDate}>
                                         {format(m.createdAt, "HH:mm")}
                                     </span>
+                                    {conversationIsGroup ||
+                                    !loggedUserIsSender ? null : (
+                                        <span
+                                            title={
+                                                m.isRead
+                                                    ? "Message read"
+                                                    : "Message unread"
+                                            }
+                                            aria-label={
+                                                m.isRead
+                                                    ? "Message read"
+                                                    : "Message unread"
+                                            }
+                                            className={`
+                                            material-symbols-rounded
+                                            ${styles.readIcon}
+                                            `}
+                                        >
+                                            {m.isRead ? "done_all" : "check"}
+                                        </span>
+                                    )}
                                 </div>
                                 <div className={styles.padding}></div>
                             </div>
@@ -544,11 +579,7 @@ export default function ConversationMessages({
                     className={styles.scrollToBottomAnchor}
                 ></div>
             </ul>
-            <SendMessageForm
-                onMessageConfirmed={onMessageConfirmed}
-                onMessageFailed={onMessageFailed}
-                onOptimisticMessage={onOptimisticMessage}
-            />
+            {sendMessageFormHtml}
         </>
     );
 }

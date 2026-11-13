@@ -1,0 +1,37 @@
+.dialogBox {
+    .dialog {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: var(--color-background);
+        border: 2px solid var(--color-line);
+        border-radius: var(--radius-xl);
+        max-height: 90%;
+
+        .contentWrapper {
+            position: relative;
+            padding: var(--font-size-2);
+            gap: var(--font-size-4);
+
+            .closeButton {
+                border-radius: var(--radius-total);
+                border: 2px solid var(--color-line);
+                padding: var(--size-1);
+                align-self: flex-end;
+
+                .icon {
+                    font-size: var(--icon-size-2);
+                }
+            }
+
+            .closeButton:focus {
+                outline: 2px solid var(--color-outline);
+            }
+        }
+    }
+
+    .dialog::backdrop {
+        backdrop-filter: blur(12px);
+    }
+}

@@ -23,6 +23,24 @@ class Group {
         this.prisma = prisma;
     }
 
+    async getGroupById(conversationId: number) {
+        return await this.prisma.conversation.findUnique({
+            where: {
+                id: conversationId,
+                isGroup: true,
+            },
+        });
+    }
+
+    async deleteGroup(groupId: number) {
+        return await this.prisma.conversation.delete({
+            where: {
+                id: groupId,
+                isGroup: true,
+            },
+        });
+    }
+
     async getGroupsCount(): Promise<number> {
         return await this.prisma.conversation.count({
             where: {

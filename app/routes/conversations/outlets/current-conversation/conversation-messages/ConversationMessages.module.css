@@ -34,6 +34,7 @@
                 padding: var(--size-2);
                 border-radius: var(--radius-xl);
                 gap: inherit;
+                max-width: 50%;
 
                 .imageAttachment {
                     border-radius: var(--radius-xl);
@@ -50,6 +51,11 @@
                     font-size: var(--font-size-1);
                     color: var(--color-text-dimmed);
                     font-weight: var(--font-thickness-3);
+                }
+
+                .readIcon {
+                    font-size: var(--icon-size-1);
+                    font-variation-settings: "FILL" 1;
                 }
 
                 .fileAttachment {
@@ -147,6 +153,8 @@
         align-items: flex-end;
 
         .wrapper {
+            justify-content: flex-end;
+
             .delete {
             }
 
@@ -173,6 +181,7 @@
 
         .wrapper {
             flex-direction: row-reverse;
+            justify-content: flex-end;
         }
 
         .wrapper {
@@ -219,7 +228,30 @@
 }
 
 .sendMessage {
-    .input {
+    .wrapper {
         flex: 1;
+        gap: var(--size-1);
+        background-color: var(--color-background-alt);
+        border-radius: var(--radius-full);
+
+        > * {
+            padding: var(--size-3);
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: calc(var(--size-1) * 1.25);
+            background-color: transparent;
+            border: none;
+            color: var(--color-text);
+        }
+
+        button[type="submit"] {
+            background-color: transparent;
+
+            span {
+                font-size: var(--icon-size-2);
+            }
+        }
     }
 }

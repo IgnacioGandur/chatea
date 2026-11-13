@@ -8,9 +8,9 @@ export async function validateGroupParticipantDeletion(
 ) {
     return z
         .object({
-            participantId: z.number(),
-            conversationId: z.number(),
-            loggedUserId: z.number(),
+            participantId: z.number("Participant ID should be a number"),
+            conversationId: z.number("Conversations ID should be a number"),
+            loggedUserId: z.number("Logged user ID should be a number"),
         })
         .superRefine(async (data, ctx) => {
             const { participantId, conversationId, loggedUserId } = data;

@@ -47,6 +47,8 @@ export default [
         ),
 
         // API
+        route("api/conversations/:id/read", "./actions/read-messages.ts"),
+        route("api/friendships", "./routes/api.friendships/route.ts"),
         route("api/friends", "./routes/api.friends/route.ts"),
         route("api/users", "./routes/api.users/route.ts"),
 
