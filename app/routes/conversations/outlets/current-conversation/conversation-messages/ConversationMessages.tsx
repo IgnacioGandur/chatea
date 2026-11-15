@@ -1,3 +1,4 @@
+import MessageSender from "./MessageSender";
 import type { action as CurrentConversationAction } from "~/routes/conversations/outlets/current-conversation/CurrentConversation";
 import { formatMessageDate } from "./utils/formatMessageDate";
 import type { loader as LoadMoreMessagesLoader } from "~/routes/api.conversations.$id.messages/route";
@@ -16,8 +17,12 @@ import toast from "react-hot-toast";
 import ImageAttachmentViewer from "./image-attachment-viewer/ImageAttachmentViewer";
 import useRootData from "~/hooks/useRootData";
 import SendMessageForm from "./CurrentConversationSendMessageForm";
+import EmptyMessages from "./EmptyMessages";
+import FileAttachment from "./FileAttachment";
+import DeleteMessageButton from "./DeleteMessageButton";
+import MessageReadTick from "./MessageReadTick";
 
-type StateMessage =
+export type StateMessage =
     | MessageWithAttachmentsAndSenderOmitPassword
     | OptimisticMessage;
 
@@ -174,7 +179,9 @@ export default function ConversationMessages({
     const displayedMessages: StateMessage[] = [
         ...[...messages].reverse(),
         ...optimisticMessages,
-    ];
+    ].map((m) =>
+        m.deleted ? { ...m, content: "Message deleted.", deleted: true } : m,
+    );
 
     // HTML
     const sendMessageFormHtml = (
@@ -187,20 +194,7 @@ export default function ConversationMessages({
     // ====
 
     if (displayedMessages.length === 0) {
-        return (
-            <>
-                <div
-                    className={`
-                ${styles.emptyMessages}
-                ${currentConversationStyles.noMessages}
-                ${classes.flexColumnCenter}
-                `}
-                >
-                    <h1>This conversation doesn't have messages.</h1>
-                </div>
-                {sendMessageFormHtml}
-            </>
-        );
+        return <EmptyMessages>{sendMessageFormHtml}</EmptyMessages>;
     }
 
     return (
@@ -228,6 +222,7 @@ export default function ConversationMessages({
 
                     // Attachment values
                     const hasAttachments = m.attachments?.length > 0;
+
                     const attachmentUrl = hasAttachments
                         ? m.attachments[0].fileUrl
                         : "";
@@ -241,14 +236,14 @@ export default function ConversationMessages({
                         hasAttachments &&
                         m.attachments[0].fileType.includes("image");
 
+                    const showAttachment = hasAttachments && !m.deleted;
+
                     // Sender values
                     const senderProfilePicture = m.sender.profilePictureUrl;
                     const loggedUserIsSender = m.senderId === user?.id;
                     const senderName = loggedUserIsSender
                         ? "You"
                         : `${m.sender.firstName} ${m.sender.lastName}`;
-
-                    const nonImageFileIcon: MaterialSymbols = "attachment";
 
                     const messageSenderRoleInConversation =
                         conversationParticipants.find(
@@ -330,16 +325,25 @@ export default function ConversationMessages({
                     // clicks the file icon the file should be
                     // downloaded.
 
+                    // Show the read thick only on messages that from the logged
+                    // user and when the conversation is private and the message
+                    // is not deleted
+
+                    const showMessageReadTick =
+                        !m.deleted &&
+                        !conversationIsGroup &&
+                        loggedUserIsSender;
+
                     return (
                         <li
                             key={m.id}
                             className={`
-                                    ${styles.message}
-                                    ${m.deleted ? styles.deleted : ""}
-                                    ${!nextMessageIsFromSameuser ? styles.bottomMargin : ""}
-                                    ${loggedUserIsSender ? styles.loggedUserMessage : styles.userBMessage}
-                                    ${classes.flexColumn}
-                                `}
+                            ${styles.message}
+                            ${m.deleted ? styles.deleted : ""}
+                            ${!nextMessageIsFromSameuser ? styles.bottomMargin : ""}
+                            ${loggedUserIsSender ? styles.loggedUserMessage : styles.userBMessage}
+                            ${classes.flexColumn}
+                            `}
                         >
                             {showDayDate ? (
                                 <time className={styles.dayDate}>
@@ -352,225 +356,69 @@ export default function ConversationMessages({
                                 ${classes.flexRow}
                                 `}
                             >
-                                {showDeleteButton ? (
-                                    <Popover
-                                        anchorName={`--delete-message-${m.id}`}
-                                        popoverTarget={`delete-message-${m.id}`}
-                                        buttonContent={
-                                            <span className="material-symbols-rounded">
-                                                close
-                                            </span>
+                                {showDeleteButton && (
+                                    <DeleteMessageButton
+                                        deleteMessageFetcher={
+                                            deleteMessageFetcher
                                         }
-                                        altPopoverClass={`
-                                                ${styles.deleteMessageForm}
-                                            `}
-                                        anchorButtonClass={
-                                            styles.showDeleteMessageFormButton
+                                        handleMessageDelete={() =>
+                                            handleMessageDelete(m.id)
                                         }
-                                        anchorButtonAriaLabel="Delete this message"
-                                    >
-                                        <deleteMessageFetcher.Form
-                                            method="post"
-                                            onSubmit={() =>
-                                                handleMessageDelete(m.id)
-                                            }
-                                            className={`
-                                                    ${classes.flexColumn}
-                                                    ${styles.deleteMessageForm}
-                                                `}
-                                        >
-                                            {loggedUserIsSender ? (
-                                                <input
-                                                    type="hidden"
-                                                    name="intent"
-                                                    value="delete-own-message"
-                                                />
-                                            ) : (
-                                                <>
-                                                    <input
-                                                        type="hidden"
-                                                        name="intent"
-                                                        value="delete-group-message"
-                                                    />
-                                                    <input
-                                                        type="hidden"
-                                                        name="senderId"
-                                                        value={m.senderId}
-                                                    />
-                                                </>
-                                            )}
-                                            <input
-                                                type="hidden"
-                                                name="messageId"
-                                                value={m.id}
-                                            />
-                                            <h4>Delete this message?</h4>
-                                            <div
-                                                className={classes.separator}
-                                            ></div>
-                                            <button
-                                                type="submit"
-                                                className={classes.button1}
-                                            >
-                                                Confirm
-                                            </button>
-                                        </deleteMessageFetcher.Form>
-                                    </Popover>
-                                ) : null}
+                                        loggedUserIsSender={loggedUserIsSender}
+                                        m={m}
+                                    />
+                                )}
                                 <div
                                     className={`
-                                            ${classes.flexColumn}
-                                            ${styles.contentWrapper}
-                                        `}
+                                    ${classes.flexColumn}
+                                    ${styles.contentWrapper}
+                                    `}
                                 >
-                                    {hasAttachments ? (
-                                        attachmentIsImage ? (
-                                            <>
-                                                <ImageAttachmentViewer
-                                                    imageClassName={
-                                                        styles.imageAttachment
-                                                    }
-                                                    src={attachmentUrl}
-                                                    alt={attachmentFilename}
-                                                />
-                                            </>
+                                    {showAttachment &&
+                                        (attachmentIsImage ? (
+                                            <ImageAttachmentViewer
+                                                imageClassName={
+                                                    styles.imageAttachment
+                                                }
+                                                src={attachmentUrl}
+                                                alt={attachmentFilename}
+                                            />
                                         ) : (
-                                            <div
-                                                className={`
-                                                        ${styles.fileAttachment}
-                                                        ${classes.flexColumn}
-                                                    `}
-                                            >
-                                                <h4
-                                                    className={
-                                                        styles.attachmentTitle
-                                                    }
-                                                >
-                                                    Attachment
-                                                </h4>
-                                                <div
-                                                    className={`
-                                                            ${styles.iconAndName}
-                                                            ${classes.flexRowStartCenter}
-                                                        `}
-                                                >
-                                                    <span
-                                                        className={`
-                                                                ${styles.icon}
-                                                                material-symbols-rounded
-                                                            `}
-                                                    >
-                                                        {nonImageFileIcon}
-                                                    </span>
-                                                    <div
-                                                        className={
-                                                            styles.dotSeparator
-                                                        }
-                                                    ></div>
-                                                    <p
-                                                        className={
-                                                            styles.filename
-                                                        }
-                                                    >
-                                                        {attachmentFilename}
-                                                    </p>
-                                                </div>
-                                                <div
-                                                    className={`
-                                                            ${styles.extensionAndDownload}
-                                                            ${classes.flexRowJustifySpaceBetween}
-                                                        `}
-                                                >
-                                                    <span
-                                                        className={`
-                                                                ${styles.fileExtension}
-                                                            `}
-                                                    >
-                                                        {attachmentFiletype}
-                                                    </span>
-                                                    <span
-                                                        className={`
-                                                                ${styles.downloadText}
-                                                            `}
-                                                    >
-                                                        Download
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        )
-                                    ) : null}
+                                            <FileAttachment
+                                                filename={attachmentFilename}
+                                                fileType={attachmentFiletype}
+                                            />
+                                        ))}
                                     <p className={styles.textContent}>
-                                        {m.deleted
-                                            ? "Message deleted."
-                                            : m.content}
+                                        {m.content}
                                     </p>
-                                    <span className={styles.hourDate}>
-                                        {format(m.createdAt, "HH:mm")}
-                                    </span>
-                                    {conversationIsGroup ||
-                                    !loggedUserIsSender ? null : (
-                                        <span
-                                            title={
-                                                m.isRead
-                                                    ? "Message read"
-                                                    : "Message unread"
-                                            }
-                                            aria-label={
-                                                m.isRead
-                                                    ? "Message read"
-                                                    : "Message unread"
-                                            }
+                                    {!m.deleted && (
+                                        <div
                                             className={`
-                                            material-symbols-rounded
-                                            ${styles.readIcon}
+                                            ${styles.dateAndReadTick}
+                                            ${classes.flexRowStartCenter}
                                             `}
                                         >
-                                            {m.isRead ? "done_all" : "check"}
-                                        </span>
+                                            <span className={styles.hourDate}>
+                                                {format(m.createdAt, "HH:mm")}
+                                            </span>
+                                            {showMessageReadTick && (
+                                                <MessageReadTick m={m} />
+                                            )}
+                                        </div>
                                     )}
                                 </div>
                                 <div className={styles.padding}></div>
                             </div>
-                            {showSender ? (
-                                <div
-                                    className={`
-                                        ${styles.sender}
-                                        ${classes.flexRowStartCenter}
-                                    `}
-                                >
-                                    <img
-                                        className={`
-                                            ${styles.profilePicture}
-                                            ${classes.profilePictureRound}
-                                            ${classes.correctImage}
-                                        `}
-                                        src={senderProfilePicture}
-                                        alt={senderName}
-                                    />
-                                    <div
-                                        className={`
-                                            ${classes.flexRowStartCenter}
-                                            ${styles.nameAndRoleIcon}
-                                        `}
-                                    >
-                                        <h4 className={styles.name}>
-                                            {senderName}
-                                        </h4>
-                                        {showRoleIconInSender ? (
-                                            <span
-                                                title={`Group ${messageSenderRoleInConversation.toLowerCase()}`}
-                                                className={`
-                                                        material-symbols-rounded
-                                                        ${classes.iconWithGradientColors}
-                                                        ${styles.roleIcon}
-                                                    `}
-                                            >
-                                                {roleIcon}
-                                            </span>
-                                        ) : null}
-                                    </div>
-                                </div>
-                            ) : null}
+                            {showSender && (
+                                <MessageSender
+                                    profilePictureUrl={senderProfilePicture}
+                                    name={senderName}
+                                    roleIcon={roleIcon}
+                                    showRoleIconInSender={showRoleIconInSender}
+                                    role=""
+                                />
+                            )}
                         </li>
                     );
                 })}

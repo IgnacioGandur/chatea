@@ -1,15 +1,10 @@
 .messages {
-    gap: var(--size-1);
+    gap: var(--size-3);
     flex: 1;
 
     .message {
         --ppf-size: 32px;
-
-        gap: var(--size-1);
-
-        > * {
-            gap: inherit;
-        }
+        gap: var(--size-2);
 
         .dayDate {
             align-self: center;
@@ -19,6 +14,8 @@
 
         .wrapper {
             align-items: flex-start;
+            gap: inherit;
+            max-width: 75%;
 
             .showDeleteMessageFormButton {
                 opacity: 0;
@@ -34,35 +31,37 @@
                 padding: var(--size-2);
                 border-radius: var(--radius-xl);
                 gap: inherit;
-                max-width: 50%;
 
                 .imageAttachment {
                     border-radius: var(--radius-xl);
-                    aspect-ratio: 16/9;
-                    max-width: 600px;
+                    /* aspect-ratio: 16/9; */
+                    max-width: 300px;
                 }
 
                 .textContent {
-                    padding: var(--size-1) var(--size-2);
                     font-size: var(--font-size-2);
+                    padding: var(--size-2);
                 }
 
-                .hourDate {
-                    font-size: var(--font-size-1);
-                    color: var(--color-text-dimmed);
-                    font-weight: var(--font-thickness-3);
-                }
+                .dateAndReadTick {
+                    gap: inherit;
 
-                .readIcon {
-                    font-size: var(--icon-size-1);
-                    font-variation-settings: "FILL" 1;
+                    .hourDate {
+                        font-size: var(--font-size-1);
+                        color: var(--color-text-dimmed);
+                        font-weight: var(--font-thickness-3);
+                    }
+
+                    .readIcon {
+                        font-size: var(--icon-size-1);
+                        font-variation-settings: "FILL" 1;
+                    }
                 }
 
                 .fileAttachment {
+                    padding: inherit;
                     gap: inherit;
-                    min-width: 300px;
-                    width: 100%;
-                    padding: var(--size-2);
+                    width: 300px;
                     border-radius: var(--radius-lg);
                     background-color: var(--color-background);
 
@@ -114,8 +113,8 @@
             }
 
             .padding {
-                width: var(--ppf-size);
-                height: var(--ppf-size);
+                min-width: var(--ppf-size);
+                min-height: var(--ppf-size);
             }
         }
 
@@ -127,6 +126,7 @@
 
                 .name {
                     font-size: var(--font-size-1);
+                    text-transform: capitalize;
                 }
 
                 .roleIcon {
@@ -189,7 +189,7 @@
             }
 
             .contentWrapper {
-                background-color: var(--color-secondary-light);
+                background-color: var(--color-background-alt);
                 border-bottom-left-radius: 0;
             }
         }
@@ -199,8 +199,8 @@
 
             .profilePicture {
                 border-top-right-radius: 0;
-                border: 2px solid var(--color-secondary-light);
-                background-color: var(--color-secondary-light);
+                border: 2px solid var(--color-background-alt);
+                background-color: var(--color-background-alt);
             }
         }
     }
@@ -214,7 +214,7 @@
     }
 
     .bottomMargin {
-        margin-bottom: 1rem;
+        margin-bottom: 3rem;
     }
 
     .optimisticMessage {
@@ -233,10 +233,8 @@
         gap: var(--size-1);
         background-color: var(--color-background-alt);
         border-radius: var(--radius-full);
-
-        > * {
-            padding: var(--size-3);
-        }
+        padding: var(--size-2);
+        transition: var(--transition-1);
 
         input[type="text"] {
             flex: 1;
@@ -246,12 +244,30 @@
             color: var(--color-text);
         }
 
+        input[type="text"]:focus {
+            outline: none;
+        }
+
         button[type="submit"] {
-            background-color: transparent;
+            border-radius: var(--radius-total);
+            transition: var(--transition-1);
 
             span {
                 font-size: var(--icon-size-2);
+                padding: var(--size-1);
             }
         }
+
+        button[type="submit"]:hover {
+            background-color: var(--color-main-dark);
+        }
+    }
+
+    .wrapper:has(input[type="text"]:hover) {
+        background-color: var(--color-main-transparent);
+    }
+
+    .wrapper:has(input[type="text"]:focus) {
+        outline: 2px solid var(--color-outline);
     }
 }

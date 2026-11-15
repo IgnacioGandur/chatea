@@ -30,26 +30,33 @@ export default function DialogBox({
                     ${classes.flexColumn}
                     `}
                 >
-                    <h2 className={styles.header}>{headerText}</h2>
-                    {children}
-                    <button
-                        autoFocus
-                        onClick={() => dialogRef.current?.close()}
+                    <div
                         className={`
+                        ${styles.headerWrapper}
+                        ${classes.flexRowAlignCenterJustifyBetween}
+                        `}
+                    >
+                        <h2 className={styles.header}>{headerText}</h2>
+                        <button
+                            autoFocus
+                            onClick={() => dialogRef.current?.close()}
+                            className={`
                         ${cancelButtonClassName ?? ""}
                         ${classes.gridCenter}
                         ${styles.closeButton}
                         `}
-                    >
-                        <span
-                            className={`
+                        >
+                            <span
+                                className={`
                             ${styles.icon}
                             material-symbols-rounded
                             `}
-                        >
-                            close
-                        </span>
-                    </button>
+                            >
+                                close
+                            </span>
+                        </button>
+                    </div>
+                    {children}
                 </div>
             </dialog>
             <button

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import classes from "~/css/classes.module.css";
 import styles from "./InputTypeFile.module.css";
 
@@ -8,6 +8,16 @@ interface InputTypeFileProps {
 
 export default function InputTypeFile({ className }: InputTypeFileProps) {
     const [file, setFile] = useState<File | null>(null);
+
+    useEffect(() => {
+        function clearFile() {
+            setFile(null);
+        }
+
+        window.addEventListener("chat:send-message", clearFile);
+
+        return () => window.removeEventListener("chat:send-message", clearFile);
+    }, []);
 
     return (
         <div
@@ -39,6 +49,7 @@ export default function InputTypeFile({ className }: InputTypeFileProps) {
                 className={styles.hiddenFileInput}
                 id="upload-file"
                 type="file"
+                name="file"
             />
             <div
                 className={`

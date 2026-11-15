@@ -1,0 +1,68 @@
+import type { FetcherWithComponents } from "react-router";
+import type { StateMessage } from "./ConversationMessages";
+import Popover from "~/components/popover/Popover";
+import classes from "~/css/classes.module.css";
+import styles from "./ConversationMessages.module.css";
+
+interface DeleteMessageButtonProps {
+    m: StateMessage;
+    deleteMessageFetcher: FetcherWithComponents<any>;
+    loggedUserIsSender: boolean;
+    handleMessageDelete: () => void;
+}
+
+export default function DeleteMessageButton({
+    m,
+    deleteMessageFetcher,
+    loggedUserIsSender,
+    handleMessageDelete,
+}: DeleteMessageButtonProps) {
+    return (
+        <Popover
+            anchorName={`--delete-message-${m.id}`}
+            popoverTarget={`delete-message-${m.id}`}
+            buttonContent={
+                <span className="material-symbols-rounded">close</span>
+            }
+            altPopoverClass={styles.deleteMessageForm}
+            anchorButtonClass={styles.showDeleteMessageFormButton}
+            anchorButtonAriaLabel="Delete this message"
+        >
+            <deleteMessageFetcher.Form
+                method="post"
+                onSubmit={handleMessageDelete}
+                className={`
+                ${classes.flexColumn}
+                ${styles.deleteMessageForm}
+                `}
+            >
+                {loggedUserIsSender ? (
+                    <input
+                        type="hidden"
+                        name="intent"
+                        value="delete-own-message"
+                    />
+                ) : (
+                    <>
+                        <input
+                            type="hidden"
+                            name="intent"
+                            value="delete-group-message"
+                        />
+                        <input
+                            type="hidden"
+                            name="senderId"
+                            value={m.senderId}
+                        />
+                    </>
+                )}
+                <input type="hidden" name="messageId" value={m.id} />
+                <h4>Delete this message?</h4>
+                <div className={classes.separator}></div>
+                <button type="submit" className={classes.button1}>
+                    Confirm
+                </button>
+            </deleteMessageFetcher.Form>
+        </Popover>
+    );
+}

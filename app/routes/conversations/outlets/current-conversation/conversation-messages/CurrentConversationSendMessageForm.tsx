@@ -165,6 +165,7 @@ export default function SendMessageForm({
                     className={`
                     ${styles.sendMessageButton}
                     ${classes.gridCenter}
+                    ${classes.outline1}
                     `}
                     type="submit"
                 >

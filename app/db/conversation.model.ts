@@ -95,6 +95,15 @@ class Conversation {
                 ? conversation.messages[conversation.messages.length - 1].id
                 : null;
 
+            conversation.messages = conversation.messages.map((m) => {
+                return m.deleted
+                    ? {
+                          ...m,
+                          content: "Message deleted.",
+                      }
+                    : m;
+            });
+
             return {
                 conversation,
                 messagesNextCursor,

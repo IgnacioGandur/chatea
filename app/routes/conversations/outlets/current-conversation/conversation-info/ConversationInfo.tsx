@@ -153,9 +153,9 @@ export default function ConversationInfo({
     const countsContainerHtml = (
         <div
             className={`
-                            ${styles.countsContainer}
-                            ${classes.flexRowStartCenter}
-                            `}
+            ${styles.countsContainer}
+            ${classes.flexRowStartCenter}
+            `}
         >
             {totalMessagesCountHtml}
             {loggedUserMessagesCountHtml}
@@ -176,12 +176,12 @@ export default function ConversationInfo({
                 title={isGroup ? "Group Conversation" : "Private Conversation"}
             >
                 <button
+                    onClick={closeInfo}
                     className={`
                     ${styles.closeInfoButton}
                     ${classes.flexRowStartCenter}
                     ${classes.outline1}
                     `}
-                    onClick={closeInfo}
                 >
                     <span
                         className={`
