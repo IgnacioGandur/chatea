@@ -175,6 +175,13 @@ class Conversation {
             ? rows.slice(0, conversationsPageSize)
             : rows;
 
+        // Replace the content of deleted messages.
+        rows.forEach((c) => {
+            c.messages = c.messages.map((m) => {
+                return m.deleted ? { ...m, content: "Message deleted." } : m;
+            });
+        });
+
         return {
             conversations: page,
             nextCursor: hasMoreConversations

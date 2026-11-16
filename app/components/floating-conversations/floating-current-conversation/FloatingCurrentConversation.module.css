@@ -8,6 +8,7 @@
         .userB {
             flex: 1;
             gap: var(--size-3);
+            overflow: hidden;
 
             .ppf {
                 width: 35px;
@@ -16,9 +17,8 @@
             }
 
             .name {
-                font-size: var(--font-size-2);
-                height: var(--font-size-2);
-                width: 60%;
+                font-size: var(--font-size-9);
+                text-transform: capitalize;
             }
         }
 
@@ -86,11 +86,6 @@
                 width: 35px;
                 height: 35px;
             }
-
-            .name {
-                font-size: var(--font-size-2);
-                height: fit-content;
-            }
         }
     }
 
@@ -112,6 +107,20 @@
         overflow: scroll;
         gap: var(--size-2);
         padding: var(--size-2);
+
+        .noMoreMessages {
+            display: contents;
+
+            p {
+                text-align: center;
+                font-size: var(--font-size-1);
+                color: var(--color-text-dimmed);
+                margin-bottom: 1rem;
+                background-color: var(--color-secondary-dark);
+                padding: var(--size-2);
+                border-radius: var(--radius-md);
+            }
+        }
 
         .buttonWrapper {
             display: contents;
@@ -142,15 +151,16 @@
             .contentAndTimeWrapper {
                 max-width: 75%;
                 width: fit-content;
-                background-color: var(--color-secondary-dark);
+                background-color: var(--color-background-alt);
                 border-radius: var(--radius-xl);
                 border-bottom-left-radius: 0;
                 padding: var(--size-2);
-                gap: var(--size-2);
+                gap: var(--size-1);
                 position: relative;
 
                 .content {
                     word-break: break-all;
+                    padding: var(--size-1);
                 }
 
                 .attachment {
@@ -175,8 +185,13 @@
                 .ppf {
                     width: var(--ppf-size);
                     height: var(--ppf-size);
-                    border: 2px solid var(--color-secondary-dark);
+                    border: 2px solid var(--color-background-alt);
                     border-top-right-radius: 0;
+                }
+
+                .senderName {
+                    font-size: var(--font-size-1);
+                    text-transform: capitalize;
                 }
             }
 

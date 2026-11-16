@@ -1,18 +1,19 @@
+import type { StateMessage } from "~/routes/conversations/outlets/current-conversation/conversation-messages/ConversationMessages";
+import type { loader as ApiConversationsIdLoader } from "~/routes/api.conversations.$id/route";
 import SendMessageForm from "./SendMessageForm";
 import Skeleton from "./Skeleton";
 import floatingConversationStyles from "../FloatingConversations.module.css";
 import classes from "~/css/classes.module.css";
 import styles from "./FloatingCurrentConversation.module.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useFetcher, useRouteLoaderData } from "react-router";
-import type { RootLoaderData } from "~/types/RootLoaderData";
-import type { GetConversationById } from "~/db/conversation.types";
+import { useFetcher } from "react-router";
 import type { getConversationByIdInclude } from "~/db/conversation.includes";
 import type { Prisma } from "../../../../generated/prisma/client";
 import NoConversation from "./NoConversation";
 import MessagesList from "./MessagesList";
 import type { MessageWithAttachmentsAndSenderOmitPassword } from "~/db/message.types";
 import deduplicateMessages from "./deduplicateMessages";
+import useRootData from "~/hooks/useRootData";
 
 interface FloatingCurrentConversationProps {
     className?: string;
@@ -29,17 +30,16 @@ export default function FloatingCurrentConversation({
     conversationId,
     children,
 }: FloatingCurrentConversationProps) {
-    const { user } = useRouteLoaderData("root") as RootLoaderData;
+    const rootData = useRootData();
+    const user = rootData?.user;
 
     const [conversation, setConversation] = useState<ConversationType>(null);
 
-    const [messages, setMessages] = useState<
-        MessageWithAttachmentsAndSenderOmitPassword[]
-    >([]);
+    const [messages, setMessages] = useState<StateMessage[]>([]);
 
     const [hasLoadedConversation, setHasLoadedConversation] = useState(false);
 
-    const fetcher = useFetcher<GetConversationById>({
+    const fetcher = useFetcher<typeof ApiConversationsIdLoader>({
         key: `floating:current-conversation:${conversationId}`,
     });
 
@@ -74,6 +74,7 @@ export default function FloatingCurrentConversation({
         if (!conversationId) return;
 
         const data = fetcher.data;
+        console.log("The content of data is: ", data);
 
         // Prevent a stale replacement of data.
         if (data?.conversation && data.conversation.id !== conversationId)
@@ -87,9 +88,7 @@ export default function FloatingCurrentConversation({
     }, [fetcher.state, fetcher.data, conversationId, hasLoadedConversation]);
     // ============================================================================
 
-    function onMessageSent(
-        newMessage: MessageWithAttachmentsAndSenderOmitPassword,
-    ) {
+    function onMessageSent(newMessage: StateMessage) {
         setMessages((olderMessages) => {
             return deduplicateMessages(olderMessages, [newMessage]);
         });
@@ -130,38 +129,38 @@ export default function FloatingCurrentConversation({
     return (
         <div
             className={`
-                ${floatingConversationStyles.positionAbsoluteBottomRight}
-                ${floatingConversationStyles.roundedCorners}
-                ${classes.flexColumn}
-                ${styles.currentConversation}
+            ${floatingConversationStyles.positionAbsoluteBottomRight}
+            ${floatingConversationStyles.roundedCorners}
+            ${classes.flexColumn}
+            ${styles.currentConversation}
             `}
         >
             <div
                 className={`
                 ${styles.header}
                 ${classes.flexRow}
-            `}
+                `}
             >
                 <div
                     className={`
                     ${styles.userB}
                     ${classes.flexRowStartCenter}
-                `}
+                    `}
                 >
                     <img
                         src={ppf || ""}
                         alt={title || ""}
                         className={`
-                            ${styles.ppf}
-                            ${classes.profilePictureRound}
-                            ${classes.correctImage}
-                            ${classes.pictureSmall}
+                        ${styles.ppf}
+                        ${classes.profilePictureRound}
+                        ${classes.correctImage}
+                        ${classes.pictureSmall}
                         `}
                     />
                     <h2
                         className={`
-                            ${styles.name}
-                            ${classes.ellipsisOnOverflowingText}
+                        ${styles.name}
+                        ${classes.ellipsisOnOverflowingText}
                         `}
                     >
                         {title}
@@ -171,7 +170,7 @@ export default function FloatingCurrentConversation({
                     className={`
                     ${styles.buttons}
                     ${classes.flexRowStartCenter}
-                `}
+                    `}
                 >
                     {children}
                 </div>
@@ -181,8 +180,7 @@ export default function FloatingCurrentConversation({
                 onLoadMoreMessages={onLoadMoreMessages}
                 conversationId={conversationId!}
                 messages={messages}
-                hasMoreMessages={fetcher.data!.hasMoreMessages}
-                nextCursor={fetcher.data!.nextCursor}
+                nextCursor={fetcher.data!.messagesNextCursor}
             />
             <SendMessageForm
                 onMessageSent={onMessageSent}

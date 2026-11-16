@@ -1,20 +1,17 @@
-import type { MessageWithAttachmentsAndSenderOmitPassword } from "~/db/message.types";
+import type { StateMessage } from "~/routes/conversations/outlets/current-conversation/conversation-messages/ConversationMessages";
 
 export default function deduplicateMessages(
-    previousMessages: MessageWithAttachmentsAndSenderOmitPassword[],
-    newMessages: MessageWithAttachmentsAndSenderOmitPassword[],
-): MessageWithAttachmentsAndSenderOmitPassword[] {
-    const messagesMap = new Map<
-        number,
-        MessageWithAttachmentsAndSenderOmitPassword
-    >();
+    previousMessages: StateMessage[],
+    newMessages: StateMessage[],
+): StateMessage[] {
+    const messagesMap = new Map<number, StateMessage>();
 
     for (const message of previousMessages) {
-        messagesMap.set(message.id, message);
+        messagesMap.set(Number(message.id), message);
     }
 
     for (const message of newMessages) {
-        messagesMap.set(message.id, message);
+        messagesMap.set(Number(message.id), message);
     }
 
     return Array.from(messagesMap.values()).sort((a, b) => {

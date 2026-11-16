@@ -83,47 +83,61 @@
         .conversationPreview {
             display: grid;
             grid-template-areas:
-                "ppf name date"
+                "ppf nameAndDate nameAndDate"
                 "ppf lastMessage lastMessage";
-            grid-template-columns: min-content 1fr min-content;
-            grid-template-rows: min-content min-content;
-            gap: 0 var(--size-1);
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            gap: calc(var(--size-1) / 2) var(--size-1);
             padding: var(--size-2);
             border-bottom: 1px solid var(--color-line);
             transition: var(--transition-1);
 
-            .ppf {
-                width: 40px;
-                height: 40px;
+            .ppfWrapper {
                 grid-area: ppf;
-            }
+                position: relative;
 
-            .nameWrapper {
-                grid-area: name;
-                gap: var(--size-2);
+                .ppf {
+                    width: 45px;
+                    height: 45px;
+                }
 
-                .name {
-                    font-size: var(--font-size-2);
-                    text-align: start;
+                .icon {
+                    position: absolute;
+                    font-size: var(--icon-size-1);
+                    font-variation-settings: "FILL" 1;
                 }
 
                 .groupIcon {
-                    font-size: var(--icon-size-1);
+                    bottom: 0;
+                    left: 0;
+                }
+
+                .ownerIcon {
+                    bottom: 0;
+                    right: 0;
                 }
             }
 
-            .date {
-                grid-area: date;
-                color: var(--color-text);
-                font-size: var(--font-size-1);
-                font-style: italic;
-                white-space: nowrap;
-                text-transform: capitalize;
+            .nameAndDate {
+                grid-area: nameAndDate;
+                gap: inherit;
+
+                .name {
+                    font-size: var(--font-size-9);
+                    text-align: start;
+                    text-transform: capitalize;
+                }
+
+                .date {
+                    grid-area: date;
+                    color: var(--color-text-dimmed);
+                    font-size: var(--font-size-1);
+                    white-space: nowrap;
+                }
             }
 
-            .wrapper {
+            .lastMessageWrapper {
                 grid-area: lastMessage;
-                gap: var(--size-1);
+                gap: inherit;
 
                 > * {
                     font-size: 0.8rem;
@@ -133,6 +147,15 @@
                 .lastMessageSenderText {
                     color: var(--color-text-dimmed);
                     word-break: keep-all;
+                    text-transform: capitalize;
+                    flex-shrink: 0;
+                }
+
+                .lastMessage {
+                    flex-grow: 1;
+                    white-space: nowrap;
+                    text-align: start;
+                    min-width: 0;
                 }
             }
         }

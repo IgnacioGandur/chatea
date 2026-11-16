@@ -1,22 +1,25 @@
 import classes from "~/css/classes.module.css";
 import styles from "./FloatingConversations.module.css";
 import { useState, useEffect } from "react";
-import { NavLink, useRouteLoaderData, useLocation } from "react-router";
+import { NavLink, useLocation } from "react-router";
 
 import FloatingCurrentConversation from "./floating-current-conversation/FloatingCurrentConversation";
 
 import FloatingConversationsList from "./floating-conversations-list/FloatingConversationsList";
 import FloatingClosedConversations from "./floating-closed-conversations/FloatingClosedConversations";
-import type { RootLoaderData } from "~/types/RootLoaderData";
+import useRootData from "~/hooks/useRootData";
 
 export type FloatingConversationState =
-    "closed" | "conversationsList" | "conversationSelected";
+    | "closed"
+    | "conversationsList"
+    | "conversationSelected";
 
 export default function FloatingConversations() {
     const location = useLocation();
     const currentPath = location.pathname;
 
-    const { user } = useRouteLoaderData("root") as RootLoaderData;
+    const rootData = useRootData();
+    const user = rootData?.user;
 
     const [state, setState] = useState<FloatingConversationState>("closed");
 
@@ -31,8 +34,6 @@ export default function FloatingConversations() {
         setState("closed");
     }, [user]);
     // ===========================================================
-
-    if (currentPath.includes("/conversations")) return;
 
     // Mini Buttons
     const goToConversationsButton = (
@@ -109,12 +110,12 @@ export default function FloatingConversations() {
             </span>
         </button>
     );
-
     // ============
 
-    // Don't render the component if a user is not logged.
-    if (!user) return;
-    // ==================================================
+    // Don't render the component if the user is in the '/conversations'
+    // route or if the user is not logged.
+    if (currentPath.includes("/conversations") || !user) return;
+    // =================================================================
 
     return state === "closed" ? (
         <FloatingClosedConversations

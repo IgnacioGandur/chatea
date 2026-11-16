@@ -9,19 +9,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     const q = params.get("q") ?? "";
     const filter = params.get("filter") ?? "";
 
-    // return await new Promise((resolve) => {
-    //     setTimeout(() => {
-    //         resolve(
-    //             conversationModel.getUserConversationsPage(
-    //                 Number(loggedUserId),
-    //                 q,
-    //                 filter,
-    //                 cursor ? Number(cursor) : undefined,
-    //             ),
-    //         );
-    //     }, 4000);
-    // });
-
     return await conversationModel.getUserConversationsPage(
         Number(loggedUserId),
         q,

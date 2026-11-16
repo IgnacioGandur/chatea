@@ -1,3 +1,5 @@
+import FloatingConversationsListEmpty from "./FloatingConversationsListEmpty";
+import type { loader as ApiConversationLoader } from "~/routes/api.conversations/route";
 import ConversationPreview from "./ConversationPreview";
 import Skeleton from "./Skeleton";
 import styles from "./FloatingConversationsList.module.css";
@@ -12,13 +14,8 @@ import FloatingConversationHeader from "../floating-conversation-header/Floating
 import { useEffect, useState } from "react";
 
 import { differenceInHours, formatDistanceToNow, format } from "date-fns";
-import { useFetcher, useRouteLoaderData } from "react-router";
-import type { RootLoaderData } from "~/types/RootLoaderData";
-
-type FetcherApiResponse = {
-    conversations: GetUserConversations[];
-    count: number;
-} | null;
+import { useFetcher } from "react-router";
+import useRootData from "~/hooks/useRootData";
 
 interface FloatingConversationsListProps {
     className?: string;
@@ -33,14 +30,16 @@ export default function FloatingConversationsList({
     setConversationId,
     children,
 }: FloatingConversationsListProps) {
-    const { user } = useRouteLoaderData("root") as RootLoaderData;
+    const rootData = useRootData();
+    const user = rootData?.user;
+
     const [hasLoaded, setHasLoaded] = useState(false);
     const [conversations, setConversations] = useState<GetUserConversations[]>(
         [],
     );
 
     // Get user conversations
-    const fetcher = useFetcher<FetcherApiResponse>({
+    const fetcher = useFetcher<typeof ApiConversationLoader>({
         key: "floating:conversations-list",
     });
 
@@ -79,36 +78,13 @@ export default function FloatingConversationsList({
         >
             <FloatingConversationHeader>{children}</FloatingConversationHeader>
             {conversations.length === 0 ? (
-                <div
-                    className={`
-                        ${styles.emptyConversations}
-                        ${classes.flexColumnCenter}
-                    `}
-                >
-                    <span
-                        className={`
-                            material-symbols-rounded
-                            ${styles.icon}
-                            ${classes.textWithMainColorsGradient}
-                        `}
-                    >
-                        voice_selection_off
-                    </span>
-                    <p
-                        className={`
-                            ${styles.para}
-                            ${classes.textSecondarySmallItalicDimmedCentered}
-                        `}
-                    >
-                        You don't have conversations yet...
-                    </p>
-                </div>
+                <FloatingConversationsListEmpty />
             ) : (
                 <div
                     className={`
                     ${styles.conversations}
                     ${classes.flexColumn}
-                `}
+                    `}
                 >
                     {conversations.map((c) => {
                         const isGroup = c.isGroup;
@@ -149,6 +125,9 @@ export default function FloatingConversationsList({
                                   ? `${c.messages[0].sender.firstName} ${c.messages[0].sender.lastName}: `
                                   : null;
 
+                        const loggedUserIsGroupOwner =
+                            isGroup && c.ownerId === user.id;
+
                         return (
                             <ConversationPreview
                                 isGroup={isGroup}
@@ -162,6 +141,7 @@ export default function FloatingConversationsList({
                                 lastMessage={lastMessage}
                                 name={title || ""}
                                 profilePictureUrl={ppf || ""}
+                                loggedUserIsGroupOwner={loggedUserIsGroupOwner}
                             />
                         );
                     })}

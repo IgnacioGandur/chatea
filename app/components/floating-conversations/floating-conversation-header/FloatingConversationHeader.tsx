@@ -12,37 +12,37 @@ export default function FloatingConversationHeader({
     return (
         <div
             className={`
-                    ${styles.header}
-                    ${classes.flexRowJustifySpaceBetween}
-                `}
+            ${styles.header}
+            ${classes.flexRowJustifySpaceBetween}
+            `}
         >
             <div
                 className={`
                 ${styles.wrapper}
                 ${classes.flexRowStartCenter}
-            `}
+                `}
             >
                 <span
                     className={`
                     material-symbols-rounded
                     ${styles.icon}
-                `}
+                    `}
                 >
                     conversation
                 </span>
                 <div
                     className={`
-                        ${styles.separator}
-                        ${classes.ballSeparator}
+                    ${styles.separator}
+                    ${classes.ballSeparator}
                     `}
                 ></div>
                 <p className={styles.text}>Conversations</p>
             </div>
             <div
                 className={`
-                        ${styles.buttons}
-                        ${classes.flexRowCenter}
-                    `}
+                ${styles.buttons}
+                ${classes.flexRowCenter}
+                `}
             >
                 {children}
             </div>

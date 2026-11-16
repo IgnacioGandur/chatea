@@ -9,6 +9,7 @@ interface ConversationPreviewProps {
     lastMessage: string;
     date: string;
     setCurrentConversation: () => void;
+    loggedUserIsGroupOwner: boolean;
 }
 
 export default function ConversationPreview({
@@ -19,84 +20,106 @@ export default function ConversationPreview({
     lastMessage,
     date,
     setCurrentConversation,
+    loggedUserIsGroupOwner,
 }: ConversationPreviewProps) {
     return (
         <button
             onClick={() => setCurrentConversation()}
-            className={`
-                ${styles.conversationPreview}
-            `}
+            className={styles.conversationPreview}
         >
-            <img
-                src={profilePictureUrl}
-                alt={name}
+            <div
                 className={`
+                ${styles.ppfWrapper}
+                ${classes.gridCenter}
+                `}
+            >
+                <img
+                    src={profilePictureUrl}
+                    alt={name}
+                    className={`
                     ${styles.ppf}
                     ${classes.correctImage}
                     ${classes.profilePictureRound}
                     ${classes.pictureMedium}
-                `}
-            />
-            <div
-                className={`
-                    ${styles.nameWrapper}
-                    ${classes.flexRowStartCenter}
-                `}
-            >
+                    `}
+                />
                 {isGroup ? (
                     <span
+                        aria-label="Group conversation"
                         title="Group conversation"
                         className={`
-                            material-symbols-rounded
-                            ${classes.textWithMainColorsGradient}
-                            ${styles.groupIcon}
+                        material-symbols-rounded
+                        ${classes.textWithMainColorsGradient}
+                        ${styles.groupIcon}
+                        ${styles.icon}
                         `}
                     >
                         group
                     </span>
                 ) : null}
+                {loggedUserIsGroupOwner ? (
+                    <span
+                        aria-label="Owned conversation"
+                        title="Owned conversation"
+                        className={`
+                        material-symbols-rounded
+                        ${styles.icon}
+                        ${styles.ownerIcon}
+                        ${classes.textWithMainColorsGradient}
+                        `}
+                    >
+                        crown
+                    </span>
+                ) : null}
+            </div>
+            <div
+                className={`
+                ${styles.nameAndDate}
+                ${classes.flexRowAlignEndJustifyBetween}
+                `}
+            >
                 <h2
                     className={`
                     ${styles.name}
                     ${classes.ellipsisOnOverflowingText}
-                `}
+                    `}
                 >
                     {name}
                 </h2>
+                <span
+                    className={`
+                    ${styles.date}
+                    ${classes.ellipsisOnOverflowingText}
+                    `}
+                >
+                    {date}
+                </span>
             </div>
             <div
                 className={`
-                    ${styles.wrapper}
-                    ${classes.flexRowStartCenter}
+                ${styles.lastMessageWrapper}
+                ${classes.flexRowAlignStartJustifySpaceBetween}
                 `}
             >
-                {lastMessageSenderText ? (
+                {lastMessageSenderText && (
                     <span
                         className={`
-                            ${styles.lastMessageSenderText}
-                            ${classes.ellipsisOnOverflowingText}
+                        ${styles.lastMessageSenderText}
+                        ${classes.ellipsisOnOverflowingText}
                         `}
                     >
                         {lastMessageSenderText}
                     </span>
-                ) : null}
+                )}
                 <p
                     className={`
-                        ${styles.lastMessage}
-                        ${classes.ellipsisOnOverflowingText}
+                    ${styles.lastMessage}
+                    ${classes.ellipsisOnOverflowingText}
                     `}
                 >
                     {lastMessage}
                 </p>
             </div>
-            <span
-                className={`
-                    ${styles.date}
-                    ${classes.ellipsisOnOverflowingText}
-                `}
-            >
-                {date}
-            </span>
         </button>
     );
 }
