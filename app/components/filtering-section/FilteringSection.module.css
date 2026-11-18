@@ -1,7 +1,10 @@
 .filteringSection {
-    padding: var(--size-2);
     gap: var(--size-2);
-    border-bottom: 1px solid var(--color-line);
+    flex: 1;
+
+    .childrenAndFormWrapper {
+        gap: inherit;
+    }
 }
 
 .searchForm {
@@ -12,7 +15,7 @@
     }
 
     .inputWrapper {
-        min-width: 300px;
+        min-width: 500px;
         border: 2px solid var(--color-line);
         border-radius: var(--radius-full);
         transition: var(--transition-1);
@@ -22,8 +25,6 @@
         }
 
         .iconWrapper {
-            border-right: 1px solid var(--color-line);
-
             .icon {
                 font-size: 1.25rem;
             }

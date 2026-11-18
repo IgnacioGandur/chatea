@@ -28,7 +28,6 @@ import { validateGroupCreation } from "~/validators/validateGroupCreation";
 import { checkForValidationErrors } from "~/utils/checkForValidationErrors";
 
 // Hooks
-// import { useFetcherToast } from "~/hooks/useFetcherToast";
 import validateLeavingOrJoiningGroup from "~/validators/validateLeavingOrJoiningGroup";
 import GroupsGrid from "./GroupsGrid";
 import { getLoggedUserId } from "~/utils/getLoggedUserId";
@@ -136,6 +135,7 @@ export async function action({ request }: Route.ActionArgs) {
             return {
                 success: true,
                 message: "Group created!",
+                createdAt: new Date(),
             };
         }
 
@@ -204,7 +204,6 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
 
     // Validation errors
     const hasValidationErrors = checkForValidationErrors(fetcher);
-    // const setToastData = useFetcherToast(fetcher);
 
     const filterOptions: FilterOption[] = [
         {
@@ -260,8 +259,10 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
                     extraFilterOptions={filterOptions}
                     currentActiveFilter={filter}
                     showLabelText={false}
-                    wrapInContainer={false}
-                />
+                    includeEmptyDiv
+                >
+                    <CreateGroupSection fetcher={fetcher} />
+                </FilteringSection>
             </PageHeader>
             {hasValidationErrors ? (
                 <ValidationErrors
@@ -274,7 +275,6 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
                 filteringText={filteringByText}
                 navlinkTo="/groups"
             />
-            <CreateGroupSection />
             <Suspense
                 fallback={<CustomPageLoader message="Getting groups..." />}
             >

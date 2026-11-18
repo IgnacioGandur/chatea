@@ -93,7 +93,8 @@ export default function GroupsGrid({
                 });
 
                 const currentIntent = fetcher.formData?.get("intent") as
-                    "join-group" | "leave-group";
+                    | "join-group"
+                    | "leave-group";
 
                 const isIdle = fetcher.state === "idle";
                 const currentGroupId = Number(
@@ -128,12 +129,15 @@ export default function GroupsGrid({
                         {isYourGroup ? null : isInteractingWithThisGroup ? (
                             <div
                                 className={`
-                                    ${classes.roundDefaultButton}
-                                    ${styles.loadingButton}
+                                ${classes.roundDefaultButton}
+                                ${styles.loadingButton}
                                 `}
                             >
                                 <span
-                                    className={`${classes.spinIcon} material-symbols-rounded`}
+                                    className={`
+                                    material-symbols-rounded
+                                    ${classes.spinIcon}
+                                    `}
                                 >
                                     progress_activity
                                 </span>
@@ -165,9 +169,9 @@ export default function GroupsGrid({
                                         })
                                     }
                                     className={`
-                                        ${styles.leaveGroupForm}
-                                        ${classes.flexColumn}
-                                        ${classes.floatingForm}
+                                    ${styles.leaveGroupForm}
+                                    ${classes.flexColumn}
+                                    ${classes.floatingForm}
                                     `}
                                     method="post"
                                 >
@@ -176,7 +180,7 @@ export default function GroupsGrid({
                                         name="intent"
                                         value="leave-group"
                                     />
-                                    <h2 className={`${classes.titleSmall}`}>
+                                    <h2 className={classes.titleSmall}>
                                         Are you sure you want to leave this
                                         group?
                                     </h2>
@@ -225,9 +229,9 @@ export default function GroupsGrid({
                                         })
                                     }
                                     className={`
-                                        ${styles.joinGroupForm}
-                                        ${classes.flexColumn}
-                                        ${classes.floatingForm}
+                                    ${styles.joinGroupForm}
+                                    ${classes.flexColumn}
+                                    ${classes.floatingForm}
                                     `}
                                 >
                                     <input
@@ -256,30 +260,37 @@ export default function GroupsGrid({
                         <img
                             src={group.profilePicture ?? undefined}
                             alt={group.title ?? "Group profile"}
-                            className={`${styles.ppf} ${classes.profilePictureRound} ${classes.pictureBig}`}
+                            className={`
+                            ${styles.ppf}
+                            ${classes.profilePictureRound}
+                            ${classes.pictureBig}
+                            `}
                         />
                         <h2 className={styles.groupTitle}>{group.title}</h2>
                         <p
-                            className={`${classes.smallText} ${styles.description}`}
+                            className={`
+                            ${classes.smallText}
+                            ${styles.description}
+                            `}
                         >
                             {group.description}
                         </p>
                         <div
                             className={`
-                                ${styles.participants}
-                                ${classes.flexColumn}
+                            ${styles.participants}
+                            ${classes.flexColumn}
                             `}
                         >
                             <div
                                 className={`
-                                    ${styles.headerText}
-                                    ${classes.flexRowStartCenter}
+                                ${styles.headerText}
+                                ${classes.flexRowStartCenter}
                                 `}
                             >
                                 <span
                                     className={`
-                                        material-symbols-rounded
-                                        ${styles.icon}
+                                    material-symbols-rounded
+                                    ${styles.icon}
                                     `}
                                 >
                                     person_raised_hand
@@ -301,10 +312,12 @@ export default function GroupsGrid({
                                     return i === 9 &&
                                         group._count.participants > 10 ? (
                                         <div
+                                            key={participant.userId}
                                             className={`
-                                                ${classes.pictureSmall}
-                                                ${classes.profilePictureRound}
-                                                ${styles.moreParticipants}
+                                            ${classes.pictureSmall}
+                                            ${classes.profilePictureRound}
+                                            ${styles.moreParticipants}
+                                            ${styles.participant}
                                             `}
                                         >
                                             <span
@@ -318,17 +331,14 @@ export default function GroupsGrid({
                                         </div>
                                     ) : (
                                         <li
-                                            style={{
-                                                transform: `translateX(-${16 * i}px)`,
-                                            }}
                                             key={participant.userId}
                                             className={styles.participant}
                                         >
                                             <img
                                                 className={`
-                                                    ${styles.participantPpf}
-                                                    ${classes.profilePictureRound}
-                                                    ${classes.pictureSmall}
+                                                ${styles.participantPpf}
+                                                ${classes.profilePictureRound}
+                                                ${classes.pictureSmall}
                                                 `}
                                                 src={
                                                     participant.user
@@ -343,20 +353,20 @@ export default function GroupsGrid({
                         </div>
                         <div
                             className={`
-                                ${styles.groupOwner}
-                                ${classes.flexColumn}
+                            ${styles.groupOwner}
+                            ${classes.flexColumn}
                             `}
                         >
                             <div
                                 className={`
-                                    ${styles.headerText}
-                                    ${classes.flexRowStartCenter}
+                                ${styles.headerText}
+                                ${classes.flexRowStartCenter}
                                 `}
                             >
                                 <span
                                     className={`
-                                        material-symbols-rounded
-                                        ${styles.icon}
+                                    material-symbols-rounded
+                                    ${styles.icon}
                                     `}
                                 >
                                     crown
@@ -368,10 +378,10 @@ export default function GroupsGrid({
                                     src={groupOwner.profilePictureUrl}
                                     alt={groupOwnerName}
                                     className={`
-                                        ${styles.ppf}
-                                        ${classes.profilePictureRound}
-                                        ${classes.correctImage}
-                                        ${classes.pictureMedium}
+                                    ${styles.ppf}
+                                    ${classes.profilePictureRound}
+                                    ${classes.correctImage}
+                                    ${classes.pictureMedium}
                                     `}
                                 />
                                 <h3 className={styles.name}>
@@ -403,10 +413,7 @@ export default function GroupsGrid({
                   })
                 : null}
             {nextCursor !== null && !isLoadingMoreGroups ? (
-                <div
-                    ref={sentinelRef}
-                    className={styles.sentinel}
-                ></div>
+                <div ref={sentinelRef} className={styles.sentinel}></div>
             ) : null}
         </ScrollContainer>
     );

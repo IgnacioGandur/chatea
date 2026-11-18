@@ -1,5 +1,4 @@
 import type { Fetcher } from "react-router";
-import type { ValidationErrorsType } from "~/types/ValidationErrorsType";
 
 export function checkForValidationErrors(fetcher: Fetcher<any>): boolean {
     const data = fetcher.data;

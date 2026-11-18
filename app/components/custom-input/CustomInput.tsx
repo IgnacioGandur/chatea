@@ -1,4 +1,4 @@
-import type { MaterialSymbols } from "material-design-icons-literal-types";
+import type { MaterialSymbol } from "material-symbols";
 import styles from "./CustomInput.module.css";
 import { useState, type ChangeEvent } from "react";
 
@@ -7,13 +7,15 @@ interface CustomInput {
     type?: "text" | "password";
     labelText: string;
     id: string;
-    icon: MaterialSymbols;
+    icon: MaterialSymbol;
     placeholder: string;
     clarification?: string;
     required: boolean;
     name: string;
     value?: string;
     onChange?: (e: ChangeEvent<HTMLInputElement>) => void;
+    minLength?: number;
+    maxLength?: number;
 }
 
 export default function CustomInput({
@@ -28,6 +30,8 @@ export default function CustomInput({
     name,
     value,
     onChange,
+    minLength,
+    maxLength,
 }: CustomInput) {
     const [showPassword, setShowPassword] = useState(false);
 
@@ -42,10 +46,7 @@ export default function CustomInput({
             ${className ?? ""}
         `}
         >
-            <label
-                className={styles.label}
-                htmlFor={id}
-            >
+            <label className={styles.label} htmlFor={id}>
                 {labelText}
             </label>
             <div className={styles.wrapper}>
@@ -66,6 +67,8 @@ export default function CustomInput({
                     value={value}
                     onChange={onChange ? onChange : undefined}
                     required={required}
+                    minLength={minLength}
+                    maxLength={maxLength}
                 />
                 {type === "password" ? (
                     <button

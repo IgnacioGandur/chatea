@@ -1,9 +1,47 @@
 .groups {
     border: none;
 
+    .popoverContentWrapper {
+        margin-top: var(--size-2);
+    }
+
     .createGroupSection {
+        --current-size: var(--size-4);
+
         border-bottom: 1px solid var(--color-line);
-        padding: var(--size-2);
+        padding: var(--current-size);
+        gap: var(--current-size);
+        width: 350px;
+
+        .form {
+            gap: inherit;
+
+            .customInput {
+                label {
+                    font-size: var(--font-size-1);
+                    font-weight: var(--font-thickness-3);
+                }
+            }
+
+            .submitButton {
+                border: 2px solid var(--color-line);
+                padding: var(--size-2);
+                border-radius: var(--radius-full);
+                justify-content: center;
+                transition: var(--transition-1);
+
+                .text {
+                    font-weight: var(--font-thickness-3);
+                    font-size: var(--font-size-9);
+                    color: var(--color-text-dimmed);
+                }
+            }
+
+            .submitButton:hover {
+                background-color: var(--color-main-transparent);
+                border: 2px solid var(--color-main);
+            }
+        }
     }
 
     .optionsGrid {
@@ -12,7 +50,6 @@
         grid-template-rows: 1fr 1fr;
     }
 
-    /* FIX: Fix the grid layout using subgrid. */
     .groupsContainer {
         flex: 1;
         min-height: 0;
@@ -89,11 +126,15 @@
                         .moreParticipants {
                             border: 1px solid var(--color-background);
                         }
+                    }
 
-                        .moreParticipants {
-                            display: grid;
-                            place-items: center;
-                        }
+                    .participant + .participant {
+                        margin-inline-start: -15px;
+                    }
+
+                    .moreParticipants {
+                        display: grid;
+                        place-items: center;
                     }
                 }
             }

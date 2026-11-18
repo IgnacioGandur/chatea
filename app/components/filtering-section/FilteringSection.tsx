@@ -3,7 +3,7 @@ import Popover from "../popover/Popover";
 import { Form, useSubmit, useLocation } from "react-router";
 import classes from "~/css/classes.module.css";
 import styles from "./FilteringSection.module.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 interface FilteringSectionProps {
     currentActiveFilter: string;
@@ -12,8 +12,9 @@ interface FilteringSectionProps {
     defaultInputValue: string;
     placeholderText: string;
     className?: string;
-    wrapInContainer?: boolean;
     showLabelText?: boolean;
+    children?: ReactNode;
+    includeEmptyDiv?: boolean;
 }
 
 export default function FilteringSection({
@@ -23,8 +24,9 @@ export default function FilteringSection({
     defaultInputValue,
     placeholderText,
     className,
-    wrapInContainer = true,
     showLabelText = true,
+    includeEmptyDiv = true,
+    children,
 }: FilteringSectionProps) {
     const location = useLocation();
     const inputRef = useRef<HTMLInputElement>(null);
@@ -63,30 +65,27 @@ export default function FilteringSection({
                 `}
         >
             {showLabelText && (
-                <label
-                    className={classes.textSmallSecondary}
-                    htmlFor="search"
-                >
+                <label className={classes.textSmallSecondary} htmlFor="search">
                     {placeholderText}
                 </label>
             )}
             <div
                 className={`
-                        ${styles.inputWrapper}
-                        ${classes.flexRowStartCenter}
-                    `}
+                ${styles.inputWrapper}
+                ${classes.flexRowStartCenter}
+                `}
             >
                 <div
                     className={`
-                            ${styles.iconWrapper}
-                            ${classes.gridCenter}
-                        `}
+                    ${styles.iconWrapper}
+                    ${classes.gridCenter}
+                    `}
                 >
                     <span
                         className={`
-                                material-symbols-rounded
-                                ${styles.icon}
-                            `}
+                        material-symbols-rounded
+                        ${styles.icon}
+                        `}
                     >
                         search
                     </span>
@@ -137,15 +136,15 @@ export default function FilteringSection({
             <Form
                 method="get"
                 className={`
-                    ${styles.optionsForm}
-                    ${classes.flexColumn}
-                    `}
+                ${styles.optionsForm}
+                ${classes.flexColumn}
+                `}
             >
                 <p
                     className={`
-                        ${styles.title}
-                        ${classes.textSmallSecondary}
-                        `}
+                    ${styles.title}
+                    ${classes.textSmallSecondary}
+                    `}
                 >
                     Filter{" "}
                     {location.pathname.slice(1, location.pathname.length)}
@@ -153,22 +152,19 @@ export default function FilteringSection({
                 <ul className={styles.options}>
                     {options.map((o) => {
                         return (
-                            <li
-                                key={o.value}
-                                className={styles.option}
-                            >
+                            <li key={o.value} className={styles.option}>
                                 <button
                                     className={`
-                                        ${styles.button}
-                                        ${classes.outline1}
-                                        ${classes.flexRowStartCenter}
-                                        ${
-                                            currentActiveFilter &&
-                                            currentActiveFilter === o.value
-                                                ? styles.selected
-                                                : ""
-                                        }
-                                        `}
+                                    ${styles.button}
+                                    ${classes.outline1}
+                                    ${classes.flexRowStartCenter}
+                                    ${
+                                        currentActiveFilter &&
+                                        currentActiveFilter === o.value
+                                            ? styles.selected
+                                            : ""
+                                    }
+                                    `}
                                     name="filter"
                                     value={o.value}
                                     type="submit"
@@ -176,9 +172,9 @@ export default function FilteringSection({
                                     <span
                                         aria-hidden
                                         className={`
-                                            ${styles.icon}
-                                            material-symbols-rounded
-                                            `}
+                                        ${styles.icon}
+                                        material-symbols-rounded
+                                        `}
                                     >
                                         {o.icon}
                                     </span>
@@ -198,22 +194,25 @@ export default function FilteringSection({
         </Popover>
     );
 
-    return wrapInContainer ? (
+    return (
         <section
             className={`
-                ${styles.filteringSection}
-                ${classes.flexRowAlignCenterJustifyBetween}
-                ${className ?? ""}
-                ${!wrapInContainer ? styles.spaceBetween : ""}
+            ${styles.filteringSection}
+            ${classes.flexRowAlignCenterJustifyBetween}
+            ${className ?? ""}
             `}
         >
-            {form}
+            {includeEmptyDiv ? <div className={styles.empty}></div> : null}
+            <div
+                className={`
+                ${styles.childrenAndFormWrapper}
+                ${classes.flexRowStartCenter}
+                `}
+            >
+                {children}
+                {form}
+            </div>
             {filterButtonsPopover}
         </section>
-    ) : (
-        <>
-            {form}
-            {filterButtonsPopover}
-        </>
     );
 }

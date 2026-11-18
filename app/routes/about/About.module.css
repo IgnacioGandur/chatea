@@ -70,24 +70,5 @@
                 transform: translateY(0);
             }
         }
-
-        .grid {
-            width: 400px;
-            background-color: darkslateblue;
-            padding: var(--size-2);
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: var(--size-2);
-            align-items: center;
-
-            .item {
-                padding: 2rem;
-                background-color: var(--color-main);
-
-                .subItem {
-                    background-color: var(--color-secondary);
-                }
-            }
-        }
     }
 }

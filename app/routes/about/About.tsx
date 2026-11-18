@@ -12,10 +12,7 @@ export default function About() {
             ${classes.flexColumn}
             `}
         >
-            <PageHeader
-                icon="info"
-                title="About"
-            />
+            <PageHeader icon="info" title="About" />
             <div
                 className={`
                 ${styles.wrapper}
@@ -36,8 +33,8 @@ export default function About() {
                 </picture>
                 <h1
                     className={`
-                ${styles.title}
-                `}
+                    ${styles.title}
+                    `}
                 >
                     About this website
                 </h1>
@@ -49,17 +46,17 @@ export default function About() {
                 <div className={styles.author}>
                     <div
                         className={`
-                    ${styles.closed}
-                    ${classes.flexRowAlignCenterJustifyCenter}
-                    `}
+                        ${styles.closed}
+                        ${classes.flexRowAlignCenterJustifyCenter}
+                        `}
                     >
                         <span className={styles.letter}>J</span>
                         <span
                             aria-hidden
                             className={`
-                        material-symbols-rounded
-                        ${styles.icon}
-                        `}
+                            material-symbols-rounded
+                            ${styles.icon}
+                            `}
                         >
                             crown
                         </span>
@@ -67,23 +64,14 @@ export default function About() {
                     </div>
                     <div
                         className={`
-                    ${styles.opened}
-                    ${classes.flexRowAlignCenterJustifyCenter}
-                    `}
+                        ${styles.opened}
+                        ${classes.flexRowAlignCenterJustifyCenter}
+                        `}
                     >
                         <p className={styles.authorName}>
                             Created by Ignacio Gandur 🇦🇷
                         </p>
                     </div>
-                </div>
-                <div className={styles.grid}>
-                    {Array.from({ length: 9 }).map((_, i) => {
-                        return (
-                            <div className={styles.item}>
-                                <p className={styles.subItem}>{i}</p>
-                            </div>
-                        );
-                    })}
                 </div>
             </div>
         </main>
