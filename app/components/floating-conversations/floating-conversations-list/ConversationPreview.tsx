@@ -6,8 +6,8 @@ interface ConversationPreviewProps {
     lastMessageSenderText: string | null;
     profilePictureUrl: string;
     name: string;
-    lastMessage: string;
-    date: string;
+    lastMessageContent: string;
+    date?: string | null;
     setCurrentConversation: () => void;
     loggedUserIsGroupOwner: boolean;
 }
@@ -17,7 +17,7 @@ export default function ConversationPreview({
     lastMessageSenderText,
     profilePictureUrl,
     name,
-    lastMessage,
+    lastMessageContent,
     date,
     setCurrentConversation,
     loggedUserIsGroupOwner,
@@ -86,14 +86,16 @@ export default function ConversationPreview({
                 >
                     {name}
                 </h2>
-                <span
-                    className={`
+                {date && (
+                    <span
+                        className={`
                     ${styles.date}
                     ${classes.ellipsisOnOverflowingText}
                     `}
-                >
-                    {date}
-                </span>
+                    >
+                        {date}
+                    </span>
+                )}
             </div>
             <div
                 className={`
@@ -117,7 +119,7 @@ export default function ConversationPreview({
                     ${classes.ellipsisOnOverflowingText}
                     `}
                 >
-                    {lastMessage}
+                    {lastMessageContent}
                 </p>
             </div>
         </button>

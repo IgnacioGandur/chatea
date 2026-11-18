@@ -74,7 +74,6 @@ export default function FloatingCurrentConversation({
         if (!conversationId) return;
 
         const data = fetcher.data;
-        console.log("The content of data is: ", data);
 
         // Prevent a stale replacement of data.
         if (data?.conversation && data.conversation.id !== conversationId)

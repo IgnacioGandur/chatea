@@ -62,7 +62,7 @@ export default function MessagesList({
     // When a new message is confirmed, scroll the anchor into view.
     const messagesAnchorRef = useRef<HTMLLIElement | null>(null);
 
-    const lastMessageId = messages[messages.length - 1].id;
+    const lastMessageId = messages[messages.length - 1]?.id;
 
     useEffect(() => {
         messagesAnchorRef.current?.scrollIntoView({ behavior: "smooth" });

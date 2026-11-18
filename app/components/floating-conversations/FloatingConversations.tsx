@@ -45,15 +45,15 @@ export default function FloatingConversations() {
             }
             title="Go to conversations"
             className={`
-                ${styles.miniButton}
-                ${classes.gridCenter}
-                ${classes.outline1}
+            ${styles.miniButton}
+            ${classes.gridCenter}
+            ${classes.outline1}
             `}
         >
             <span
                 className={`
-                    material-symbols-rounded
-                    ${styles.icon}
+                material-symbols-rounded
+                ${styles.icon}
                 `}
             >
                 expand_content
@@ -69,16 +69,16 @@ export default function FloatingConversations() {
                 setConversationId(null);
             }}
             className={`
-                ${styles.miniButton}
-                ${classes.gridCenter}
-                ${classes.miniButton}
-                ${classes.outline1}
+            ${styles.miniButton}
+            ${classes.gridCenter}
+            ${classes.miniButton}
+            ${classes.outline1}
             `}
         >
             <span
                 className={`
-                    material-symbols-rounded
-                    ${styles.icon}
+                material-symbols-rounded
+                ${styles.icon}
                 `}
             >
                 keyboard_arrow_down
@@ -94,16 +94,16 @@ export default function FloatingConversations() {
                 setConversationId(null);
             }}
             className={`
-                ${styles.miniButton}
-                ${classes.gridCenter}
-                ${classes.miniButton}
-                ${classes.outline1}
+            ${styles.miniButton}
+            ${classes.gridCenter}
+            ${classes.miniButton}
+            ${classes.outline1}
             `}
         >
             <span
                 className={`
-                    material-symbols-rounded
-                    ${styles.icon}
+                material-symbols-rounded
+                ${styles.icon}
                 `}
             >
                 chevron_backward

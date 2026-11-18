@@ -103,7 +103,10 @@ export default function FloatingConversationsList({
                             ? c.title
                             : `${userB!.user.firstName} ${userB!.user.lastName}`;
 
-                        const lastMessage = c.messages[0].content;
+                        const lastMessage = c.messages[0];
+
+                        const lastMessageContent =
+                            lastMessage?.content ?? "No messages.";
 
                         const lastMessageDate = c.lastMessageAt!;
 
@@ -118,12 +121,13 @@ export default function FloatingConversationsList({
                                   })
                                 : format(lastMessageDate, "dd/LLL/yyyy");
 
-                        const messageSenderText =
-                            c.messages[0].senderId === user.id
-                                ? "You: "
-                                : isGroup
-                                  ? `${c.messages[0].sender.firstName} ${c.messages[0].sender.lastName}: `
-                                  : null;
+                        const messageSenderText = !lastMessage
+                            ? null
+                            : c.messages[0]?.senderId === user.id
+                              ? "You: "
+                              : isGroup
+                                ? `${c.messages[0]?.sender.firstName} ${c.messages[0]?.sender.lastName}: `
+                                : null;
 
                         const loggedUserIsGroupOwner =
                             isGroup && c.ownerId === user.id;
@@ -137,8 +141,8 @@ export default function FloatingConversationsList({
                                     setState("conversationSelected");
                                     setConversationId(c.id);
                                 }}
-                                date={date}
-                                lastMessage={lastMessage}
+                                date={!lastMessage ? null : date}
+                                lastMessageContent={lastMessageContent}
                                 name={title || ""}
                                 profilePictureUrl={ppf || ""}
                                 loggedUserIsGroupOwner={loggedUserIsGroupOwner}

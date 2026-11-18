@@ -88,10 +88,7 @@ export default function VerticalNavbar() {
 
     const logoHtml = (
         <picture>
-            <source
-                srcSet={iconLight}
-                media="(prefers-color-scheme: dark)"
-            />
+            <source srcSet={iconLight} media="(prefers-color-scheme: dark)" />
             <img
                 src={iconDark}
                 alt="Website logo"
@@ -108,17 +105,17 @@ export default function VerticalNavbar() {
             src={user?.profilePictureUrl}
             alt={name}
             className={`
-                ${styles.ppf}
-                ${classes.correctImage}
-                `}
+            ${styles.ppf}
+            ${classes.correctImage}
+            `}
         />
     );
 
     const linksHtml = (
         <ul
             className={`
-                ${styles.links}
-                ${classes.flexColumn}
+            ${styles.links}
+            ${classes.flexColumn}
             `}
         >
             {links.map((l) => {
@@ -126,8 +123,8 @@ export default function VerticalNavbar() {
                     <div
                         key={l.text}
                         className={`
-                            ${styles.linkWrapper}
-                            ${classes.flexRow}
+                        ${styles.linkWrapper}
+                        ${classes.flexRow}
                         `}
                     >
                         <NavLink
@@ -138,7 +135,7 @@ export default function VerticalNavbar() {
                                 ${classes.flexRowCenter}
                                 ${isActive ? styles.active : ""}
                                 ${isPending ? styles.pending : ""}
-                            `;
+                                `;
                             }}
                         >
                             {({ isPending }) => {
@@ -146,9 +143,9 @@ export default function VerticalNavbar() {
                                     <>
                                         <span
                                             className={`
-                                                material-symbols-rounded
-                                                ${styles.icon}
-                                                ${isPending ? classes.spinIcon : ""}
+                                            material-symbols-rounded
+                                            ${styles.icon}
+                                            ${isPending ? classes.spinIcon : ""}
                                             `}
                                         >
                                             {isPending
@@ -170,7 +167,6 @@ export default function VerticalNavbar() {
     );
 
     const emptyDivHtml = <div className={styles.empty}></div>;
-    const separatorHtml = <div className={styles.separator}></div>;
 
     // Motion animations
     const motionInitial: TargetAndTransition = {
@@ -201,51 +197,59 @@ export default function VerticalNavbar() {
                     animate={motionAnimate}
                     exit={motionExit}
                     className={`
-                        ${styles.navbar}
-                        ${classes.flexColumnAlignStartJustifySpaceBetween}
-                        ${styles.opened}
+                    ${styles.navbar}
+                    ${classes.flexColumnAlignStartJustifySpaceBetween}
+                    ${styles.opened}
                     `}
                 >
                     <div
                         className={`
-                            ${styles.logoSection}
-                            ${classes.flexRowAlignCenterJustifyBetween}
+                        ${styles.logoSection}
+                        ${classes.flexRowAlignCenterJustifyBetween}
                         `}
                     >
                         {logoHtml}
-                        <span
-                            aria-hidden
-                            className={styles.text}
-                        >
+                        <span aria-hidden className={styles.text}>
                             Chateá!
                         </span>
                         <button
                             onClick={() => setIsOpen(false)}
                             className={`
-                                ${styles.closeNavbar}
-                                ${classes.gridCenter}
+                            ${styles.closeNavbar}
+                            ${classes.gridCenter}
                             `}
                         >
                             <span
                                 className={`
-                            material-symbols-rounded
-                            ${styles.icon}
-                        `}
+                                material-symbols-rounded
+                                ${styles.icon}
+                                `}
                             >
                                 chevron_left
                             </span>
                         </button>
                     </div>
-                    {separatorHtml}
                     {linksHtml}
                     {user ? (
                         <div className={styles.user}>
                             {ppfHtml}
-                            <p className={styles.name}>{name}</p>
-                            <span
+                            <p
+                                title={name}
+                                aria-label="full name"
                                 className={`
-                                    ${styles.username}
-                                    ${classes.textMainDimmedItalic}
+                                ${styles.name}
+                                ${classes.ellipsisOnOverflowingText}
+                                `}
+                            >
+                                {name}
+                            </p>
+                            <span
+                                title={name}
+                                aria-label="username"
+                                className={`
+                                ${styles.username}
+                                ${classes.textMainDimmedItalic}
+                                ${classes.ellipsisOnOverflowingText}
                                 `}
                             >
                                 @{user.username}
@@ -260,13 +264,13 @@ export default function VerticalNavbar() {
                                     className={`
                                     ${styles.logout}
                                     ${classes.gridCenter}
-                                `}
+                                    `}
                                 >
                                     <span
                                         className={`
                                         material-symbols-rounded
                                         ${styles.icon}
-                                    `}
+                                        `}
                                     >
                                         door_open
                                     </span>
@@ -284,13 +288,12 @@ export default function VerticalNavbar() {
                     animate={motionAnimate}
                     exit={motionExit}
                     className={`
-                        ${styles.navbar}
-                        ${classes.flexColumnStartCenter}
-                        ${styles.closed}
+                    ${styles.navbar}
+                    ${classes.flexColumnStartCenter}
+                    ${styles.closed}
                     `}
                 >
                     {logoHtml}
-                    {separatorHtml}
                     {linksHtml}
                     {user ? (
                         <>
