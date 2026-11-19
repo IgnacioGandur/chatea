@@ -5,7 +5,7 @@ import CustomInput from "~/components/custom-input/CustomInput";
 import CustomLoader from "~/components/custom-loader/CustomLoader";
 import type { $ZodIssue } from "zod/v4/core";
 import PillButton from "~/components/pill-button/PillButton";
-import { checkForValidationErrors } from "~/utils/checkForValidationErrors";
+import { getValidationErrors } from "~/utils/getValidationErrors";
 import ValidationErrors from "~/components/validation-errors/ValidationErrors";
 
 interface ActionResponse {
@@ -32,8 +32,7 @@ export default function SendMessageForm({
         message: "",
     });
 
-    const showValidationErrors =
-        checkForValidationErrors(fetcher) && fetcher.data?.isSendingMessage;
+    const validationErrors = getValidationErrors(fetcher);
 
     function handleMessage(e: React.ChangeEvent<HTMLInputElement>) {
         setMessage((prevMessage) => ({
@@ -50,23 +49,15 @@ export default function SendMessageForm({
             method="post"
             className={styles.sendMessageForm}
         >
-            <input
-                type="hidden"
-                name="intent"
-                value="send-message"
-            />
-            {showValidationErrors ? (
+            <input type="hidden" name="intent" value="send-message" />
+            {validationErrors ? (
                 <ValidationErrors
-                    title={fetcher.data!.message}
-                    errors={fetcher.data!.errors}
+                    title={validationErrors.message}
+                    errors={validationErrors.errors}
                 />
             ) : null}
             <div className={styles.inputsWrapper}>
-                <input
-                    type="hidden"
-                    name="userBId"
-                    value={userBId}
-                />
+                <input type="hidden" name="userBId" value={userBId} />
                 <CustomInput
                     type="text"
                     labelText={`Send a message!`}

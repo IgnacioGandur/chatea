@@ -9,7 +9,7 @@ import { Await, useFetcher } from "react-router";
 import { customFormatDate } from "~/utils/formatDate";
 import validateUserUpdate from "~/validators/validateUserUpdate";
 import { useFetcherToast } from "~/hooks/useFetcherToast";
-import { checkForValidationErrors } from "~/utils/checkForValidationErrors";
+import { getValidationErrors } from "~/utils/getValidationErrors";
 import ValidationErrors from "~/components/validation-errors/ValidationErrors";
 import CustomInput from "~/components/custom-input/CustomInput";
 import type { MaterialSymbols } from "material-design-icons-literal-types";
@@ -250,10 +250,7 @@ function Skeleton() {
                     ${classes.flexColumn}
                 `}
                 >
-                    <PageHeader
-                        icon="account_circle"
-                        title="Current Profile"
-                    />
+                    <PageHeader icon="account_circle" title="Current Profile" />
                     <div
                         className={`
                             ${styles.info}
@@ -305,10 +302,7 @@ function Skeleton() {
                     ${classes.flexColumn}
                 `}
                 >
-                    <PageHeader
-                        icon="bar_chart_4_bars"
-                        title="Stats"
-                    />
+                    <PageHeader icon="bar_chart_4_bars" title="Stats" />
                     <div
                         className={`
                             ${classes.flexRow}
@@ -369,10 +363,7 @@ function Skeleton() {
                     ${classes.flexColumn}
                 `}
                 >
-                    <PageHeader
-                        icon="key"
-                        title="Password"
-                    />
+                    <PageHeader icon="key" title="Password" />
                     <div
                         className={`
                             ${styles.updatePasswordForm}
@@ -465,6 +456,9 @@ function UpdatePpfPopover({
     );
 }
 
+//TODO: Decide if a 'welcome' message is going to be displayed when a new
+//user registers.
+
 export default function Dashboard({ loaderData }: Route.ComponentProps) {
     const fetcher = useFetcher();
     const { profileStatsPromise } = loaderData;
@@ -487,20 +481,17 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
         });
     }
 
-    const hasValidationErrors = checkForValidationErrors(fetcher);
+    const validationErrors = getValidationErrors(fetcher);
 
     return (
         <main className={styles.dashboard}>
-            {hasValidationErrors ? (
+            {validationErrors ? (
                 <ValidationErrors
-                    errors={fetcher.data!.errors}
-                    title={fetcher.data.message}
+                    title={validationErrors.message}
+                    errors={validationErrors.errors}
                 />
             ) : null}
-            <PageHeader
-                icon="dashboard"
-                title="Dashboard"
-            />
+            <PageHeader icon="dashboard" title="Dashboard" />
             <Suspense fallback={<Skeleton />}>
                 <Await
                     resolve={profileStatsPromise}
@@ -844,10 +835,7 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                                         ${classes.flexColumn}
                                     `}
                                 >
-                                    <PageHeader
-                                        icon="key"
-                                        title="Password"
-                                    />
+                                    <PageHeader icon="key" title="Password" />
                                     <fetcher.Form
                                         onSubmit={onUpdatePasswordSubmit}
                                         method="post"

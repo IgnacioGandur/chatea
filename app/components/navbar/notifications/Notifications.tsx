@@ -1,33 +1,27 @@
+import { type loader as RootLoaderResponse } from "~/root";
 import styles from "./Notifications.module.css";
 import classes from "~/css/classes.module.css";
 import Popover from "~/components/popover/Popover";
-import { Await, NavLink, useFetcher, useRouteLoaderData } from "react-router";
+import { Await, NavLink, useFetcher } from "react-router";
 import { Suspense } from "react";
-import type { RootLoaderData } from "~/types/RootLoaderData";
 import PillButton from "~/components/pill-button/PillButton";
 import { useFetcherToast } from "~/hooks/useFetcherToast";
-import type { $ZodIssue } from "zod/v4/core";
 import ValidationErrors from "~/components/validation-errors/ValidationErrors";
-import { checkForValidationErrors } from "~/utils/checkForValidationErrors";
-
-interface ActionResponse {
-    success: boolean;
-    message: string;
-    errors: $ZodIssue[];
-}
+import useRootData from "~/hooks/useRootData";
+import { getValidationErrors } from "~/utils/getValidationErrors";
 
 export default function Notifications() {
-    const fetcher = useFetcher<ActionResponse>();
-    const { friendshipRequestsPromise } = useRouteLoaderData(
-        "root",
-    ) as RootLoaderData;
+    const rootData = useRootData();
+    const friendshipRequestsPromise = rootData?.friendshipRequestsPromise;
+
+    const fetcher = useFetcher<typeof RootLoaderResponse>();
 
     const icon = (
         <span
             className={`
             material-symbols-rounded
             ${classes.defaultIcon}
-        `}
+            `}
         >
             notifications
         </span>
@@ -44,7 +38,7 @@ export default function Notifications() {
                 className={`
                 material-symbols-rounded
                 ${classes.loaderIcon}
-            `}
+                `}
             >
                 abc
             </span>
@@ -55,7 +49,7 @@ export default function Notifications() {
 
     const setToastData = useFetcherToast(fetcher);
 
-    const showValidationErrors = checkForValidationErrors(fetcher);
+    const validationErrors = getValidationErrors(fetcher);
 
     return (
         <Suspense fallback={suspenseLoaderButton}>
@@ -81,31 +75,23 @@ export default function Notifications() {
                                 {requests.length === 0 ? (
                                     <div
                                         className={`
-                                            ${styles.emptyNotifications}
-                                            ${classes.flexColumnCenter}
+                                        ${styles.emptyNotifications}
+                                        ${classes.flexColumnCenter}
                                         `}
                                     >
-                                        <h3
-                                            className={`
-                                                ${classes.titleSmall}
-                                            `}
-                                        >
+                                        <h3 className={classes.titleSmall}>
                                             Friendship Requests
                                         </h3>
                                         <span
                                             className={`
-                                                ${classes.iconWithGradientColors}
-                                                ${styles.icon}
-                                                material-symbols-rounded
+                                            material-symbols-rounded
+                                            ${classes.iconWithGradientColors}
+                                            ${styles.icon}
                                             `}
                                         >
                                             brightness_empty
                                         </span>
-                                        <p
-                                            className={`
-                                                ${classes.smallText}
-                                            `}
-                                        >
+                                        <p className={classes.smallText}>
                                             You don't have any friendship
                                             requests...
                                         </p>
@@ -113,17 +99,17 @@ export default function Notifications() {
                                 ) : (
                                     <div
                                         className={`
-                                            ${styles.hasNotifications}
-                                            ${classes.flexColumn}
+                                        ${styles.hasNotifications}
+                                        ${classes.flexColumn}
                                         `}
                                     >
-                                        {showValidationErrors ? (
+                                        {validationErrors ? (
                                             <ValidationErrors
-                                                title={fetcher.data!.message}
-                                                errors={fetcher.data!.errors}
+                                                title={validationErrors.message}
+                                                errors={validationErrors.errors}
                                             />
                                         ) : null}
-                                        <h3 className={`${classes.titleSmall}`}>
+                                        <h3 className={classes.titleSmall}>
                                             You have friendship requests!
                                         </h3>
                                         <div className={styles.separator}></div>
@@ -162,7 +148,10 @@ export default function Notifications() {
                                                 return (
                                                     <li
                                                         key={request.id}
-                                                        className={`${styles.request} ${classes.flexRowJustifySpaceBetween}`}
+                                                        className={`
+                                                        ${styles.request}
+                                                        ${classes.flexRowJustifySpaceBetween}
+                                                        `}
                                                     >
                                                         <NavLink
                                                             aria-label={`Go to ${name}'s profile`}
@@ -173,7 +162,11 @@ export default function Notifications() {
                                                             }
                                                         >
                                                             <img
-                                                                className={`${classes.profilePictureRound} ${classes.pictureSmall} ${styles.ppf}`}
+                                                                className={`
+                                                                ${classes.profilePictureRound}
+                                                                ${classes.pictureSmall}
+                                                                ${styles.ppf}
+                                                                `}
                                                                 src={
                                                                     user.profilePictureUrl
                                                                 }
@@ -207,7 +200,10 @@ export default function Notifications() {
                                                             }}
                                                             method="post"
                                                             action="/respond-friendship-request"
-                                                            className={`${styles.buttons} ${classes.flexRowCenter}`}
+                                                            className={`
+                                                            ${styles.buttons}
+                                                            ${classes.flexRowCenter}
+                                                            `}
                                                         >
                                                             <input
                                                                 type="hidden"
@@ -223,7 +219,11 @@ export default function Notifications() {
                                                                     }
                                                                 >
                                                                     <span
-                                                                        className={`${classes.spinIcon} ${classes.icon} material-symbols-rounded`}
+                                                                        className={`
+                                                                        material-symbols-rounded
+                                                                        ${classes.spinIcon}
+                                                                        ${classes.icon}
+                                                                        `}
                                                                     >
                                                                         progress_activity
                                                                     </span>
@@ -255,7 +255,11 @@ export default function Notifications() {
                                                                     }
                                                                 >
                                                                     <span
-                                                                        className={`${classes.spinIcon} ${classes.icon} material-symbols-rounded`}
+                                                                        className={`
+                                                                        material-symbols-rounded
+                                                                        ${classes.spinIcon}
+                                                                        ${classes.icon}
+                                                                        `}
                                                                     >
                                                                         progress_activity
                                                                     </span>

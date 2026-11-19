@@ -1,8 +1,9 @@
+import type { HandleAuthFormInputs } from "~/utils/handleAuthFormInputs";
 import type { MaterialSymbol } from "material-symbols";
 import styles from "./CustomInput.module.css";
 import { useState, type ChangeEvent } from "react";
 
-interface CustomInput {
+export interface CustomInputProps {
     className?: string;
     type?: "text" | "password";
     labelText: string;
@@ -13,7 +14,9 @@ interface CustomInput {
     required: boolean;
     name: string;
     value?: string;
-    onChange?: (e: ChangeEvent<HTMLInputElement>) => void;
+    onChange?: (
+        e: ChangeEvent<HTMLInputElement>,
+    ) => void | HandleAuthFormInputs;
     minLength?: number;
     maxLength?: number;
 }
@@ -32,7 +35,7 @@ export default function CustomInput({
     onChange,
     minLength,
     maxLength,
-}: CustomInput) {
+}: CustomInputProps) {
     const [showPassword, setShowPassword] = useState(false);
 
     function togglePasswordVisibility() {
@@ -78,7 +81,10 @@ export default function CustomInput({
                         type="button"
                     >
                         <span
-                            className={`material-symbols-rounded ${styles.icon}`}
+                            className={`
+                            material-symbols-rounded
+                            ${styles.icon}
+                            `}
                         >
                             {showPassword ? "visibility_off" : "visibility"}
                         </span>

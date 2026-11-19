@@ -1,4 +1,5 @@
 .home {
+    position: relative;
     padding: calc(var(--size-8) * 2);
     gap: var(--size-2);
 
@@ -41,12 +42,13 @@
         .blobWrapper {
             flex: inherit;
             width: clamp(200px, 100%, 425px);
+            width: 400px;
 
             .blob {
                 flex: 1;
 
                 .iconInsideBlob {
-                    width: 47%;
+                    width: 40%;
                     height: auto;
                     aspect-ratio: 1/1;
                     background-image: url("/images/icon_light.svg");
@@ -61,5 +63,117 @@
     .paragraph {
         font-size: var(--font-size-6);
         width: 90%;
+    }
+
+    .links {
+        position: absolute;
+        top: var(--size-2);
+        right: var(--size-2);
+        gap: var(--size-2);
+        padding: var(--size-2);
+
+        .link {
+            text-decoration: none;
+            border-radius: var(--radius-total);
+            padding: var(--size-2);
+            background-color: var(--color-background-alt);
+            position: relative;
+
+            .icon {
+                font-size: var(--icon-size-2);
+            }
+
+            .text {
+                position: absolute;
+                top: 100%;
+                right: 0;
+                transform: translateY(0) scale(0);
+                opacity: 0;
+                transform-origin: top right;
+                padding: var(--size-2) calc(var(--size-2) * 2);
+                border-radius: var(--radius-md);
+                text-transform: capitalize;
+                font-size: var(--font-size-9);
+                background-color: var(--color-background-alt);
+                transition: var(--transition-1);
+            }
+        }
+
+        .link:hover {
+            background-color: var(--color-main-transparent);
+
+            .text {
+                transform: translateY(20%) scale(1);
+                opacity: 1;
+                background-color: var(--color-main-transparent);
+            }
+        }
+    }
+}
+
+@media screen and (max-width: 1024px) {
+    .home {
+        .title {
+            font-size: var(--font-size-7);
+        }
+
+        .logoContainer {
+            .blobWrapper {
+                width: 330px;
+            }
+        }
+
+        .paragraph {
+            font-size: var(--font-size-5);
+        }
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .home {
+        padding: var(--font-size-4);
+
+        .title {
+            font-size: 3rem;
+        }
+
+        .logoContainer {
+            .blobWrapper {
+                width: 300px;
+                .blob {
+                    .iconInsideBlob {
+                        width: 40%;
+                    }
+                }
+            }
+        }
+
+        .paragraph {
+            font-size: var(--font-size-4);
+        }
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .home {
+        padding: var(--size-2);
+        justify-content: space-evenly;
+
+        > * {
+            display: flex;
+            align-items: center;
+        }
+
+        > *:not(.logoContainer) {
+            flex: 1;
+        }
+
+        .logoContainer {
+            flex: 2;
+        }
+
+        .paragraph {
+            font-size: var(--font-size-3);
+        }
     }
 }

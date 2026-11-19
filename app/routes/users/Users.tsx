@@ -27,7 +27,7 @@ import { getSession } from "~/session.server";
 // Utilities
 import ValidationErrors from "~/components/validation-errors/ValidationErrors";
 import EmptySection from "~/components/empty-section/EmptySection";
-import { checkForValidationErrors } from "~/utils/checkForValidationErrors";
+import { getValidationErrors } from "~/utils/getValidationErrors";
 import { validateSendFriendshipRequest } from "~/validators/validateSendFriendshipRequest";
 import { validateCancelFriendshipRequest } from "~/validators/validateCancelFriendshipRequest";
 import { validateFriendshipRequestResponse } from "~/validators/validateFriendshipRequestResponse";
@@ -220,8 +220,7 @@ export default function Users({ loaderData }: Route.ComponentProps) {
         filter,
     } = loaderData;
 
-    const showValidationErrors =
-        checkForValidationErrors(fetcher) && !fetcher.data?.isSendingMessage;
+    const validationErrors = getValidationErrors(fetcher);
 
     const showFilteringByText = !!(
         username ||
@@ -253,14 +252,13 @@ export default function Users({ loaderData }: Route.ComponentProps) {
                     placeholderText="Search users by username"
                     defaultInputValue={username}
                     currentActiveFilter={filter}
-                    wrapInContainer={false}
                     showLabelText={false}
                 />
             </PageHeader>
-            {showValidationErrors && (
+            {validationErrors && (
                 <ValidationErrors
-                    errors={fetcher.data!.errors}
-                    title={fetcher.data!.message}
+                    errors={validationErrors.errors}
+                    title={validationErrors.message}
                 />
             )}
             <FilteringClear

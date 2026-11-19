@@ -25,7 +25,7 @@ import groupsModel from "~/db/groups.model";
 import { validateGroupCreation } from "~/validators/validateGroupCreation";
 
 // Utiliites
-import { checkForValidationErrors } from "~/utils/checkForValidationErrors";
+import { getValidationErrors } from "~/utils/getValidationErrors";
 
 // Hooks
 import validateLeavingOrJoiningGroup from "~/validators/validateLeavingOrJoiningGroup";
@@ -203,7 +203,7 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
     const fetcher = useFetcher<typeof action>({ key: "groups" });
 
     // Validation errors
-    const hasValidationErrors = checkForValidationErrors(fetcher);
+    const validationErrors = getValidationErrors(fetcher);
 
     const filterOptions: FilterOption[] = [
         {
@@ -264,10 +264,10 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
                     <CreateGroupSection fetcher={fetcher} />
                 </FilteringSection>
             </PageHeader>
-            {hasValidationErrors ? (
+            {validationErrors ? (
                 <ValidationErrors
-                    title={fetcher.data!.message}
-                    errors={fetcher.data!.errors || []}
+                    title={validationErrors.message}
+                    errors={validationErrors.errors}
                 />
             ) : null}
             <FilteringClear

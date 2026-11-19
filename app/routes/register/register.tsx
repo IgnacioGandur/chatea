@@ -10,18 +10,17 @@ import {
     redirect,
     useFetcher,
     type ActionFunctionArgs,
-    data,
     NavLink,
 } from "react-router";
-import { BarLoader } from "react-spinners";
 import bcrypt from "bcryptjs";
 
 // Components
 import validateUserRegister from "~/validators/validateUserRegister";
 import ValidationErrors from "~/components/validation-errors/ValidationErrors";
-import CustomInput from "~/components/custom-input/CustomInput";
+import CustomInput, {
+    type CustomInputProps,
+} from "~/components/custom-input/CustomInput";
 import { useState, type ChangeEvent } from "react";
-import type { $ZodIssue } from "zod/v4/core";
 import { getSession, commitSession } from "~/session.server";
 import { AnimatePresence, motion } from "motion/react";
 
@@ -29,35 +28,17 @@ import { AnimatePresence, motion } from "motion/react";
 import userModel from "~/db/user.model";
 import Blob from "~/components/blob/Blob";
 import GradientButton from "~/components/gradient-button/GradientButton";
-
-export function meta({}: Route.MetaArgs) {
-    return [
-        { title: "Create an account in Chateá!" },
-        { name: "description", content: "Join us by creating a new account." },
-    ];
-}
-
-interface RegisterActionResponse {
-    success: boolean;
-    message?: string;
-    errors: $ZodIssue[];
-}
+import { getLoggedUserId } from "~/utils/getLoggedUserId";
+import { AuthSubmitLoader } from "~/components/auth-submit-loader/AuthSubmitLoader";
+import { getValidationErrors } from "~/utils/getValidationErrors";
+import { handleAuthFormInputs } from "~/utils/handleAuthFormInputs";
 
 export async function loader({ request }: Route.LoaderArgs) {
-    const session = await getSession(request.headers.get("Cookie"));
+    const { loggedUserId } = await getLoggedUserId(request);
 
-    if (session.has("userId")) {
+    if (loggedUserId) {
         throw redirect("/dashboard");
     }
-
-    return data(
-        { error: session.get("error") },
-        {
-            headers: {
-                "Set-Cookie": await commitSession(session),
-            },
-        },
-    );
 }
 
 type FormValues = {
@@ -80,8 +61,7 @@ export async function action({ request }: ActionFunctionArgs) {
     if (!validation.success) {
         return {
             success: false,
-            message:
-                "There's something wrong with the inputs you provided, please correct them:",
+            message: "Unable to register, please check the following:",
             errors: validation.error.issues,
         };
     }
@@ -107,45 +87,8 @@ export async function action({ request }: ActionFunctionArgs) {
     );
 }
 
-interface SubmittingLoaderProps {
-    mainText: string;
-    secondaryText: string;
-}
-
-export function SubmittingLoader({
-    mainText,
-    secondaryText,
-}: SubmittingLoaderProps) {
-    return (
-        <div
-            className={`
-            ${styles.submittingLoader}
-            ${classes.flexColumnCenter}
-        `}
-        >
-            <h2
-                className={`
-                ${styles.loaderTitle}
-                ${classes.textSlimCenterSecondaryFont}
-            `}
-            >
-                {mainText}
-            </h2>
-            <BarLoader color="var(--color-main)" />
-            <p
-                className={`
-                ${styles.loaderPara}
-                ${classes.smallText}
-                `}
-            >
-                {secondaryText}
-            </p>
-        </div>
-    );
-}
-
 export default function Register() {
-    const fetcher = useFetcher<RegisterActionResponse>();
+    const fetcher = useFetcher<typeof action>();
     const [inputs, setInputs] = useState({
         firstName: "",
         lastName: "",
@@ -154,56 +97,114 @@ export default function Register() {
         confirm: "",
     });
 
-    function handleInputs(e: ChangeEvent<HTMLInputElement>) {
-        setInputs((prevInputs) => ({
-            ...prevInputs,
-            [e.target.name]: e.target.value,
-        }));
-    }
-
     const isSubmitting = fetcher.state === "submitting";
 
-    // Validation errors
-    const hasValidationErrors = fetcher.data?.success === false;
-    const validationErrors = fetcher.data?.errors;
-    const validationErrorsMessage = fetcher.data?.message;
-    const showErrors =
-        hasValidationErrors &&
-        validationErrors &&
-        validationErrorsMessage &&
-        !isSubmitting;
+    const validationErrors = getValidationErrors(fetcher.data);
 
     // Passwords
     const passwordsAreEmpty = inputs.password === "" && inputs.confirm === "";
     const passwordsMatch = inputs.password === inputs.confirm;
 
+    const formInputs: Omit<CustomInputProps, "required" | "onChange">[] = [
+        {
+            className: styles.firstName,
+            type: "text",
+            labelText: "first name",
+            id: "first-name",
+            icon: "badge",
+            placeholder: "John",
+            clarification:
+                "First name must only contain letters and be 30 characters max.",
+            name: "firstName",
+            value: inputs.firstName,
+            minLength: 3,
+            maxLength: 30,
+        },
+        {
+            className: styles.lastName,
+            type: "text",
+            labelText: "last name",
+            id: "last-name",
+            icon: "signature",
+            placeholder: "Doe",
+            clarification:
+                "Last name must only contain letters and be 30 characters max.",
+            name: "lastName",
+            value: inputs.lastName,
+            minLength: 3,
+            maxLength: 30,
+        },
+        {
+            className: styles.username,
+            type: "text",
+            labelText: "username",
+            id: "username",
+            icon: "face",
+            placeholder: "john.doe",
+            clarification:
+                "Username must be between 3 and 30 characters, can only contain alphanumeric characters, dots and hyphens.",
+            name: "username",
+            value: inputs.username,
+            minLength: 3,
+            maxLength: 30,
+        },
+        {
+            className: styles.password,
+            type: "password",
+            labelText: "password",
+            id: "password",
+            icon: "lock",
+            placeholder: "",
+            clarification: "Choose a strong password.",
+            name: "password",
+            value: inputs.password,
+            minLength: 3,
+        },
+        {
+            className: styles.confirmPassword,
+            type: "password",
+            labelText: "confirm password",
+            id: "confirm",
+            icon: "lock_reset",
+            placeholder: "",
+            clarification: "Repeat your password",
+            name: "confirm",
+            value: inputs.confirm,
+        },
+    ];
+
     return (
         <main
             className={`
-                ${styles.register}
-                ${classes.flexRowCenter}
+            ${styles.register}
+            ${classes.flexRowCenter}
             `}
         >
+            <title>Create an account in Chateá!</title>
+            <meta
+                name="description"
+                content="Join Chateá! | Register a new account so you can start messaging you friends!"
+            />
             <section
                 className={`
-                    ${styles.content}
-                    ${classes.flexRow}
+                ${styles.content}
+                ${classes.flexRow}
                 `}
             >
                 <section
                     className={`
                     ${classes.flexColumnStartCenter}
                     ${styles.leftSide}
-                `}
+                    `}
                 >
                     <h1
                         className={`
                         ${styles.title}
                         ${classes.textWithMainColorsGradient}
                         ${classes.textSlimCenterSecondaryFont}
-                    `}
+                        `}
                     >
-                        Create your account now!
+                        Create your account!
                     </h1>
                     <div className={styles.blobWrapper}>
                         <Blob />
@@ -219,7 +220,7 @@ export default function Register() {
                     className={`
                     ${styles.rightSide}
                     ${classes.flexColumn}
-                `}
+                    `}
                 >
                     <AnimatePresence mode="wait">
                         {isSubmitting ? (
@@ -236,7 +237,7 @@ export default function Register() {
                                     opacity: 0,
                                 }}
                             >
-                                <SubmittingLoader
+                                <AuthSubmitLoader
                                     mainText="Please wait..."
                                     secondaryText="We are creating your account..."
                                 />
@@ -245,8 +246,8 @@ export default function Register() {
                             <motion.div
                                 key="form-wrapper"
                                 className={`
-                                    ${styles.formWrapper}
-                                    ${classes.flexColumn}
+                                ${styles.formWrapper}
+                                ${classes.flexColumn}
                                 `}
                                 initial={{
                                     opacity: 0,
@@ -258,97 +259,47 @@ export default function Register() {
                                     opacity: 0,
                                 }}
                             >
-                                {showErrors ? (
+                                {validationErrors ? (
                                     <ValidationErrors
-                                        title={validationErrorsMessage}
-                                        errors={validationErrors}
+                                        title={validationErrors.message}
+                                        errors={validationErrors.errors}
                                         roundBorders
                                     />
                                 ) : null}
                                 <fetcher.Form
-                                    className={styles.form}
                                     method="post"
+                                    className={`
+                                    ${styles.form}
+                                    ${classes.flexColumn}
+                                    `}
                                 >
-                                    <h2
-                                        className={`
-                                            ${styles.formTitle}
-                                            ${classes.textSlimCenterSecondaryFont}
-                                        `}
-                                    >
+                                    <h2 className={styles.formTitle}>
                                         Complete your profile details below
                                     </h2>
-                                    <CustomInput
-                                        className={styles.firstName}
-                                        type="text"
-                                        labelText="first name"
-                                        id="first-name"
-                                        icon="badge"
-                                        placeholder="John"
-                                        clarification="First name must only contain letters and be 30 characters max."
-                                        required
-                                        name="firstName"
-                                        value={inputs.firstName}
-                                        onChange={handleInputs}
-                                    />
-                                    <CustomInput
-                                        className={styles.lastName}
-                                        type="text"
-                                        labelText="last name"
-                                        id="last-name"
-                                        icon="signature"
-                                        placeholder="Doe"
-                                        clarification="Last name must only contain letters and be 30 characters max."
-                                        required
-                                        name="lastName"
-                                        value={inputs.lastName}
-                                        onChange={handleInputs}
-                                    />
-                                    <CustomInput
-                                        className={styles.username}
-                                        type="text"
-                                        labelText="username"
-                                        id="username"
-                                        icon="face"
-                                        placeholder="john_doe"
-                                        clarification="Username must be between 3 and 30 characters, can only contain alphanumeric characters, dots and hyphens."
-                                        required
-                                        name="username"
-                                        value={inputs.username}
-                                        onChange={handleInputs}
-                                    />
-                                    <CustomInput
-                                        className={styles.password}
-                                        type="password"
-                                        labelText="password"
-                                        id="password"
-                                        icon="lock"
-                                        placeholder=""
-                                        clarification="Choose a strong password."
-                                        required
-                                        name="password"
-                                        value={inputs.password}
-                                        onChange={handleInputs}
-                                    />
-                                    <CustomInput
-                                        className={styles.confirmPassword}
-                                        type="password"
-                                        labelText="confirm password"
-                                        id="confirm"
-                                        icon="lock_reset"
-                                        placeholder=""
-                                        clarification="Repeat your password"
-                                        required
-                                        name="confirm"
-                                        value={inputs.confirm}
-                                        onChange={handleInputs}
-                                    />
+                                    <div className={styles.inputsContainer}>
+                                        {formInputs.map((i) => {
+                                            return (
+                                                <CustomInput
+                                                    key={i.name}
+                                                    {...i}
+                                                    onChange={(e) =>
+                                                        handleAuthFormInputs(
+                                                            e,
+                                                            setInputs,
+                                                        )
+                                                    }
+                                                    required={false}
+                                                />
+                                            );
+                                        })}
+                                    </div>
                                     {!passwordsAreEmpty ? (
                                         <p
                                             className={`
-                                        ${classes.textMainDimmedItalic} 
-                                        ${styles.passwordTester} 
-                                        ${passwordsMatch ? styles.match : styles.dontMatch}
-                                    `}
+                                            ${classes.textMainDimmedItalic} 
+                                            ${styles.passwordTester} 
+                                            ${passwordsMatch ? styles.match : styles.dontMatch}
+                                            `}
                                         >
                                             {passwordsMatch
                                                 ? "The passwords match!"
@@ -357,8 +308,8 @@ export default function Register() {
                                     ) : null}
                                     <GradientButton
                                         className={`
-                                            ${classes.outline1}
-                                            ${styles.registerButton}
+                                        ${classes.outline1}
+                                        ${styles.registerButton}
                                         `}
                                         type="submit"
                                         glow
@@ -369,8 +320,8 @@ export default function Register() {
                                 <div className={styles.horizontalSeparator}>
                                     <span
                                         className={`
-                                            ${styles.text}
-                                            ${classes.textSmallSecondary}
+                                        ${styles.text}
+                                        ${classes.textSmallSecondary}
                                         `}
                                     >
                                         Or

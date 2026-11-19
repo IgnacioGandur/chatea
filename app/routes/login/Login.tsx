@@ -1,14 +1,13 @@
-import styles from "./Login.module.css";
+import type { CustomInputProps } from "~/components/custom-input/CustomInput";
 import registerStyles from "../register/register.module.css";
 import classes from "~/css/classes.module.css";
 
 // Packages
-import { data, NavLink, redirect, useFetcher } from "react-router";
-import { useState, type ChangeEvent } from "react";
+import { NavLink, redirect, useFetcher } from "react-router";
+import { useState } from "react";
 
 // Types
 import type { Route } from "./+types/Login";
-import type { $ZodIssue } from "zod/v4/core";
 
 // Components
 import CustomInput from "~/components/custom-input/CustomInput";
@@ -21,44 +20,19 @@ import { commitSession, getSession } from "~/session.server";
 
 // Db
 import userModel from "~/db/user.model";
-import { checkForValidationErrors } from "~/utils/checkForValidationErrors";
+import { getValidationErrors } from "~/utils/getValidationErrors";
 import Blob from "~/components/blob/Blob";
 import GradientButton from "~/components/gradient-button/GradientButton";
-import { SubmittingLoader } from "../register/register";
-
-interface LoginActionResponse {
-    success: boolean;
-    message: string;
-    errors: $ZodIssue[];
-}
-
-export function meta({}: Route.MetaArgs) {
-    return [
-        {
-            title: "Login | Welcome back to Chateá! ",
-        },
-        {
-            name: "description",
-            content: "Login to your Chateá! account to message your friends!",
-        },
-    ];
-}
+import { AuthSubmitLoader } from "~/components/auth-submit-loader/AuthSubmitLoader";
+import { getLoggedUserId } from "~/utils/getLoggedUserId";
+import { handleAuthFormInputs } from "~/utils/handleAuthFormInputs";
 
 export async function loader({ request }: Route.LoaderArgs) {
-    const session = await getSession(request.headers.get("Cookie"));
+    const { loggedUserId } = await getLoggedUserId(request);
 
-    if (session.has("userId")) {
+    if (loggedUserId) {
         throw redirect("/dashboard");
     }
-
-    return data(
-        { error: session.get("error") },
-        {
-            headers: {
-                "Set-Cookie": await commitSession(session),
-            },
-        },
-    );
 }
 
 type FormValues = {
@@ -67,7 +41,7 @@ type FormValues = {
 };
 
 export async function action({ request }: Route.ActionArgs) {
-    await new Promise((r) => setTimeout(r, 3000));
+    await new Promise((r) => setTimeout(r, 1000));
 
     const session = await getSession(request.headers.get("Cookie"));
 
@@ -97,23 +71,39 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function Login() {
-    const fetcher = useFetcher<LoginActionResponse>();
+    const fetcher = useFetcher<typeof action>();
 
     const [inputs, setInputs] = useState({
         username: "",
         password: "",
     });
 
-    function handleInputs(e: ChangeEvent<HTMLInputElement>) {
-        setInputs((prevInputs) => ({
-            ...prevInputs,
-            [e.target.name]: e.target.value,
-        }));
-    }
+    const formInputs: Omit<CustomInputProps, "required" | "onChange">[] = [
+        {
+            type: "text",
+            labelText: "username",
+            icon: "face",
+            id: "username",
+            name: "username",
+            placeholder: "john.doe",
+            clarification:
+                "Should be between 3 and 30 characters long. Only alphanumeric characters, dots and hyphens ('-', '_')",
+            value: inputs.username,
+        },
+        {
+            type: "password",
+            labelText: "password",
+            icon: "lock",
+            id: "password",
+            name: "password",
+            placeholder: "",
+            value: inputs.password,
+        },
+    ];
 
-    const hasValidationErrors = checkForValidationErrors(fetcher);
+    const validationErrors = getValidationErrors(fetcher.data);
 
-    const isSubmitting = fetcher.state === "submitting";
+    const isLogging = fetcher.state === "submitting";
 
     return (
         <main
@@ -122,11 +112,16 @@ export default function Login() {
             ${classes.flexRowCenter}
             `}
         >
+            <title>Login | Welcome back to Chateá!</title>
+            <meta
+                name="description"
+                content="Login to your Chateá! account to message your friends!"
+            />
             <div
                 className={`
-            ${registerStyles.content}
-            ${classes.flexRow}
-        `}
+                ${registerStyles.content}
+                ${classes.flexRow}
+                `}
             >
                 <div
                     className={`
@@ -151,28 +146,22 @@ export default function Login() {
                     className={`
                     ${registerStyles.verticalSeparator}
                     ${classes.radialGradientWithMainColors}
-                `}
+                    `}
                 ></div>
                 <div
                     className={`
                     ${classes.flexColumn}
                     ${registerStyles.rightSide}
-                `}
+                    `}
                 >
                     <AnimatePresence mode="wait">
-                        {isSubmitting ? (
-                            <motion.div
-                                key="loader-wrapper"
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                className={registerStyles.loaderWrapper}
-                            >
-                                <SubmittingLoader
-                                    mainText="Logging in..."
-                                    secondaryText="Checking username and password."
-                                />
-                            </motion.div>
+                        {isLogging ? (
+                            <AuthSubmitLoader
+                                key="submittion-loader"
+                                mainText="Logging"
+                                secondaryText="Logging into your account, please wait..."
+                                includeMotionProps={true}
+                            />
                         ) : (
                             <motion.div
                                 key="form-wrapper"
@@ -183,55 +172,42 @@ export default function Login() {
                                 }}
                                 exit={{ opacity: 0 }}
                                 className={`
-                                    ${classes.flexColumn}
-                                    ${registerStyles.formWrapper}
+                                ${classes.flexColumn}
+                                ${registerStyles.formWrapper}
                                 `}
                             >
-                                {hasValidationErrors ? (
+                                {validationErrors ? (
                                     <ValidationErrors
                                         roundBorders
-                                        title={fetcher.data!.message}
-                                        errors={fetcher.data!.errors}
+                                        title={validationErrors.message}
+                                        errors={validationErrors.errors}
                                     />
                                 ) : null}
                                 <fetcher.Form
                                     className={`
-                                        ${classes.flexColumn}
-                                        ${registerStyles.loginForm}
+                                    ${classes.flexColumn}
+                                    ${registerStyles.loginForm}
                                     `}
                                     method="post"
                                 >
-                                    <h2
-                                        className={`
-                                    ${styles.formTitle}
-                                    ${classes.textSlimCenterSecondaryFont}
-                                `}
-                                    >
+                                    <h2 className={registerStyles.formTitle}>
                                         Enter your username and password
                                     </h2>
-                                    <CustomInput
-                                        required={true}
-                                        type="text"
-                                        labelText="username"
-                                        icon="face"
-                                        id="username"
-                                        name="username"
-                                        placeholder="John_doe"
-                                        clarification="Should be between 3 and 30 characters long. Only alphanumeric characters, dots and hyphens ('-', '_')"
-                                        value={inputs.username}
-                                        onChange={handleInputs}
-                                    />
-                                    <CustomInput
-                                        required={true}
-                                        type="password"
-                                        labelText="password"
-                                        icon="key"
-                                        id="password"
-                                        name="password"
-                                        placeholder=""
-                                        value={inputs.password}
-                                        onChange={handleInputs}
-                                    />
+                                    {formInputs.map((i) => {
+                                        return (
+                                            <CustomInput
+                                                key={i.name}
+                                                {...i}
+                                                onChange={(e) =>
+                                                    handleAuthFormInputs(
+                                                        e,
+                                                        setInputs,
+                                                    )
+                                                }
+                                                required
+                                            />
+                                        );
+                                    })}
                                     <GradientButton
                                         className={
                                             registerStyles.loginFormButton
@@ -249,20 +225,20 @@ export default function Login() {
                                 >
                                     <span
                                         className={`
-                                            ${registerStyles.text}
-                                            ${classes.textSmallSecondary}
+                                        ${registerStyles.text}
+                                        ${classes.textSmallSecondary}
                                         `}
                                     >
                                         Or
                                     </span>
                                 </div>
                                 <NavLink
-                                    className={`
-                                        ${classes.textSmallSecondary}
-                                        ${classes.textAlignCenter}
-                                        ${registerStyles.registerLink}
-                                        `}
                                     to="/register"
+                                    className={`
+                                    ${classes.textSmallSecondary}
+                                    ${classes.textAlignCenter}
+                                    ${registerStyles.registerLink}
+                                    `}
                                 >
                                     Register if you don't have an account yet.
                                 </NavLink>

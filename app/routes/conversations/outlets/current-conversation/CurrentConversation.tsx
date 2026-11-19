@@ -27,7 +27,7 @@ import type { Route } from "./+types/CurrentConversation";
 
 // Validators
 import { CustomErrorBoundary } from "~/components/custom-error-boundary/CustomErrorBoundary";
-import { checkForValidationErrors } from "~/utils/checkForValidationErrors";
+import { getValidationErrors } from "~/utils/getValidationErrors";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { validateGroupUpdate } from "~/validators/validateGroupUpdate";
 import groupsModel from "~/db/groups.model";
@@ -592,7 +592,7 @@ export default function CurrentConversation({
         createdMessage: Message;
     }>({ key: "send-message" });
 
-    const showValidationErrors = checkForValidationErrors(fetcher);
+    const validationErrors = getValidationErrors(fetcher);
 
     const currentIntent = fetcher.formData?.get("intent");
 
@@ -725,12 +725,11 @@ export default function CurrentConversation({
                                     title={sendMessageValidationErrors.message}
                                 />
                             ) : null}
-                            {showValidationErrors ? (
+                            {validationErrors ? (
                                 <ValidationErrors
-                                    roundBorders={false}
                                     className={styles.validationErrors}
-                                    errors={fetcher.data!.errors}
-                                    title={fetcher.data!.message}
+                                    title={validationErrors.message}
+                                    errors={validationErrors.errors}
                                 />
                             ) : null}
                             <title>
