@@ -175,5 +175,9 @@
         .paragraph {
             font-size: var(--font-size-3);
         }
+
+        .links {
+            display: none;
+        }
     }
 }

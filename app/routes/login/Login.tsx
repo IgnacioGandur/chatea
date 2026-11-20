@@ -1,6 +1,7 @@
 import type { CustomInputProps } from "~/components/custom-input/CustomInput";
 import registerStyles from "../register/register.module.css";
 import classes from "~/css/classes.module.css";
+import styles from "~/routes/register/register.module.css";
 
 // Packages
 import { NavLink, redirect, useFetcher } from "react-router";
@@ -13,7 +14,7 @@ import type { Route } from "./+types/Login";
 import CustomInput from "~/components/custom-input/CustomInput";
 import validateUserLogin from "~/validators/validateUserLogin";
 import ValidationErrors from "~/components/validation-errors/ValidationErrors";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, type MotionProps } from "motion/react";
 
 // Validators
 import { commitSession, getSession } from "~/session.server";
@@ -41,7 +42,7 @@ type FormValues = {
 };
 
 export async function action({ request }: Route.ActionArgs) {
-    await new Promise((r) => setTimeout(r, 1000));
+    await new Promise((r) => setTimeout(r, 3000));
 
     const session = await getSession(request.headers.get("Cookie"));
 
@@ -85,9 +86,7 @@ export default function Login() {
             icon: "face",
             id: "username",
             name: "username",
-            placeholder: "john.doe",
-            clarification:
-                "Should be between 3 and 30 characters long. Only alphanumeric characters, dots and hyphens ('-', '_')",
+            placeholder: "",
             value: inputs.username,
         },
         {
@@ -105,6 +104,18 @@ export default function Login() {
 
     const isLogging = fetcher.state === "submitting";
 
+    const motionProps: MotionProps = {
+        initial: {
+            opacity: 0,
+        },
+        animate: {
+            opacity: 1,
+        },
+        exit: {
+            opacity: 0,
+        },
+    };
+
     return (
         <main
             className={`
@@ -117,86 +128,60 @@ export default function Login() {
                 name="description"
                 content="Login to your Chateá! account to message your friends!"
             />
-            <div
-                className={`
-                ${registerStyles.content}
-                ${classes.flexRow}
-                `}
-            >
-                <div
-                    className={`
-                    ${registerStyles.leftSide}
-                    ${classes.flexColumnStartCenter}
-                    `}
-                >
+            <section className={registerStyles.content}>
+                <Blob className={registerStyles.blob} glow />
+                <div className={registerStyles.wrapper}>
                     <h1
                         className={`
-                        ${registerStyles.title}
+                        ${styles.title}
                         ${classes.textWithMainColorsGradient}
-                        ${classes.textSlimCenterSecondaryFont}
                         `}
                     >
                         Welcome back!
                     </h1>
-                    <div className={registerStyles.blobWrapper}>
-                        <Blob />
-                    </div>
-                </div>
-                <div
-                    className={`
-                    ${registerStyles.verticalSeparator}
-                    ${classes.radialGradientWithMainColors}
-                    `}
-                ></div>
-                <div
-                    className={`
-                    ${classes.flexColumn}
-                    ${registerStyles.rightSide}
-                    `}
-                >
                     <AnimatePresence mode="wait">
                         {isLogging ? (
-                            <AuthSubmitLoader
-                                key="submittion-loader"
-                                mainText="Logging"
-                                secondaryText="Logging into your account, please wait..."
-                                includeMotionProps={true}
-                            />
-                        ) : (
                             <motion.div
-                                key="form-wrapper"
-                                initial={{ opacity: 0 }}
-                                animate={{
-                                    opacity: 1,
-                                    transition: { duration: 1 },
-                                }}
-                                exit={{ opacity: 0 }}
+                                {...motionProps}
                                 className={`
-                                ${classes.flexColumn}
+                                ${registerStyles.loaderWrapper}
                                 ${registerStyles.formWrapper}
                                 `}
                             >
-                                {validationErrors ? (
-                                    <ValidationErrors
-                                        roundBorders
-                                        title={validationErrors.message}
-                                        errors={validationErrors.errors}
-                                    />
-                                ) : null}
+                                <AuthSubmitLoader
+                                    key="submition-loader"
+                                    mainText="Logging in"
+                                    secondaryText="Checking your credentials..."
+                                />
+                            </motion.div>
+                        ) : (
+                            <motion.div
+                                key="form"
+                                {...motionProps}
+                                className={`
+                                ${registerStyles.formWrapper}
+                                ${classes.flexColumn}
+                                `}
+                            >
                                 <fetcher.Form
-                                    className={`
-                                    ${classes.flexColumn}
-                                    ${registerStyles.loginForm}
-                                    `}
                                     method="post"
+                                    className={`
+                                    ${registerStyles.form}
+                                    ${classes.flexColumnAlignStretchJustifyEnd}
+                                    `}
                                 >
-                                    <h2 className={registerStyles.formTitle}>
-                                        Enter your username and password
-                                    </h2>
+                                    {validationErrors && (
+                                        <ValidationErrors
+                                            errors={validationErrors.errors}
+                                            title={validationErrors.message}
+                                            roundBorders
+                                        />
+                                    )}
                                     {formInputs.map((i) => {
                                         return (
                                             <CustomInput
                                                 key={i.name}
+                                                className={i.className}
                                                 {...i}
                                                 onChange={(e) =>
                                                     handleAuthFormInputs(
@@ -208,45 +193,21 @@ export default function Login() {
                                             />
                                         );
                                     })}
-                                    <GradientButton
-                                        className={
-                                            registerStyles.loginFormButton
-                                        }
-                                        type="submit"
-                                        glow
-                                    >
+                                    <GradientButton type="submit" glow>
                                         Login
                                     </GradientButton>
-                                </fetcher.Form>
-                                <div
-                                    className={
-                                        registerStyles.horizontalSeparator
-                                    }
-                                >
-                                    <span
-                                        className={`
-                                        ${registerStyles.text}
-                                        ${classes.textSmallSecondary}
-                                        `}
+                                    <NavLink
+                                        to="/register"
+                                        className={registerStyles.registerLink}
                                     >
-                                        Or
-                                    </span>
-                                </div>
-                                <NavLink
-                                    to="/register"
-                                    className={`
-                                    ${classes.textSmallSecondary}
-                                    ${classes.textAlignCenter}
-                                    ${registerStyles.registerLink}
-                                    `}
-                                >
-                                    Register if you don't have an account yet.
-                                </NavLink>
+                                        Not registered yet? Create an account!
+                                    </NavLink>
+                                </fetcher.Form>
                             </motion.div>
                         )}
                     </AnimatePresence>
                 </div>
-            </div>
+            </section>
         </main>
     );
 }

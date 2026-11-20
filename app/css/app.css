@@ -16,7 +16,7 @@ body {
 body {
     display: flex;
     flex-direction: row;
-    height: 100dvh;
+    min-height: 100dvh;
     overflow: hidden;
     font-family: var(--font-main);
 
@@ -66,7 +66,8 @@ button {
     border: none;
     outline: none;
     color: var(--color-text);
-    background-color: var(--color-background);
+    /* background-color: var(--color-background); */
+    background-color: transparent;
 }
 
 button:hover {
@@ -80,4 +81,14 @@ button:hover {
         "wght" 100,
         "GRAD" 0,
         "opsz" 24;
+}
+
+@media screen and (max-width: 480px) {
+    body {
+        overflow: initial;
+
+        main {
+            margin-bottom: calc(3rem + var(--size-3));
+        }
+    }
 }

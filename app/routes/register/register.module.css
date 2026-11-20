@@ -1,161 +1,130 @@
 .register,
 .login {
-    .content {
-        gap: var(--size-4);
-        border-radius: var(--radius-xl);
-        border: 1px solid var(--color-line);
-        min-height: 700px;
-        min-width: 1600px;
+    --text-shadow: 0px 0px 9px var(--color-background);
 
-        .leftSide,
-        .rightSide {
-            flex: 1;
-            padding: var(--size-4);
+    .content {
+        border: 1px solid var(--color-line);
+        border-radius: var(--radius-3xl);
+        padding: var(--size-6);
+        position: relative;
+        width: 95%;
+        height: 90%;
+        overflow: hidden;
+
+        .blob {
+            position: absolute;
+            transform: translate(100px, -200%);
+            width: 600px;
+            height: 600px;
+            animation: animateBlob 15s linear 0.5s alternate infinite;
         }
 
-        .leftSide {
-            position: relative;
-            overflow: hidden;
+        .wrapper {
+            flex: 1;
+            height: 100%;
+            border-radius: inherit;
+            padding: inherit;
+            backdrop-filter: blur(42px);
+            background-color: rgba(0, 0, 0, 0.15);
+            gap: var(--size-6);
 
             > * {
-                flex: 1;
+                flex: 1 1 0;
+                min-width: 0;
             }
 
-            .title {
-                font-size: var(--font-size-7);
-            }
-
-            .blobWrapper {
-                background-image:
-                    radial-gradient(
-                        circle at center,
-                        transparent,
-                        transparent,
-                        transparent,
-                        var(--color-background),
-                        var(--color-background),
-                        var(--color-background)
-                    ),
-                    url("/patterns/wiggle_colored.png");
-                width: 100%;
-                height: 100%;
-                position: absolute;
-                bottom: -60%;
-                left: 0;
-            }
-        }
-
-        .verticalSeparator {
-            flex: 0 0 1px;
-            border-radius: var(--radius-2xl);
-            opacity: 0.2;
-        }
-
-        .rightSide {
-            padding: var(--size-4);
-            gap: var(--size-4);
-            overflow: hidden;
-
-            .loaderWrapper {
-                flex: 1;
-                display: flex;
-            }
-
-            .formWrapper {
-                flex: 1;
-                gap: inherit;
-
-                .form {
-                    flex: inherit;
-                    gap: var(--size-6);
-
-                    .formTitle {
-                        grid-area: formTitle;
-                        font-size: var(--font-size-5);
-                        text-align: start;
-                        font-weight: var(--font-thickness-1);
-                    }
-
-                    .inputsContainer {
-                        display: grid;
-                        grid-template-areas:
-                            "fname lname"
-                            "uname uname"
-                            "pass conf";
-                        gap: inherit;
-
-                        .firstName {
-                            grid-area: fname;
-                        }
-
-                        .lastName {
-                            grid-area: lname;
-                        }
-
-                        .username {
-                            grid-area: uname;
-                        }
-
-                        .password {
-                            grid-area: pass;
-                        }
-
-                        .confirmPassword {
-                            grid-area: conf;
-                        }
-                    }
-
-                    .passwordTester {
-                        grid-area: passwordTester;
-                        border: 1px solid white;
-                        padding: var(--size-2);
-                        border-radius: var(--radius-xl);
-                        text-align: center;
-                    }
-
-                    .passwordTester.match {
-                        background-color: var(--color-success-dimmed);
-                        border: 1px solid var(--color-success);
-                    }
-                    .passwordTester.dontMatch {
-                        background-color: var(--color-error-dimmed);
-                        border: 1px solid var(--color-error-bright);
-                    }
-
-                    .registerButton {
-                        grid-area: registerButton;
-                    }
-                }
-            }
-
-            .horizontalSeparator {
-                position: relative;
-                display: flex;
-                justify-content: center;
-
-                .text {
-                    color: var(--color-text-dimmed);
+            .text {
+                > * {
                     text-align: center;
-                    background-color: var(--color-background);
-                    z-index: 5;
-                    padding: 0 var(--size-2);
+                }
+
+                .title {
+                    font-family: var(--font-secondary);
+                    font-weight: 100;
+                    font-size: var(--font-size-8);
+                    text-shadow: var(--text-shadow);
+                }
+
+                .para {
+                    font-family: var(--font-secondary);
+                    font-size: var(--font-size-5);
+                    font-weight: var(--font-thickness-1);
+                    color: var(--color-text-dimmed);
+                    text-shadow: var(--text-shadow);
                 }
             }
 
-            .horizontalSeparator::before {
-                content: "";
-                position: absolute;
-                inset: 0;
-                margin: auto;
-                width: 100%;
-                height: 1px;
-                opacity: 0.5;
-                background-image: radial-gradient(
-                    circle at center,
-                    var(--color-main),
-                    var(--color-secondary),
-                    transparent
-                );
+            .separator {
+                flex: 0 0 1px;
+                min-width: 1px;
+                background-image: var(--radial-gradient-main-colors);
+                opacity: 0.25;
+            }
+
+            .form {
+                flex: 1;
+                gap: var(--size-6);
+
+                .inputs {
+                    display: grid;
+                    grid-template-areas:
+                        "fname lname"
+                        "uname uname"
+                        "pass conf";
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: var(--size-4);
+
+                    input {
+                        min-width: 0;
+                        width: 100%;
+                    }
+
+                    .firstName {
+                        grid-area: fname;
+                    }
+
+                    .lastName {
+                        grid-area: lname;
+                    }
+
+                    .username {
+                        grid-area: uname;
+                    }
+
+                    .password {
+                        grid-area: pass;
+                    }
+
+                    .confirmPassword {
+                        grid-area: conf;
+                    }
+                }
+
+                .passwordsMessage {
+                    padding: var(--size-4);
+                    border-radius: var(--radius-xl);
+                    text-align: center;
+                    border: 2px solid transparent;
+                    transition: var(--transition-1);
+                    font-size: var(--font-size-9);
+                    font-weight: var(--font-thickness-3);
+                }
+
+                .passwordsMessage.match {
+                    background-color: var(--color-success-dimmed);
+                    border: 2px solid var(--color-success);
+                }
+
+                .passwordsMessage.dontMatch {
+                    background-color: var(--color-error-dimmed);
+                    border: 2px solid var(--color-error);
+                }
+
+                .loginLink {
+                    font-size: var(--font-size-9);
+                    align-self: center;
+                    margin-top: auto;
+                }
             }
         }
     }
@@ -163,38 +132,38 @@
 
 .login {
     .content {
-        .leftSide,
-        .rightSide {
-            padding: var(--size-4);
+        .blob {
+            transform: translate(-100px, -200%);
+            animation: animateBlobFromRightSide 15s linear 0.5s alternate
+                infinite;
+            right: 0;
         }
 
-        .leftSide {
-            justify-content: flex-end;
+        .wrapper {
+            display: grid;
+            grid-template-areas:
+                "title title"
+                "form .";
+            grid-template-columns: repeat(2, minmax(0, 1fr));
 
             .title {
-                flex: initial;
+                grid-area: title;
+                width: fit-content;
+                font-size: var(--font-size-8);
+                font-family: var(--font-secondary);
+                font-weight: 100;
+                text-shadow: var(--text-shadow);
             }
 
-            .blobWrapper {
-                bottom: initial;
-                top: -60%;
-            }
-        }
-
-        .rightSide {
             .formWrapper {
-                gap: var(--size-5);
+                grid-area: form;
 
-                .loginForm {
+                .form {
                     flex: 1;
-                    gap: var(--size-6);
 
-                    .formTitle {
-                        font-weight: var(--font-thickness-2);
-                    }
-
-                    .loginFormButton {
-                        margin-top: auto;
+                    .registerLink {
+                        font-size: var(--font-size-9);
+                        align-self: center;
                     }
                 }
             }
@@ -202,36 +171,231 @@
     }
 }
 
-@media screen and (max-width: 1800px) {
+@keyframes animateBlob {
+    from {
+        transform: translate(100px, -100%);
+    }
+
+    to {
+        transform: translate(100px, 158%);
+    }
+}
+
+@keyframes animateBlobFromRightSide {
+    from {
+        transform: translate(-100px, -200%);
+    }
+    to {
+        transform: translate(-100px, 158%);
+    }
+}
+
+@media screen and (max-width: 1600px) {
     .register {
-        border: 2px solid hotpink;
-        padding: var(--size-6);
+        .blob {
+            transform: translate(50px, -200%);
+        }
+    }
+
+    @keyframes animateBlob {
+        from {
+            transform: translate(50px, -100%);
+        }
+
+        to {
+            transform: translate(50px, 158%);
+        }
+    }
+}
+
+@media screen and (max-width: 1400px) {
+    .login {
+        .content {
+            .wrapper {
+                background-color: rgba(0, 0, 0, 0.65);
+            }
+        }
+    }
+
+    .register {
+        .blob {
+            transform: translate(0px, -100%);
+        }
 
         .content {
-            min-width: initial;
-            min-height: initial;
+            .wrapper {
+                flex-direction: column;
+                background-color: rgba(0, 0, 0, 0.65);
 
-            .rightSide {
-                border: 2px solid cyan;
+                .text {
+                    .para {
+                        display: none;
+                    }
+                }
+
+                .separator {
+                    display: none;
+                }
+
+                .form {
+                    .inputs {
+                        grid-template-areas:
+                            "fname fname lname lname uname uname"
+                            "pass pass pass conf conf conf";
+                        grid-template-columns: repeat(6, minmax(0, 1fr));
+                    }
+                }
             }
+        }
+    }
+
+    @keyframes animateBlob {
+        from {
+            transform: translate(0, -100%);
+        }
+
+        to {
+            transform: translate(0, 200%);
         }
     }
 }
 
 @media screen and (max-width: 1024px) {
+    .login {
+        .content {
+            width: 100%;
+            height: 100%;
+            border-radius: initial;
+
+            .blob {
+                width: 450px;
+                height: 450px;
+                left: 50%;
+            }
+
+            .wrapper {
+                grid-template-areas:
+                    "title title"
+                    "form form";
+
+                .title {
+                    text-align: center;
+                }
+            }
+        }
+    }
+
     .register {
-        background-color: red;
+        .content {
+            width: 100%;
+            height: 100%;
+            border: none;
+
+            .blob {
+                transform: translate(-50%, -200%);
+                left: 50%;
+            }
+        }
+    }
+
+    @keyframes animateBlob {
+        from {
+            transform: translate(-50%, -150%);
+        }
+
+        to {
+            transform: translate(-50%, 150%);
+        }
+    }
+
+    @keyframes animateBlobFromRightSide {
+        from {
+            transform: translate(-50%, -100%);
+        }
+
+        to {
+            transform: translate(-50%, 300%);
+        }
     }
 }
 
 @media screen and (max-width: 768px) {
+    .login {
+        .content {
+            .blob {
+                width: 324px;
+                height: 324px;
+            }
+
+            .wrapper {
+                padding: var(--size-2);
+
+                .title {
+                    font-size: var(--font-size-7);
+                }
+            }
+        }
+    }
+
     .register {
-        background-color: cyan;
+        .content {
+            .blob {
+                width: 450px;
+                height: 450px;
+            }
+
+            .wrapper {
+                .form {
+                    .inputs {
+                        grid-template-areas:
+                            "fname lname"
+                            "uname uname"
+                            "pass conf";
+                        grid-template-columns: repeat(2, minmax(0, 1fr));
+                    }
+                }
+            }
+        }
     }
 }
 
-@media screen and (max-width: 480px) {
+@media screen and (max-width: 600px) {
+    .login {
+        .content {
+            padding: 0;
+
+            .wrapper {
+                padding: var(--size-4);
+            }
+        }
+    }
+
     .register {
-        background-color: lime;
+        .content {
+            padding: 0;
+            border-radius: 0;
+
+            .blob {
+                width: 300px;
+                height: 300px;
+            }
+
+            .wrapper {
+                padding: var(--size-4);
+
+                .text {
+                    .title {
+                        font-size: var(--font-size-7);
+                    }
+                }
+
+                .form {
+                    .inputs {
+                        display: flex;
+                        flex-direction: column;
+                    }
+                }
+            }
+        }
     }
 }

@@ -1,60 +1,54 @@
 .buttonWrapper {
-    height: 2.25rem;
+    border-radius: var(--radius-full);
     position: relative;
 
-    .button,
+    > * {
+        border-radius: inherit;
+    }
+
+    .button {
+        flex: 1;
+        padding: var(--size-3);
+        background-image: linear-gradient(
+            to right,
+            var(--color-main),
+            var(--color-secondary),
+            transparent,
+            transparent
+        );
+        background-size: 400%;
+        background-position: right center;
+        background-repeat: no-repeat;
+        border: 2px solid var(--color-line);
+        font-weight: var(--font-thickness-3);
+        font-size: var(--font-size-9);
+        transition: var(--transition-1);
+    }
+
     .glow {
-        border-radius: var(--radius-full);
+        padding: var(--size-2);
         position: absolute;
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
         width: 100%;
         height: 100%;
-    }
-
-    .button {
-        z-index: 1;
         background-image: linear-gradient(
             to right,
             var(--color-main),
-            var(--color-secondary),
-            transparent,
-            transparent,
-            transparent
+            var(--color-secondary)
         );
-        background-size: 300%;
-        background-repeat: no-repeat;
-        background-position: right bottom;
-        transition: background-position 400ms ease-in-out;
-        border: 1px solid var(--color-line);
-        font-weight: 500;
-    }
-
-    .button:focus-visible {
-        outline: 3px solid var(--color-outline);
-    }
-
-    .glow {
-        --size: 6px;
-
-        width: calc(100% + var(--size));
-        height: calc(100% + var(--size));
-        background-color: transparent;
-        background-image: var(--gradient-main-colors);
-        z-index: 0;
-        filter: blur(4px);
+        z-index: -1;
+        filter: blur(12px);
         opacity: 0;
-        transition: opacity 250ms ease-out;
+        transition: var(--transition-1);
     }
-}
 
-.buttonWrapper:hover {
-    .button {
-        border: none;
-        background-position: left top;
+    .button:hover {
+        background-position: left center;
     }
-    .glow {
+
+    .button:hover + .glow {
         opacity: 1;
     }
 }

@@ -41,6 +41,7 @@ import friendshipModel from "./db/friendship.model";
 import FloatingConversations from "./components/floating-conversations/FloatingConversations";
 import faviconSvg from "/images/current_conversation_logo.svg";
 import VerticalNavbar from "./components/vertical-navbar/VerticalNavbar";
+import { MobileNavbar } from "./components/mobile-navbar/MobileNavbar";
 
 export const links: Route.LinksFunction = () => [
     {
@@ -97,6 +98,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <Toaster position="top-center" />
                 <VerticalNavbar />
                 {children}
+                <MobileNavbar />
                 <ScrollRestoration />
                 <FloatingConversations />
                 <Scripts />
@@ -144,11 +146,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
                     </pre>
                 )}
                 <div className={styles.links}>
-                    <NavLink
-                        title="Go to home."
-                        className={styles.link}
-                        to="/"
-                    >
+                    <NavLink title="Go to home." className={styles.link} to="/">
                         Go home
                     </NavLink>
                     <button
@@ -161,11 +159,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
                 </div>
             </section>
             <section className={styles.graphics}>
-                <img
-                    src={image}
-                    alt="Not found"
-                    className={styles.image}
-                />
+                <img src={image} alt="Not found" className={styles.image} />
             </section>
         </main>
     );

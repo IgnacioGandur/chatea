@@ -33,6 +33,13 @@
 
 /* Display Styles */
 
+.flexColumnAlignStretchJustifyEnd {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+}
+
 .flexRowAlignEndJustifyBetween {
     display: flex;
     align-items: end;

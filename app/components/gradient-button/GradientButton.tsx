@@ -1,3 +1,4 @@
+import classes from "~/css/classes.module.css";
 import styles from "./GradientButton.module.css";
 
 interface GradientButtonProps {
@@ -17,13 +18,15 @@ export default function GradientButton({
         <div
             className={`
                 ${className ?? ""}
+                ${classes.flexRow}
                 ${styles.buttonWrapper}
             `}
         >
             <button
                 type={type}
                 className={`
-                    ${styles.button}
+                ${styles.button}
+                ${classes.outline1}
                 `}
             >
                 {children}

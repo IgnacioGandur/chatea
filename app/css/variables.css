@@ -18,6 +18,8 @@
     --color-background: #e0e1dd;
     /* TODO: Search a color for this variable. */
     --color-background-alt: #ffffff;
+    --color-background-transparent: #e0e1dd77;
+    --color-background-inverted: #0b090a;
     --color-text: #062726;
     --color-text-dimmed: #343a40;
 
@@ -108,6 +110,12 @@
         var(--color-main-light),
         var(--color-secondary-light)
     );
+
+    --radial-gradient-main-colors: radial-gradient(
+        circle at center,
+        var(--color-main),
+        var(--color-secondary)
+    );
 }
 
 @media (prefers-color-scheme: dark) {
@@ -116,6 +124,8 @@
         --color-background: #0b090a;
         /* --color-background-alt: #26262c; */
         --color-background-alt: #1b1b1e;
+        --color-background-transparent: #0b090a77;
+        --color-background-inverted: #e0e1dd;
         --color-text: #f6f7f8;
         --color-text-dimmed: #b4bcc7;
 
