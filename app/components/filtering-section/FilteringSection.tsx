@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import type { FilterOption } from "~/types/FilterOption";
 import Popover from "../popover/Popover";
 import { Form, useSubmit, useLocation } from "react-router";
@@ -10,9 +11,7 @@ interface FilteringSectionProps {
     extraFilterOptions?: FilterOption[];
     inputName: string;
     defaultInputValue: string;
-    placeholderText: string;
     className?: string;
-    showLabelText?: boolean;
     children?: ReactNode;
     includeEmptyDiv?: boolean;
 }
@@ -22,9 +21,7 @@ export default function FilteringSection({
     extraFilterOptions,
     inputName,
     defaultInputValue,
-    placeholderText,
     className,
-    showLabelText = true,
     includeEmptyDiv = true,
     children,
 }: FilteringSectionProps) {
@@ -36,12 +33,12 @@ export default function FilteringSection({
     const defaultOptions: FilterOption[] = [
         {
             icon: "clock_arrow_up",
-            text: "older first",
+            text: "oldest first",
             value: "asc",
         },
         {
             icon: "clock_arrow_down",
-            text: "newer first",
+            text: "newest first",
             value: "desc",
         },
     ];
@@ -60,15 +57,10 @@ export default function FilteringSection({
         <Form
             method="get"
             className={`
-                    ${styles.searchForm}
-                    ${classes.flexColumn}
-                `}
+            ${styles.searchForm}
+            ${classes.flexColumn}
+            `}
         >
-            {showLabelText && (
-                <label className={classes.textSmallSecondary} htmlFor="search">
-                    {placeholderText}
-                </label>
-            )}
             <div
                 className={`
                 ${styles.inputWrapper}
@@ -81,14 +73,7 @@ export default function FilteringSection({
                     ${classes.gridCenter}
                     `}
                 >
-                    <span
-                        className={`
-                        material-symbols-rounded
-                        ${styles.icon}
-                        `}
-                    >
-                        search
-                    </span>
+                    <GoogleIcon icon="search" className={styles.icon} />
                 </div>
                 <input
                     ref={inputRef}
@@ -122,15 +107,13 @@ export default function FilteringSection({
             anchorButtonTitle="Open filter options"
             anchorName="--filter-options"
             popoverTarget="filter-options"
-            buttonContent={
-                <span className="material-symbols-rounded">tune</span>
-            }
+            buttonContent={<GoogleIcon icon="tune" className={styles.icon} />}
             anchorButtonAriaLabel="Open filter options"
             anchorButtonClass={`
-                    ${styles.optionsButton}
-                    ${classes.gridCenter}
-                    ${classes.outline1}
-                `}
+            ${styles.optionsButton}
+            ${classes.gridCenter}
+            ${classes.outline1}
+            `}
             altPopoverClass={styles.filterPopover}
         >
             <Form
@@ -169,15 +152,10 @@ export default function FilteringSection({
                                     value={o.value}
                                     type="submit"
                                 >
-                                    <span
-                                        aria-hidden
-                                        className={`
-                                        ${styles.icon}
-                                        material-symbols-rounded
-                                        `}
-                                    >
-                                        {o.icon}
-                                    </span>
+                                    <GoogleIcon
+                                        icon={o.icon}
+                                        className={styles.icon}
+                                    />
                                     <div
                                         aria-hidden
                                         className={styles.separator}

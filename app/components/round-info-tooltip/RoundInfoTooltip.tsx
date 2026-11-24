@@ -1,4 +1,5 @@
-import type { MaterialSymbols } from "material-design-icons-literal-types";
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
+import type { MaterialSymbol } from "material-symbols";
 import styles from "./RoundInfoTooltip.module.css";
 import classes from "~/css/classes.module.css";
 import { useId } from "react";
@@ -6,7 +7,7 @@ import { useId } from "react";
 interface RoundInfoTooltipProps {
     className?: string;
     buttonClassName?: string;
-    icon: MaterialSymbols;
+    icon: MaterialSymbol;
     iconClassName?: string;
     tooltipMessage: string;
 }
@@ -36,11 +37,14 @@ export default function RoundInfoTooltip({
                 type="button"
                 aria-labelledby={tooltipId}
             >
-                <span
-                    className={`${classes.defaultIcon} ${iconClassName ? iconClassName : ""} material-symbols-rounded`}
-                >
-                    {icon}
-                </span>
+                <GoogleIcon
+                    icon={icon}
+                    className={`
+                ${styles.icon}
+                ${classes.defaultIcon}
+                ${iconClassName ? iconClassName : ""}
+                `}
+                />
                 <span className={classes.srOnly}>More information</span>
             </button>
             <span

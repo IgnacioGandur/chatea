@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import type { StateMessage } from "./ConversationMessages";
 import styles from "./ConversationMessages.module.css";
 
@@ -7,15 +8,11 @@ interface MessageReadTickProps {
 
 export default function MessageReadTick({ m }: MessageReadTickProps) {
     return (
-        <span
+        <GoogleIcon
+            icon={m.isRead ? "done_all" : "check"}
+            className={styles.readIcon}
+            ariaLabel={m.isRead ? "Message read" : "Message unread"}
             title={m.isRead ? "Message read" : "Message unread"}
-            aria-label={m.isRead ? "Message read" : "Message unread"}
-            className={`
-            material-symbols-rounded
-            ${styles.readIcon}
-            `}
-        >
-            {m.isRead ? "done_all" : "check"}
-        </span>
+        />
     );
 }

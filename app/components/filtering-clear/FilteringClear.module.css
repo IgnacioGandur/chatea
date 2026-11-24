@@ -9,6 +9,7 @@
         border: 2px solid var(--color-line);
         padding: var(--size-2) calc(var(--size-2) * 1.5);
         transition: var(--transition-1);
+        text-align: center;
     }
 
     .clearFiltersButton:hover {

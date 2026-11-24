@@ -1,9 +1,16 @@
 import styles from "./Logo.module.css";
 
-export default function Logo() {
+interface LogoProps {
+    className?: string;
+}
+
+export default function Logo({ className }: LogoProps) {
     return (
         <svg
-            className={styles.logo}
+            className={`
+            ${styles.logo}
+            ${className ?? ""}
+            `}
             width="418"
             height="418"
             viewBox="0 0 418 418"
@@ -46,10 +53,7 @@ export default function Logo() {
                     gradientUnits="userSpaceOnUse"
                 >
                     <stop stopColor="#9B5DE5" />
-                    <stop
-                        offset="1"
-                        stopColor="#00BBF9"
-                    />
+                    <stop offset="1" stopColor="#00BBF9" />
                 </linearGradient>
             </defs>
         </svg>

@@ -20,15 +20,16 @@ export default function ConversationsSidebar({
     titleOrUsername,
     filter,
 }: ConversationsSidebarProps) {
-    //TODO: Update the conversation preview when a message is sent.
-
     return (
         <Suspense fallback={<ConversationsSidebarSkeleton />}>
             <Await resolve={conversationsPagePromise}>
                 {(initialPage) => {
                     if (initialPage.conversations.length === 0) {
                         return (
-                            <ConversationsSidebarEmpty className={className} />
+                            <ConversationsSidebarEmpty
+                                isSearchingConversations={!!titleOrUsername}
+                                className={className}
+                            />
                         );
                     }
 

@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import logoDark from "/images/icon_light.svg";
 import logoLight from "/images/icon_dark.svg";
 import styles from "./About.module.css";
@@ -51,15 +52,11 @@ export default function About() {
                         `}
                     >
                         <span className={styles.letter}>J</span>
-                        <span
-                            aria-hidden
-                            className={`
-                            material-symbols-rounded
-                            ${styles.icon}
-                            `}
-                        >
-                            crown
-                        </span>
+                        <GoogleIcon
+                            ariaHidden
+                            icon="crown"
+                            className={styles.icon}
+                        />
                         <span className={styles.letter}>I</span>
                     </div>
                     <div

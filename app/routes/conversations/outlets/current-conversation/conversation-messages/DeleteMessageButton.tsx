@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import type { FetcherWithComponents } from "react-router";
 import type { StateMessage } from "./ConversationMessages";
 import Popover from "~/components/popover/Popover";
@@ -21,9 +22,7 @@ export default function DeleteMessageButton({
         <Popover
             anchorName={`--delete-message-${m.id}`}
             popoverTarget={`delete-message-${m.id}`}
-            buttonContent={
-                <span className="material-symbols-rounded">close</span>
-            }
+            buttonContent={<GoogleIcon icon="close" className={styles.icon} />}
             altPopoverClass={styles.deleteMessageForm}
             anchorButtonClass={styles.showDeleteMessageFormButton}
             anchorButtonAriaLabel="Delete this message"

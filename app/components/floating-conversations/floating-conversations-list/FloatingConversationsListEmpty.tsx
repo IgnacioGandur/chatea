@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import classes from "~/css/classes.module.css";
 import styles from "./FloatingConversationsList.module.css";
 
@@ -9,15 +10,13 @@ export default function FloatingConversationsListEmpty() {
             ${classes.flexColumnCenter}
             `}
         >
-            <span
+            <GoogleIcon
+                icon="voice_selection_off"
                 className={`
-                material-symbols-rounded
                 ${styles.icon}
                 ${classes.textWithMainColorsGradient}
                 `}
-            >
-                voice_selection_off
-            </span>
+            />
             <p
                 className={`
                 ${styles.para}

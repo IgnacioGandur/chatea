@@ -1,13 +1,14 @@
-import type { MaterialSymbols } from "material-design-icons-literal-types";
+import type { MaterialSymbol } from "material-symbols";
 import styles from "./AltPopover.module.css";
 import { useRef, useState } from "react";
 import { useClickOutside } from "~/hooks/useClickOutside";
+import { GoogleIcon } from "../google-icon/GoogleIcon";
 
 interface AltPopoverProps {
     popoverPosition?: "left" | "bottom" | "top" | "right";
     className?: string;
     buttonClassName?: string;
-    icon?: MaterialSymbols;
+    icon?: MaterialSymbol;
     popoverContentClass?: string;
     children: React.ReactNode;
 }
@@ -35,9 +36,7 @@ export default function AltPopover({
                 onClick={togglePopover}
                 className={`${styles.showPopoverButton} ${buttonClassName ? buttonClassName : ""}`}
             >
-                <span className={`${styles.icon} material-symbols-rounded`}>
-                    {icon}
-                </span>
+                <GoogleIcon className={styles.icon} icon={icon} />
             </button>
             {showPopover ? (
                 <div

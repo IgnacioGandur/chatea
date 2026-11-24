@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import classes from "~/css/classes.module.css";
 import styles from "./FloatingCurrentConversation.module.css";
 import { useEffect, useRef } from "react";
@@ -60,10 +61,7 @@ export default function SendMessageForm({
                     <ul className={styles.errors}>
                         {fetcher.data.errors.map((e, i) => {
                             return (
-                                <li
-                                    key={i}
-                                    className={styles.error}
-                                >
+                                <li key={i} className={styles.error}>
                                     {e.message}
                                 </li>
                             );
@@ -97,14 +95,7 @@ export default function SendMessageForm({
                     `}
                     type="submit"
                 >
-                    <span
-                        className={`
-                            material-symbols-rounded
-                            ${styles.icon}
-                        `}
-                    >
-                        arrow_upward
-                    </span>
+                    <GoogleIcon icon="arrow_upward" className={styles.icon} />
                 </button>
             </fetcher.Form>
         </div>

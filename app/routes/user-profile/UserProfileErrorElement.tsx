@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import type { MaterialSymbol } from "material-symbols";
 import { useParams, useRevalidator } from "react-router";
 import classes from "~/css/classes.module.css";
@@ -48,7 +49,7 @@ export default function UserProfileErrorElement({
 
     const { title, icon, main, secondary } = content[errorType];
 
-    const links = [
+    const links: { to: string; text: string; icon: MaterialSymbol }[] = [
         {
             to: "/",
             text: "Go back to home",
@@ -66,9 +67,9 @@ export default function UserProfileErrorElement({
     return (
         <main
             className={`
-                    ${styles.errorElement}
-                    ${classes.flexColumnAlignCenterJustifyCenter}
-                `}
+            ${styles.errorElement}
+            ${classes.flexColumnAlignCenterJustifyCenter}
+            `}
         >
             <title>{pageTitle}</title>
             <span
@@ -79,17 +80,14 @@ export default function UserProfileErrorElement({
             >
                 {isRetrying ? "Trying again..." : "Oooops!"}
             </span>
-            <span
-                aria-hidden
+            <GoogleIcon
+                icon={icon}
                 className={`
-                        material-symbols-rounded
-                        ${styles.mainIcon}
-                        ${classes.textWithMainColorsGradient}
-                        ${isRetrying ? classes.spinIcon : ""}
-                    `}
-            >
-                {icon}
-            </span>
+                ${styles.icon}
+                ${classes.textWithMainColorsGradient}
+                ${isRetrying ? classes.spinIcon : ""}
+                `}
+            />
             <div
                 className={`
                         ${styles.wrapper}
@@ -125,15 +123,11 @@ export default function UserProfileErrorElement({
                         ${classes.flexRowStartCenter}
                         `}
                     >
-                        <span
-                            aria-hidden
-                            className={`
-                                material-symbols-rounded
-                                ${classes.icon}
-                            `}
-                        >
-                            help
-                        </span>
+                        <GoogleIcon
+                            ariaHidden
+                            icon="help"
+                            className={styles.icon}
+                        />
                         <div
                             className={`
                                 ${styles.separator}
@@ -161,15 +155,11 @@ export default function UserProfileErrorElement({
                                     key={l.text}
                                     to={l.to}
                                 >
-                                    <span
-                                        aria-hidden
-                                        className={`
-                                                material-symbols-rounded
-                                                ${styles.icon}
-                                            `}
-                                    >
-                                        {l.icon}
-                                    </span>
+                                    <GoogleIcon
+                                        ariaHidden
+                                        icon={l.icon}
+                                        className={styles.icon}
+                                    />
                                     <span
                                         aria-hidden
                                         className={styles.separator}
@@ -191,15 +181,11 @@ export default function UserProfileErrorElement({
                                         `}
                                 onClick={() => revalidate()}
                             >
-                                <span
-                                    aria-hidden
-                                    className={`
-                                            material-symbols-rounded
-                                            ${styles.icon}
-                                            `}
-                                >
-                                    refresh
-                                </span>
+                                <GoogleIcon
+                                    ariaHidden
+                                    icon="refresh"
+                                    className={styles.icon}
+                                />
                                 <div className={styles.separator}></div>
                                 <span className={styles.text}>Try again</span>
                             </button>

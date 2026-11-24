@@ -1,3 +1,11 @@
+.emptyMessages {
+    padding: var(--size-2);
+
+    .title {
+        text-align: center;
+    }
+}
+
 .messages {
     gap: var(--size-3);
     flex: 1;
@@ -269,5 +277,28 @@
 
     .wrapper:has(input[type="text"]:focus) {
         outline: 2px solid var(--color-outline);
+    }
+}
+
+@media screen and (max-width: 1024px) {
+    .messages {
+        .message {
+            .wrapper {
+                max-width: 95%;
+            }
+        }
+    }
+}
+
+/* FIX: On mobile current conversation should take 100% of the height and the messages container should scroll the overflow */
+@media screen and (max-width: 480px) {
+    .messages {
+        .message.bottomMargin {
+            margin-bottom: 0px;
+        }
+
+        .scrollToBottomAnchor {
+            min-height: 1px;
+        }
     }
 }

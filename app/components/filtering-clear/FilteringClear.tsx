@@ -1,31 +1,37 @@
-import { NavLink } from "react-router";
+import { NavLink, useLocation } from "react-router";
 import classes from "~/css/classes.module.css";
 import styles from "./FilteringClear.module.css";
+import { useFilteringByText } from "~/hooks/useFilteringByText";
 
 interface FilteringClearProps {
-    showComponent: boolean;
-    filteringText: string;
-    navlinkTo: string;
+    search: string;
+    filter: string;
+    className?: string;
 }
 
 export default function FilteringClear({
-    showComponent,
-    filteringText,
-    navlinkTo,
+    className,
+    search,
+    filter,
 }: FilteringClearProps) {
+    const location = useLocation();
+    const showComponent = search || filter;
+    const filteringByText = useFilteringByText(filter, search);
+
     return showComponent ? (
         <div
             className={`
-                ${styles.filteringText}
-                ${classes.flexRowAlignCenterJustifyBetween}
+            ${className ?? ""}
+            ${styles.filteringText}
+            ${classes.flexRowAlignCenterJustifyBetween}
             `}
         >
-            <p className={classes.textSmallSecondary}>{filteringText}</p>
+            <p className={classes.textSmallSecondary}>{filteringByText}</p>
             <NavLink
-                to={navlinkTo}
+                to={location.pathname}
                 className={`
-                    ${styles.clearFiltersButton}
-                    ${classes.gridCenter}
+                ${styles.clearFiltersButton}
+                ${classes.gridCenter}
                 `}
             >
                 Clear filter

@@ -1,14 +1,22 @@
 .customPageLoader {
     flex: 1;
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    justify-content: center;
     gap: var(--size-6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 
     .title {
         font-size: var(--font-size-6);
         font-family: var(--font-secondary);
         font-weight: 200;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .customPageLoader {
+        .title {
+            font-size: var(--font-size-5);
+        }
     }
 }

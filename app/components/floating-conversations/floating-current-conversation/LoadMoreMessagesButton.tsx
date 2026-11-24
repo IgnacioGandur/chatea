@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import classes from "~/css/classes.module.css";
 import styles from "./FloatingCurrentConversation.module.css";
 
@@ -25,14 +26,7 @@ export default function LoadMoreMessagesButton({
                 >
                     Load more messages
                 </span>
-                <span
-                    className={`
-                    material-symbols-rounded
-                    ${styles.icon}
-                    `}
-                >
-                    sync
-                </span>
+                <GoogleIcon icon="sync" className={styles.icon} />
             </button>
         </li>
     );

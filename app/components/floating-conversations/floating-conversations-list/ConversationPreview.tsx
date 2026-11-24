@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import classes from "~/css/classes.module.css";
 import styles from "./FloatingConversationsList.module.css";
 
@@ -44,32 +45,28 @@ export default function ConversationPreview({
                     `}
                 />
                 {isGroup ? (
-                    <span
-                        aria-label="Group conversation"
+                    <GoogleIcon
+                        ariaLabel="Group conversation"
                         title="Group conversation"
+                        icon="group"
                         className={`
-                        material-symbols-rounded
                         ${classes.textWithMainColorsGradient}
                         ${styles.groupIcon}
                         ${styles.icon}
                         `}
-                    >
-                        group
-                    </span>
+                    />
                 ) : null}
                 {loggedUserIsGroupOwner ? (
-                    <span
+                    <GoogleIcon
                         aria-label="Owned conversation"
                         title="Owned conversation"
                         className={`
-                        material-symbols-rounded
                         ${styles.icon}
                         ${styles.ownerIcon}
                         ${classes.textWithMainColorsGradient}
                         `}
-                    >
-                        crown
-                    </span>
+                        icon="crown"
+                    />
                 ) : null}
             </div>
             <div

@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import type { Stat } from "./UserProfile.tsx";
 import logo from "~/../public/images/icon_light.svg";
 import classes from "~/css/classes.module.css";
@@ -51,11 +52,7 @@ export default function Skeleton({}: SkeletonProps) {
                     ${classes.flexRowAlignCenterJustifyCenter}
                 `}
             >
-                <img
-                    className={styles.logo}
-                    src={logo}
-                    alt="Website logo"
-                />
+                <img className={styles.logo} src={logo} alt="Website logo" />
                 <h2 className={styles.title}>Chateá!</h2>
                 <div
                     className={`
@@ -111,16 +108,14 @@ export default function Skeleton({}: SkeletonProps) {
                         ${classes.flexRowStartCenter}
                     `}
                 >
-                    <span
-                        aria-hidden
+                    <GoogleIcon
+                        ariaHidden
+                        icon="query_stats"
                         className={`
-                            material-symbols-rounded
-                            ${styles.icon}
-                            ${classes.textWithMainColorsGradient}
+                        ${styles.icon}
+                        ${classes.textWithMainColorsGradient}
                         `}
-                    >
-                        query_stats
-                    </span>
+                    />
                     <div
                         aria-hidden
                         className={`
@@ -144,26 +139,18 @@ export default function Skeleton({}: SkeletonProps) {
                 >
                     {stats.map((s, i) => {
                         return (
-                            <li
-                                key={i}
-                                className={styles.stat}
-                            >
+                            <li key={i} className={styles.stat}>
                                 <header
                                     className={`
                                         ${styles.statHeader}
                                         ${classes.flexRowStartCenter}
                                     `}
                                 >
-                                    <span
-                                        aria-hidden
-                                        className={`
-                                            material-symbols-rounded
-                                            ${styles.icon}
-                                            ${classes.textWithMainColorsGradient}
-                                        `}
-                                    >
-                                        {s.icon}
-                                    </span>
+                                    <GoogleIcon
+                                        ariaHidden
+                                        icon={s.icon}
+                                        className={styles.icon}
+                                    />
                                     <div
                                         aria-hidden
                                         className={`

@@ -382,6 +382,7 @@
     font-family: var(--font-secondary);
     font-size: var(--font-size-6);
     font-weight: 300;
+    text-transform: capitalize;
 }
 
 .titleSmall {
@@ -538,6 +539,21 @@
 }
 
 @keyframes spinIcon {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.spinIcon1sLinearInfinite {
+    transform: rotate(0deg);
+    transform-origin: center;
+    animation: spinIcon1sLinearInfinite 750ms linear infinite;
+}
+
+@keyframes spinIcon1sLinearInfinite {
+    from {
+        transform: rotate(0deg);
+    }
     to {
         transform: rotate(360deg);
     }

@@ -1,17 +1,18 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import Popover from "../popover/Popover";
 import PillButton from "../pill-button/PillButton";
 import CustomInput from "../custom-input/CustomInput";
 import styles from "./EditFieldButton.module.css";
 import type { FetcherWithComponents } from "react-router";
 import classes from "~/css/classes.module.css";
-import type { MaterialSymbols } from "material-design-icons-literal-types";
+import type { MaterialSymbol } from "material-symbols";
 
 interface EditFieldButtonProps {
     anchorButtonClass?: string;
     fieldId: string;
     labelText: string;
-    inputIcon: MaterialSymbols;
-    buttonIcon?: MaterialSymbols;
+    inputIcon: MaterialSymbol;
+    buttonIcon?: MaterialSymbol;
     placeholder: string;
     inputName: string;
     intentValue: string;
@@ -40,11 +41,13 @@ export default function EditFieldButton({
             anchorName={`--${fieldId}`}
             popoverTarget={fieldId}
             buttonContent={
-                <span
-                    className={`${classes.defaultIcon} ${styles.buttonIcon} material-symbols-rounded`}
-                >
-                    {buttonIcon ? buttonIcon : "edit"}
-                </span>
+                <GoogleIcon
+                    icon={buttonIcon ? buttonIcon : "edit"}
+                    className={`
+                    ${styles.buttonIcon}
+                    ${classes.defaultIcon}
+                    `}
+                />
             }
             anchorButtonAriaLabel={labelText}
             anchorButtonTitle={labelText}
@@ -58,11 +61,7 @@ export default function EditFieldButton({
                 `}
                 method="post"
             >
-                <input
-                    type="hidden"
-                    name="intent"
-                    value={intentValue}
-                />
+                <input type="hidden" name="intent" value={intentValue} />
                 <CustomInput
                     labelText={labelText}
                     id={fieldId}

@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import UserProfileErrorElement from "./UserProfileErrorElement";
 import type { $ZodIssue } from "zod/v4/core";
 import logo from "~/../public/images/icon_light.svg";
@@ -170,11 +171,7 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
     );
 
     const cancelFriendshipInputHtml = (
-        <input
-            type="hidden"
-            name="intent"
-            value="cancel-friendship"
-        />
+        <input type="hidden" name="intent" value="cancel-friendship" />
     );
 
     const sendFriendshipRequestHtml = (
@@ -192,7 +189,7 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                 `}
                 type="submit"
             >
-                <span className="material-symbols-rounded">person_add</span>
+                <GoogleIcon icon="person_add" className={styles.icon} />
                 <div className={styles.separator}></div>
                 <span className={styles.text}>Send friendship request</span>
             </button>
@@ -210,7 +207,7 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                 `}
                 type="submit"
             >
-                <span className="material-symbols-rounded">person_cancel</span>
+                <GoogleIcon icon="person_cancel" className={styles.icon} />
                 <div className={styles.separator}></div>
                 <span className={styles.text}>Cancel friendship request</span>
             </button>
@@ -227,7 +224,7 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                 `}
                 type="submit"
             >
-                <span className="material-symbols-rounded">person_remove</span>
+                <GoogleIcon icon="person_remove" className={styles.icon} />
                 <div className={styles.separator}></div>
                 <span className={styles.text}>Remove from friends</span>
             </button>
@@ -363,15 +360,11 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                                                         ${classes.flexRowStartCenter}
                                                     `}
                                             >
-                                                <span
-                                                    aria-hidden
-                                                    className={`
-                                                        material-symbols-rounded
-                                                        ${styles.icon}
-                                                        `}
-                                                >
-                                                    verified
-                                                </span>
+                                                <GoogleIcon
+                                                    ariaHidden
+                                                    icon="verified"
+                                                    className={styles.icon}
+                                                />
                                                 <span
                                                     aria-hidden
                                                     className={styles.separator}
@@ -420,16 +413,14 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                                             ${classes.flexRowStartCenter}
                                         `}
                                 >
-                                    <span
-                                        aria-hidden
+                                    <GoogleIcon
+                                        ariaHidden
+                                        icon="query_stats"
                                         className={`
-                                                material-symbols-rounded
-                                                ${styles.icon}
-                                                ${classes.textWithMainColorsGradient}
-                                            `}
-                                    >
-                                        query_stats
-                                    </span>
+                                        ${styles.icon}
+                                        ${classes.textWithMainColorsGradient}
+                                        `}
+                                    />
                                     <div
                                         aria-hidden
                                         className={`
@@ -463,16 +454,13 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                                                             ${classes.flexRowStartCenter}
                                                         `}
                                                 >
-                                                    <span
-                                                        aria-hidden
+                                                    <GoogleIcon
+                                                        icon={s.icon}
                                                         className={`
-                                                                material-symbols-rounded
-                                                                ${styles.icon}
-                                                                ${classes.textWithMainColorsGradient}
-                                                            `}
-                                                    >
-                                                        {s.icon}
-                                                    </span>
+                                                        ${styles.icon}
+                                                        ${classes.textWithMainColorsGradient}
+                                                        `}
+                                                    />
                                                     <div
                                                         aria-hidden
                                                         className={`

@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import { type loader as RootLoaderResponse } from "~/root";
 import styles from "./Notifications.module.css";
 import classes from "~/css/classes.module.css";
@@ -16,16 +17,7 @@ export default function Notifications() {
 
     const fetcher = useFetcher<typeof RootLoaderResponse>();
 
-    const icon = (
-        <span
-            className={`
-            material-symbols-rounded
-            ${classes.defaultIcon}
-            `}
-        >
-            notifications
-        </span>
-    );
+    const icon = <GoogleIcon icon="notifications" className={styles.icon} />;
 
     const suspenseLoaderButton = (
         <button
@@ -34,14 +26,7 @@ export default function Notifications() {
             ${classes.suspenseBackgroundAnimation}
             `}
         >
-            <span
-                className={`
-                material-symbols-rounded
-                ${classes.loaderIcon}
-                `}
-            >
-                abc
-            </span>
+            <GoogleIcon icon="abc" className={classes.loaderIcon} />
         </button>
     );
 
@@ -82,15 +67,13 @@ export default function Notifications() {
                                         <h3 className={classes.titleSmall}>
                                             Friendship Requests
                                         </h3>
-                                        <span
+                                        <GoogleIcon
                                             className={`
-                                            material-symbols-rounded
-                                            ${classes.iconWithGradientColors}
                                             ${styles.icon}
+                                            ${classes.iconWithGradientColors}
                                             `}
-                                        >
-                                            brightness_empty
-                                        </span>
+                                            icon="brightness_empty"
+                                        />
                                         <p className={classes.smallText}>
                                             You don't have any friendship
                                             requests...
@@ -218,15 +201,13 @@ export default function Notifications() {
                                                                         classes.roundDefaultButton
                                                                     }
                                                                 >
-                                                                    <span
+                                                                    <GoogleIcon
+                                                                        icon="progress_activity"
                                                                         className={`
-                                                                        material-symbols-rounded
+                                                                        ${styles.icon}
                                                                         ${classes.spinIcon}
-                                                                        ${classes.icon}
                                                                         `}
-                                                                    >
-                                                                        progress_activity
-                                                                    </span>
+                                                                    />
                                                                 </div>
                                                             ) : (
                                                                 <PillButton
@@ -254,15 +235,13 @@ export default function Notifications() {
                                                                         classes.roundDefaultButton
                                                                     }
                                                                 >
-                                                                    <span
+                                                                    <GoogleIcon
+                                                                        icon="progress_activity"
                                                                         className={`
-                                                                        material-symbols-rounded
+                                                                        ${styles.icon}
                                                                         ${classes.spinIcon}
-                                                                        ${classes.icon}
                                                                         `}
-                                                                    >
-                                                                        progress_activity
-                                                                    </span>
+                                                                    />
                                                                 </div>
                                                             ) : (
                                                                 <PillButton

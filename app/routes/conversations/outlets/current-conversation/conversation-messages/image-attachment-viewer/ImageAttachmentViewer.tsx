@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import styles from "./ImageAttachmentViewer.module.css";
 import classes from "~/css/classes.module.css";
 import { useEffect, useRef, useState } from "react";
@@ -112,12 +113,7 @@ export default function ImageAttachmentViewer({
                             ${styles.closeDialogButton}
                         `}
                     >
-                        <span
-                            aria-hidden
-                            className="material-symbols-rounded"
-                        >
-                            close
-                        </span>
+                        <GoogleIcon icon="close" className={styles.icon} />
                     </button>
                 </div>
             </dialog>

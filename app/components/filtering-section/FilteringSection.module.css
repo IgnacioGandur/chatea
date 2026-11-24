@@ -4,102 +4,157 @@
 
     .childrenAndFormWrapper {
         gap: inherit;
-    }
-}
 
-.searchForm {
-    gap: var(--size-2);
-
-    label {
-        padding-left: var(--size-1);
-    }
-
-    .inputWrapper {
-        min-width: 500px;
-        border: 2px solid var(--color-line);
-        border-radius: var(--radius-full);
-        transition: var(--transition-1);
-
-        > * {
-            padding: calc(var(--size-1) * 1.5);
-        }
-
-        .iconWrapper {
-            .icon {
-                font-size: 1.25rem;
-            }
-        }
-
-        input {
-            flex: 1;
-            background-color: transparent;
-            border: none;
-            outline: none;
-            color: var(--color-text);
-        }
-    }
-
-    .inputWrapper:has(input:focus-visible),
-    .inputWrapper:has(input:hover) {
-        background-color: var(--color-main-transparent);
-    }
-}
-
-.filterPopover {
-    margin-top: var(--size-2);
-    margin-right: var(--size-2);
-    backdrop-filter: blur(12px);
-    background-color: #000000bb;
-    box-shadow: var(--shadow-2);
-    padding: var(--size-2);
-    gap: var(--size-2);
-
-    .optionsForm {
-        background-color: transparent;
-        gap: var(--size-2);
-
-        .title {
-            color: var(--color-text-dimmed);
-        }
-
-        .options {
-            list-style-type: none;
+        .searchForm {
             gap: var(--size-2);
-            display: grid;
-            grid-template-columns: 1fr 1fr;
 
-            .option {
-                display: contents;
+            label {
+                padding-left: var(--size-1);
+            }
 
-                .button {
-                    transition: var(--transition-1);
-                    padding: var(--size-2);
-                    gap: var(--size-2);
-                    border: 1px solid var(--color-line);
-                    border-radius: var(--radius-md);
-                    background-color: var(--color-background);
+            .inputWrapper {
+                min-width: 500px;
+                border: 2px solid var(--color-line);
+                border-radius: var(--radius-full);
+                transition: var(--transition-1);
 
+                > * {
+                    padding: calc(var(--size-1) * 1.5);
+                }
+
+                .iconWrapper {
                     .icon {
                         font-size: 1.25rem;
                     }
-
-                    .separator {
-                        min-width: 2px;
-                        min-height: 60%;
-                        align-self: stretch;
-                        border-radius: var(--radius-md);
-                        background-color: var(--color-line);
-                    }
-
-                    .text {
-                        font-size: var(--font-size-1);
-                        text-transform: capitalize;
-                    }
                 }
 
-                .button:hover,
-                .button.selected {
-                    background-color: var(--color-main-transparent);
+                input {
+                    flex: 1;
+                    background-color: transparent;
+                    border: none;
+                    outline: none;
+                    color: var(--color-text);
+                }
+            }
+
+            .inputWrapper:has(input:focus-visible),
+            .inputWrapper:has(input:hover) {
+                background-color: var(--color-main-transparent);
+            }
+        }
+    }
+
+    .optionsButton {
+        border: 2px solid var(--color-line);
+        border-radius: var(--radius-md);
+        padding: var(--size-1);
+        transition: var(--transition-1);
+    }
+
+    .optionsButton:hover {
+        background-color: var(--color-main-transparent);
+    }
+
+    .filterPopover {
+        margin-top: var(--size-2);
+        margin-right: var(--size-2);
+        backdrop-filter: blur(12px);
+        background-color: #000000bb;
+        box-shadow: var(--shadow-2);
+        padding: var(--size-2);
+        gap: var(--size-2);
+
+        .optionsForm {
+            background-color: transparent;
+            gap: var(--size-2);
+
+            .title {
+                color: var(--color-text-dimmed);
+            }
+
+            .options {
+                list-style-type: none;
+                gap: var(--size-2);
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+
+                .option {
+                    display: contents;
+
+                    .button {
+                        transition: var(--transition-1);
+                        padding: var(--size-2);
+                        gap: var(--size-2);
+                        border: 1px solid var(--color-line);
+                        border-radius: var(--radius-md);
+                        background-color: var(--color-background);
+
+                        .icon {
+                            font-size: 1.25rem;
+                        }
+
+                        .separator {
+                            min-width: 2px;
+                            min-height: 60%;
+                            align-self: stretch;
+                            border-radius: var(--radius-md);
+                            background-color: var(--color-line);
+                        }
+
+                        .text {
+                            font-size: var(--font-size-1);
+                            text-transform: capitalize;
+                        }
+                    }
+
+                    .button:hover,
+                    .button.selected {
+                        background-color: var(--color-main-transparent);
+                    }
+                }
+            }
+        }
+    }
+}
+
+@media screen and (max-width: 1024px) {
+    .filteringSection {
+        gap: var(--size-2);
+
+        .empty {
+            display: none;
+        }
+
+        .childrenAndFormWrapper {
+            flex: 1;
+
+            .searchForm {
+                flex: 1;
+                .inputWrapper {
+                    min-width: initial;
+                }
+            }
+        }
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .filteringSection {
+        .filterPopover {
+            .optionsForm {
+                .options {
+                    grid-template-columns: 1fr;
+
+                    .option {
+                        .button {
+                            .icon {
+                                font-size: var(--icon-size-3);
+                            }
+                            .text {
+                                font-size: var(--font-size-2);
+                            }
+                        }
+                    }
                 }
             }
         }

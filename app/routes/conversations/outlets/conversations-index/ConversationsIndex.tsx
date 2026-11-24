@@ -17,11 +17,8 @@ export default function ConversationsIndex() {
                 content="All your conversations with your friends in Chateá!"
             />
             <h1 className={styles.title}>Your Conversations</h1>
-            <Logo />
-            <NavLink
-                to="/users"
-                className={styles.link}
-            >
+            <Logo className={styles.logo} />
+            <NavLink to="/users" className={styles.link}>
                 Find new friends here!
             </NavLink>
         </div>

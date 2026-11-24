@@ -1,16 +1,17 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import { useEffect, useRef, useState } from "react";
 import styles from "./Sidebar.module.css";
 import classes from "~/css/classes.module.css";
 import { AnimatePresence, motion } from "motion/react";
 import { NavLink, useRouteLoaderData } from "react-router";
-import type { MaterialSymbols } from "material-design-icons-literal-types";
+import type { MaterialSymbol } from "material-symbols";
 import LogoSmall from "../logo-small/LogoSmall";
 import type { RootLoaderData } from "~/types/RootLoaderData";
 import { useClickOutside } from "~/hooks/useClickOutside";
 
 interface Link {
     text: string;
-    icon: MaterialSymbols;
+    icon: MaterialSymbol;
     to: string;
 }
 
@@ -112,11 +113,10 @@ export default function Sidebar() {
                             title="Close sidebar."
                             className={styles.closeSidebarButton}
                         >
-                            <span
-                                className={`material-symbols-rounded ${styles.icon}`}
-                            >
-                                arrow_menu_close
-                            </span>
+                            <GoogleIcon
+                                icon="arrow_menu_close"
+                                className={styles.icon}
+                            />
                         </button>
                     </div>
                     <div className={styles.links}>
@@ -134,11 +134,13 @@ export default function Sidebar() {
                                     }
                                     to={link.to}
                                 >
-                                    <span
-                                        className={`material-symbols-rounded ${styles.icon} ${classes.iconWithGradientColors}`}
-                                    >
-                                        {link.icon}
-                                    </span>
+                                    <GoogleIcon
+                                        icon={link.icon}
+                                        className={`
+                                        ${styles.icon}
+                                        ${classes.iconWithGradientColors}
+                                        `}
+                                    />
                                     <div className={styles.separator}></div>
                                     <span className={styles.text}>
                                         {link.text}
@@ -151,11 +153,7 @@ export default function Sidebar() {
                         <span className={styles.message}>
                             Made by Ignacio Gandur
                         </span>
-                        <span
-                            className={`${styles.icon} material-symbols-rounded`}
-                        >
-                            wand_stars
-                        </span>
+                        <GoogleIcon icon="wand_stars" className={styles.icon} />
                     </p>
                 </motion.aside>
             ) : (
@@ -178,7 +176,7 @@ export default function Sidebar() {
                         key="hide-sidebar-button"
                         onClick={toggleSidebar}
                     >
-                        <span className="material-symbols-rounded">menu</span>
+                        <GoogleIcon icon="menu" className={styles.icon} />
                     </motion.button>
                 </motion.div>
             )}

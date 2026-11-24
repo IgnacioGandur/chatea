@@ -1,7 +1,8 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import type { ReactNode } from "react";
 import classes from "~/css/classes.module.css";
 import { Suspense } from "react";
-import type { MaterialSymbols } from "material-design-icons-literal-types";
+import type { MaterialSymbol } from "material-symbols";
 import styles from "./PageHeader.module.css";
 import { Await } from "react-router";
 
@@ -32,7 +33,7 @@ function PageHeaderSuspenseLoader({ text }: PageHeaderSuspenseLoaderProps) {
 
 interface PageHeaderProps {
     title: string;
-    icon: MaterialSymbols;
+    icon: MaterialSymbol;
     resolve?: Promise<any>;
     className?: string;
     children?: ReactNode;
@@ -53,9 +54,7 @@ export default function PageHeader({
             `}
         >
             <div className={styles.text}>
-                <span className={`${styles.icon} material-symbols-rounded`}>
-                    {icon}
-                </span>
+                <GoogleIcon icon={icon} className={styles.icon} />
                 <div className={styles.separator}></div>
                 {resolve ? (
                     <Suspense

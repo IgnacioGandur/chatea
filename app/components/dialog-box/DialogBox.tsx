@@ -1,8 +1,10 @@
+import { GoogleIcon } from "../google-icon/GoogleIcon";
 import classes from "~/css/classes.module.css";
 import { type ReactNode, useRef } from "react";
 import styles from "./DialogBox.module.css";
 
 interface DialogBoxProps {
+    dialogBoxClassName?: string;
     headerText: string;
     openModalButtonTitle: string;
     cancelButtonClassName?: string;
@@ -12,6 +14,7 @@ interface DialogBoxProps {
 }
 
 export default function DialogBox({
+    dialogBoxClassName,
     headerText,
     openModalButtonTitle,
     cancelButtonClassName,
@@ -22,7 +25,12 @@ export default function DialogBox({
     const dialogRef = useRef<HTMLDialogElement>(null);
 
     return (
-        <div className={styles.dialogBox}>
+        <div
+            className={`
+            ${styles.dialogBox}
+            ${dialogBoxClassName ?? ""}
+            `}
+        >
             <dialog className={styles.dialog} ref={dialogRef}>
                 <div
                     className={`
@@ -46,14 +54,7 @@ export default function DialogBox({
                         ${styles.closeButton}
                         `}
                         >
-                            <span
-                                className={`
-                            ${styles.icon}
-                            material-symbols-rounded
-                            `}
-                            >
-                                close
-                            </span>
+                            <GoogleIcon icon="close" className={styles.icon} />
                         </button>
                     </div>
                     {children}

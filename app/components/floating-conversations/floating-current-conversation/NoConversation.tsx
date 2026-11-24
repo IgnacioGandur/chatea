@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import type { ReactNode } from "react";
 import floatingConversationStyles from "../FloatingConversations.module.css";
 import FloatingConversationHeader from "../floating-conversation-header/FloatingConversationHeader";
@@ -24,15 +25,13 @@ export default function NoConversation({ children }: NoConversationProps) {
                     ${classes.flexColumnCenter}
                 `}
             >
-                <span
+                <GoogleIcon
+                    icon="globe_2_cancel"
                     className={`
-                        material-symbols-rounded
-                        ${classes.textWithMainColorsGradient}
-                        ${styles.icon}
+                    ${styles.icon}
+                    ${classes.textWithMainColorsGradient}
                     `}
-                >
-                    globe_2_cancel
-                </span>
+                />
                 <p
                     className={`
                         ${classes.textSecondarySmallItalicDimmedCentered}

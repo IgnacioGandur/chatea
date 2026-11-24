@@ -4,15 +4,15 @@ import { PrismaClient } from "../generated/prisma/client";
 
 const prisma = new PrismaClient();
 
-async function main(participantId: number, conversationsAmount: number) {
+async function main(userId: number, conversationsAmount: number) {
     if (
-        !Number.isInteger(participantId) ||
+        !Number.isInteger(userId) ||
         !Number.isInteger(conversationsAmount) ||
-        participantId <= 0 ||
+        userId <= 0 ||
         conversationsAmount <= 0
     ) {
         throw new Error(`
-            Participant ID and conversations amount should be positive integers. Received: Participant ID: "${participantId}". Conversations amount: ${conversationsAmount}.
+            User ID and conversations amount should be positive integers. Received: User ID: "${userId}". Conversations amount: ${conversationsAmount}.
         `);
     }
 
@@ -20,14 +20,24 @@ async function main(participantId: number, conversationsAmount: number) {
 
     if (args.length !== 2) {
         throw new Error(`
-            This seed script need 2 arguments. First argument: Participant ID. Second argument: Conversations amount. Received ${args.length} arguments: "${args}".
+            This seed script need 2 arguments. First argument: User ID. Second argument: Conversations amount. Received ${args.length} arguments: "${args}".
       `);
+    }
+
+    const userExists = await prisma.user.findUnique({
+        where: {
+            id: userId,
+        },
+    });
+
+    if (!userExists) {
+        throw new Error(`User with ID: ${userId} doesn't exist.`);
     }
 
     const users = await prisma.user.findMany({
         where: {
             NOT: {
-                id: participantId,
+                id: userId,
             },
         },
     });
@@ -40,12 +50,10 @@ async function main(participantId: number, conversationsAmount: number) {
 
     await prisma.conversation.deleteMany({
         where: {
-            NOT: {
-                isGroup: true,
-            },
+            isGroup: false,
             participants: {
                 some: {
-                    userId: participantId,
+                    userId: userId,
                 },
             },
         },
@@ -56,12 +64,12 @@ async function main(participantId: number, conversationsAmount: number) {
             data: {
                 isGroup: false,
                 profilePicture: faker.image.avatar(),
-                ownerId: participantId,
+                ownerId: userId,
                 participants: {
                     createMany: {
                         data: [
                             {
-                                userId: participantId,
+                                userId: userId,
                                 role: "USER",
                             },
                             {
@@ -75,7 +83,7 @@ async function main(participantId: number, conversationsAmount: number) {
                     createMany: {
                         data: Array.from({ length: 50 }).map((_, index) => {
                             const senderId =
-                                index % 2 === 0 ? participantId : users[i].id;
+                                index % 2 === 0 ? userId : users[i].id;
 
                             return {
                                 senderId,

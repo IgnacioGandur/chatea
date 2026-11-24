@@ -12,7 +12,6 @@ import { useEffect, useRef, useState } from "react";
 import classes from "~/css/classes.module.css";
 import { format, isSameDay } from "date-fns";
 import type { MaterialSymbols } from "material-design-icons-literal-types";
-import Popover from "~/components/popover/Popover";
 import toast from "react-hot-toast";
 import ImageAttachmentViewer from "./image-attachment-viewer/ImageAttachmentViewer";
 import useRootData from "~/hooks/useRootData";

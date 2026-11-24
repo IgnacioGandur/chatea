@@ -1,3 +1,5 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
+import { useFetcherToast } from "~/hooks/useFetcherToast";
 import { friendsPageSize } from "~/db/pageSizes";
 import type { loader as LoadMoreFriendships } from "~/routes/api.friends/route";
 import PillButton from "~/components/pill-button/PillButton";
@@ -89,6 +91,16 @@ export default function FriendsList({
 
     const isLoadingMoreFriendships = friendshipsFetcher.state === "loading";
 
+    const setToastData = useFetcherToast(fetcher);
+
+    function onSubmit() {
+        setToastData({
+            failMessage: "Failed to remove user from friends",
+            loadingMessage: "Removing from friends...",
+            toastId: "cancel-friendship",
+        });
+    }
+
     return (
         <ScrollContainer>
             {friendships.map((friendship, i) => {
@@ -114,11 +126,10 @@ export default function FriendsList({
                                 anchorName={`--message-to-user-${i}`}
                                 anchorButtonClass={styles.button}
                                 buttonContent={
-                                    <span
-                                        className={`material-symbols-rounded ${styles.icon}`}
-                                    >
-                                        comic_bubble
-                                    </span>
+                                    <GoogleIcon
+                                        icon="comic_bubble"
+                                        className={styles.icon}
+                                    />
                                 }
                                 altPopoverClass={styles.sendMessagePopover}
                             >
@@ -135,14 +146,14 @@ export default function FriendsList({
                                 anchorButtonClass={styles.button}
                                 anchorButtonTitle={`Remove ${name} from your friends list.`}
                                 buttonContent={
-                                    <span
-                                        className={`${styles.icon} material-symbols-rounded`}
-                                    >
-                                        person_remove
-                                    </span>
+                                    <GoogleIcon
+                                        icon="person_remove"
+                                        className={styles.icon}
+                                    />
                                 }
                             >
                                 <fetcher.Form
+                                    onSubmit={onSubmit}
                                     className={styles.friendshipForm}
                                     method="post"
                                 >
@@ -171,10 +182,7 @@ export default function FriendsList({
                     return <SingleUserSuspense key={i} />;
                 })}
             {nextCursor !== null && !isLoadingMoreFriendships ? (
-                <div
-                    ref={sentinelRef}
-                    className={styles.sentinel}
-                ></div>
+                <div ref={sentinelRef} className={styles.sentinel}></div>
             ) : null}
         </ScrollContainer>
     );

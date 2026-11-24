@@ -15,14 +15,10 @@ import { Await, useFetcher, data } from "react-router";
 // Types
 import type { Route } from "./+types/Users";
 import type { Friendship } from "~/../generated/prisma/client";
-import type { $ZodIssue } from "zod/v4/core";
 
 // Db
 import userModel from "~/db/user.model";
 import friendshipModel from "~/db/friendship.model";
-
-// Session
-import { getSession } from "~/session.server";
 
 // Utilities
 import ValidationErrors from "~/components/validation-errors/ValidationErrors";
@@ -35,19 +31,6 @@ import { getLoggedUserId } from "~/utils/getLoggedUserId";
 import FilteringSection from "~/components/filtering-section/FilteringSection";
 import UsersList from "./UsersList";
 import FilteringClear from "~/components/filtering-clear/FilteringClear";
-import { usersFilters } from "~/db/userFilters";
-
-export function meta({}: Route.MetaArgs) {
-    return [
-        {
-            title: "Users | Chateá!",
-        },
-        {
-            name: "description",
-            content: "Meet new friends in Chateá!",
-        },
-    ];
-}
 
 export async function loader({ request }: Route.LoaderArgs) {
     // NOTE: Since this is the initial load of the users page, no cursor is provided.
@@ -72,20 +55,24 @@ export async function loader({ request }: Route.LoaderArgs) {
     };
 }
 
+const validIntents = [
+    "send-friendship-request",
+    "cancel-friendship-request",
+    "respond-friendship-request",
+] as const;
+
+type Intent = (typeof validIntents)[number];
+
 type FormValues = {
     userAId: string;
     userBId: string;
-    intent:
-        | "send-friendship-request"
-        | "cancel-friendship-request"
-        | "respond-friendship-request";
+    intent: Intent;
     friendshipId: string;
     response: "accept" | "reject";
 };
 
 export async function action({ request }: Route.ActionArgs) {
-    const session = await getSession(request.headers.get("Cookie"));
-    const loggedUserId = session.get("userId");
+    const { loggedUserId } = await getLoggedUserId(request);
 
     if (!loggedUserId) {
         throw data("Forbidden", {
@@ -99,11 +86,7 @@ export async function action({ request }: Route.ActionArgs) {
 
     const intentValidation = z
         .object({
-            intent: z.enum([
-                "send-friendship-request",
-                "cancel-friendship-request",
-                "respond-friendship-request",
-            ]),
+            intent: z.enum(validIntents),
         })
         .safeParse({ intent: values.intent });
 
@@ -202,15 +185,8 @@ export async function action({ request }: Route.ActionArgs) {
     }
 }
 
-interface ActionResponse {
-    success: boolean;
-    message: string;
-    errors: $ZodIssue[];
-    isSendingMessage: boolean;
-}
-
 export default function Users({ loaderData }: Route.ComponentProps) {
-    const fetcher = useFetcher<ActionResponse>({ key: "users-page" });
+    const fetcher = useFetcher<typeof action>({ key: "users-page" });
 
     const {
         usersPromise,
@@ -222,25 +198,10 @@ export default function Users({ loaderData }: Route.ComponentProps) {
 
     const validationErrors = getValidationErrors(fetcher);
 
-    const showFilteringByText = !!(
-        username ||
-        (filter && usersFilters.includes(filter))
-    );
-
-    let filteringByText = "";
-
-    if (filter || username) {
-        if (filter === "asc" || filter === "desc") {
-            filteringByText = `Filtering users by ${filter === "asc" ? "older first" : "newer first"}.`;
-        }
-
-        if (username) {
-            filteringByText = `Filtering users by usernames that contain: "${username}".`;
-        }
-    }
-
     return (
         <main className={styles.users}>
+            <title>Users | Chatea!</title>
+            <meta name="description" content="Meet new friends in Chateá!" />
             <PageHeader
                 title="Users"
                 icon="groups"
@@ -249,10 +210,8 @@ export default function Users({ loaderData }: Route.ComponentProps) {
             >
                 <FilteringSection
                     inputName="username"
-                    placeholderText="Search users by username"
                     defaultInputValue={username}
                     currentActiveFilter={filter}
-                    showLabelText={false}
                 />
             </PageHeader>
             {validationErrors && (
@@ -261,11 +220,7 @@ export default function Users({ loaderData }: Route.ComponentProps) {
                     title={validationErrors.message}
                 />
             )}
-            <FilteringClear
-                showComponent={showFilteringByText}
-                filteringText={filteringByText}
-                navlinkTo="/users"
-            />
+            <FilteringClear filter={filter} search={username} />
             <Suspense
                 fallback={
                     <CustomPageLoader

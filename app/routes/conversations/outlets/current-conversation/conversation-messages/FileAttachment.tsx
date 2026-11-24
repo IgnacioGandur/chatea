@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import classes from "~/css/classes.module.css";
 import styles from "./ConversationMessages.module.css";
 
@@ -24,14 +25,7 @@ export default function FileAttachment({
                 ${classes.flexRowStartCenter}
                 `}
             >
-                <span
-                    className={`
-                    ${styles.icon}
-                    material-symbols-rounded
-                    `}
-                >
-                    attachment
-                </span>
+                <GoogleIcon icon="attachment" className={styles.icon} />
                 <div className={styles.dotSeparator}></div>
                 <p
                     className={`

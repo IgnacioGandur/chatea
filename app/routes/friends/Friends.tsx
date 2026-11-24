@@ -1,29 +1,19 @@
 import classes from "~/css/classes.module.css";
 import styles from "./Friends.module.css";
 import type { Route } from "./+types/Friends";
-import { getSession } from "~/session.server";
-import { Await, data, useFetcher } from "react-router";
+import { Await, useFetcher } from "react-router";
 import friendshipModel from "~/db/friendship.model";
-import { Suspense, useEffect } from "react";
+import { Suspense } from "react";
 import EmptySection from "~/components/empty-section/EmptySection";
 import PageHeader from "~/components/page-header/PageHeader";
 import CustomPageLoader from "~/components/custom-page-loader/CustomPageLoader";
 import * as z from "zod";
-import type { $ZodIssue } from "zod/v4/core";
 import ValidationErrors from "~/components/validation-errors/ValidationErrors";
-import toast from "react-hot-toast";
 import { getLoggedUserId } from "~/utils/getLoggedUserId";
 import FilteringSection from "~/components/filtering-section/FilteringSection";
-import type { FilterOption } from "~/types/FilterOption";
 import FriendsList from "./FriendsList";
 import FilteringClear from "~/components/filtering-clear/FilteringClear";
-
-export function meta({}: Route.MetaArgs) {
-    return [
-        { title: "Friendships | Chateá!" },
-        { name: "description", description: "All you friends in Chateá!" },
-    ];
-}
+import { getValidationErrors } from "~/utils/getValidationErrors";
 
 export async function loader({ request }: Route.LoaderArgs) {
     const params = new URL(request.url).searchParams;
@@ -57,14 +47,12 @@ type FormFields = {
 };
 
 export async function action({ request }: Route.ActionArgs) {
-    const session = await getSession(request.headers.get("Cookie"));
-    const userId = session.get("userId");
+    await new Promise((r) => setTimeout(r, 3000));
 
-    if (!userId) {
-        throw data("Unauthorized.", {
-            status: 401,
-            statusText: "Only logged users can perform this action.",
-        });
+    const { loggedUserId } = await getLoggedUserId(request);
+
+    if (!loggedUserId) {
+        return;
     }
 
     const formData = await request.formData();
@@ -94,8 +82,8 @@ export async function action({ request }: Route.ActionArgs) {
             }
 
             const loggedUserIsParticipant =
-                friendship.userAId === Number(userId) ||
-                friendship.userBId === Number(userId);
+                friendship.userAId === Number(loggedUserId) ||
+                friendship.userBId === Number(loggedUserId);
 
             if (!loggedUserIsParticipant) {
                 ctx.addIssue({
@@ -123,14 +111,8 @@ export async function action({ request }: Route.ActionArgs) {
     };
 }
 
-type ActionResponse = {
-    success: boolean;
-    message: string;
-    errors?: $ZodIssue[];
-};
-
 export default function Friends({ loaderData }: Route.ComponentProps) {
-    const fetcher = useFetcher<ActionResponse>();
+    const fetcher = useFetcher<typeof action>();
 
     const {
         friendshipsPagePromise,
@@ -139,65 +121,12 @@ export default function Friends({ loaderData }: Route.ComponentProps) {
         username,
     } = loaderData;
 
-    // Notifications if there's a response from the action function.
-    useEffect(() => {
-        if (!fetcher.data) return;
-
-        if (fetcher.data && fetcher.data.success) {
-            toast.success(fetcher.data.message);
-        } else {
-            toast.error(fetcher.data?.message);
-        }
-    }, [fetcher.data]);
-
-    // Loading notification
-    useEffect(() => {
-        if (fetcher.state !== "idle") {
-            toast.loading("Handling request, wait...", {
-                id: "friendship",
-            });
-        } else {
-            toast.dismiss("friendship");
-        }
-    }, [fetcher.state]);
-
-    // Validation errors
-    const hasValidationErrors = fetcher.data && !fetcher.data?.success;
-    const validationErrorMessage = fetcher.data?.message;
-    const validationErrors = fetcher.data?.errors;
-
-    const showValidationErrors =
-        hasValidationErrors && validationErrorMessage && validationErrors;
-
-    const filterOptions: FilterOption[] = [
-        {
-            icon: "clock_arrow_up",
-            text: "older first",
-            value: "asc",
-        },
-        {
-            icon: "clock_arrow_down",
-            text: "newer first",
-            value: "desc",
-        },
-    ];
-
-    const showFilteringByText = !!(
-        username || filterOptions.some((o) => o.value === filter)
-    );
-
-    let filteringByText = "";
-
-    if (filterOptions.some((o) => o.value === filter)) {
-        filteringByText = `Filtering friends by ${filter === "asc" ? "older first" : "newer first"}.`;
-    }
-
-    if (username) {
-        filteringByText = `Filtering friends by username: "${username}".`;
-    }
+    const validationErrors = getValidationErrors(fetcher.data);
 
     return (
         <main className={styles.friends}>
+            <title>Friendships | Chateá!</title>
+            <meta name="description" content="All you friends in Chateá!" />
             <PageHeader
                 title="Friends"
                 icon="handshake"
@@ -205,25 +134,19 @@ export default function Friends({ loaderData }: Route.ComponentProps) {
                 className={classes.flexRowAlignCenterJustifyBetween}
             >
                 <FilteringSection
-                    placeholderText="Search friends by username"
                     inputName="username"
                     defaultInputValue={username}
                     currentActiveFilter={filter}
-                    wrapInContainer={false}
-                    showLabelText={false}
                 />
             </PageHeader>
-            {showValidationErrors ? (
+            <FilteringClear filter={filter} search={username} />
+            {validationErrors ? (
                 <ValidationErrors
-                    title={validationErrorMessage}
-                    errors={validationErrors}
+                    title={validationErrors.message}
+                    errors={validationErrors.errors}
                 />
             ) : null}
-            <FilteringClear
-                filteringText={filteringByText}
-                showComponent={showFilteringByText}
-                navlinkTo="/friends"
-            />
+            <FilteringClear filter={""} search={""} />
             <Suspense
                 fallback={
                     <CustomPageLoader

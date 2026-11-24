@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import { format } from "date-fns";
 import type { GroupsPage } from "../../db/groups.types.ts";
 
@@ -133,25 +134,23 @@ export default function GroupsGrid({
                                 ${styles.loadingButton}
                                 `}
                             >
-                                <span
+                                <GoogleIcon
+                                    icon="progress_activity"
                                     className={`
-                                    material-symbols-rounded
+                                    ${styles.icon}
                                     ${classes.spinIcon}
                                     `}
-                                >
-                                    progress_activity
-                                </span>
+                                />
                             </div>
                         ) : isParticipant ? (
                             <Popover
                                 anchorName={`--leave-group-${i}`}
                                 popoverTarget={`leave-group-${i}`}
                                 buttonContent={
-                                    <span
-                                        className={`${classes.defaultIcon} material-symbols-rounded`}
-                                    >
-                                        waving_hand
-                                    </span>
+                                    <GoogleIcon
+                                        icon="waving_hand"
+                                        className={classes.defaultIcon}
+                                    />
                                 }
                                 popoverContainerClass={styles.leaveGroupButton}
                                 anchorButtonClass={classes.roundDefaultButton}
@@ -203,14 +202,10 @@ export default function GroupsGrid({
                                 anchorName={`--join-group-${i}`}
                                 popoverTarget={`join-group-${i}`}
                                 buttonContent={
-                                    <span
-                                        className={`
-                                            material-symbols-rounded
-                                            ${classes.defaultIcon}
-                                        `}
-                                    >
-                                        meeting_room
-                                    </span>
+                                    <GoogleIcon
+                                        icon="meeting_room"
+                                        className={classes.defaultIcon}
+                                    />
                                 }
                                 popoverContainerClass={styles.joinGroupButton}
                                 anchorButtonClass={classes.roundDefaultButton}
@@ -287,14 +282,10 @@ export default function GroupsGrid({
                                 ${classes.flexRowStartCenter}
                                 `}
                             >
-                                <span
-                                    className={`
-                                    material-symbols-rounded
-                                    ${styles.icon}
-                                    `}
-                                >
-                                    person_raised_hand
-                                </span>
+                                <GoogleIcon
+                                    icon="person_raised_hand"
+                                    className={styles.icon}
+                                />
                                 <span className={styles.text}>
                                     {group._count.participants}{" "}
                                     {group._count.participants === 1
@@ -320,14 +311,10 @@ export default function GroupsGrid({
                                             ${styles.participant}
                                             `}
                                         >
-                                            <span
-                                                className={`
-                                                    ${styles.icon}
-                                                    material-symbols-rounded
-                                                `}
-                                            >
-                                                add
-                                            </span>
+                                            <GoogleIcon
+                                                icon="add"
+                                                className={styles.icon}
+                                            />
                                         </div>
                                     ) : (
                                         <li
@@ -363,14 +350,10 @@ export default function GroupsGrid({
                                 ${classes.flexRowStartCenter}
                                 `}
                             >
-                                <span
-                                    className={`
-                                    material-symbols-rounded
-                                    ${styles.icon}
-                                    `}
-                                >
-                                    crown
-                                </span>
+                                <GoogleIcon
+                                    icon="crown"
+                                    className={styles.icon}
+                                />
                                 <span className={styles.text}>Group Owner</span>
                             </div>
                             <div className={styles.ownerInfo}>

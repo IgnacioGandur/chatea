@@ -78,7 +78,6 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
-    // TODO: Remember to add <Sidebar/> and <Navbar /> components in the layout body.
     return (
         <html lang="en">
             <head>

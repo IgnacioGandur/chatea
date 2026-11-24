@@ -1,6 +1,6 @@
 .floatingConversationClosed {
     border: 2px solid var(--color-line);
-    position: absolute;
+    position: fixed;
     bottom: var(--size-4);
     right: var(--size-4);
     max-width: 325px;
@@ -28,4 +28,10 @@
 
 .floatingConversationClosed:hover {
     border: 2px solid var(--color-main);
+}
+
+@media screen and (max-width: 480px) {
+    .floatingConversationClosed {
+        display: none;
+    }
 }

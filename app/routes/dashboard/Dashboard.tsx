@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import PageHeader from "~/components/page-header/PageHeader";
 import styles from "./Dashboard.module.css";
 import classes from "~/css/classes.module.css";
@@ -12,24 +13,25 @@ import { useFetcherToast } from "~/hooks/useFetcherToast";
 import { getValidationErrors } from "~/utils/getValidationErrors";
 import ValidationErrors from "~/components/validation-errors/ValidationErrors";
 import CustomInput from "~/components/custom-input/CustomInput";
-import type { MaterialSymbols } from "material-design-icons-literal-types";
+import type { MaterialSymbol } from "material-symbols";
 import { supabaseAdmin } from "~/supabase/supabase.server";
 import { deleteFolderFromSupabaseBucket } from "~/supabase/deleteBucketFolder";
 import { validateProfilePictureUpload } from "~/validators/validateProfilePictureUpload";
 import validatePasswordUpdate from "~/validators/validatePasswordUpdate";
 import bcrypt from "bcryptjs";
+import { Skeleton } from "./Skeleton";
 
 export async function loader({ request }: Route.LoaderArgs) {
     const { loggedUserId } = await getLoggedUserId(request);
     const id = Number(loggedUserId);
 
-    // const profileStatsPromise = new Promise((r, _) => {
-    //     setTimeout(() => {
-    //         r(userModel.getUserProfileStats(id));
-    //     }, 4000);
-    // });
+    const profileStatsPromise = new Promise((r, _) => {
+        setTimeout(() => {
+            r(userModel.getUserProfileStats(id));
+        }, 4000);
+    });
 
-    const profileStatsPromise = userModel.getUserProfileStats(id);
+    // const profileStatsPromise = userModel.getUserProfileStats(id);
 
     return {
         profileStatsPromise,
@@ -172,229 +174,8 @@ export async function action({ request }: Route.ActionArgs) {
     }
 }
 
-function Skeleton() {
-    const fakeStats: Stat[] = [
-        {
-            icon: "send",
-            className: styles.sentMessages,
-            number: 0,
-            title: "Sent messages",
-        },
-        {
-            icon: "diversity_2",
-            className: styles.totalFriends,
-            number: 0,
-            title: "Friends",
-        },
-        {
-            icon: "conversation",
-            className: styles.conversations,
-            number: 0,
-            title: "Conversations",
-        },
-        {
-            icon: "domino_mask",
-            className: styles.privateConversations,
-            number: 0,
-            title: "Private conversations",
-        },
-        {
-            icon: "groups_3",
-            className: styles.groupConversations,
-            number: 0,
-            title: "Group conversations",
-        },
-        {
-            icon: "graph_5",
-            className: styles.ownedGroups,
-            number: 0,
-            title: "Your groups",
-        },
-    ];
-
-    const fakeInput = (
-        <div
-            className={`
-            ${styles.fakeInput}
-            ${classes.flexColumn}
-        `}
-        >
-            <div
-                className={`
-                ${styles.title}
-                ${classes.suspenseBackgroundAnimation}
-            `}
-            ></div>
-            <div
-                className={`
-                ${styles.input}
-                ${classes.suspenseBackgroundAnimation}
-                `}
-            ></div>
-            <div
-                className={`
-                ${styles.clarification}
-                ${classes.suspenseBackgroundAnimation}
-                `}
-            ></div>
-        </div>
-    );
-
-    return (
-        <main className={styles.skeleton}>
-            <title>Dashboard | Chateá!</title>
-            <div className={styles.profile}>
-                <div
-                    className={`
-                    ${styles.user}
-                    ${classes.flexColumn}
-                `}
-                >
-                    <PageHeader icon="account_circle" title="Current Profile" />
-                    <div
-                        className={`
-                            ${styles.info}
-                            ${classes.flexColumnCenter}
-                        `}
-                    >
-                        <h1
-                            className={`
-                            ${styles.titleMain}
-                            ${classes.suspenseBackgroundAnimation}
-                        `}
-                        ></h1>
-                        <div
-                            className={`
-                                ${styles.ppfWrapper}
-                                ${classes.profilePictureRound}
-                                ${classes.pictureGiant}
-                                ${classes.flexRowAlignCenterJustifyCenter}
-                            `}
-                        >
-                            <div
-                                style={{ border: "none" }}
-                                className={`
-                                    ${classes.profilePictureRound}
-                                    ${classes.pictureGiant}
-                                    ${classes.suspenseBackgroundAnimation}
-                                `}
-                            ></div>
-                        </div>
-                        <p
-                            className={`
-                                    ${styles.username}
-                                    ${classes.subText}
-                                    ${classes.suspenseBackgroundAnimation}
-                                `}
-                        ></p>
-                        <p
-                            className={`
-                            ${styles.joinDate}
-                            ${classes.textMainDimmedItalic}
-                            ${classes.suspenseBackgroundAnimation}
-                        `}
-                        ></p>
-                    </div>
-                </div>
-                <div
-                    className={`
-                    ${styles.stats}
-                    ${classes.flexColumn}
-                `}
-                >
-                    <PageHeader icon="bar_chart_4_bars" title="Stats" />
-                    <div
-                        className={`
-                            ${classes.flexRow}
-                            ${styles.statsContainer}
-                        `}
-                    >
-                        {fakeStats.map((s, i) => {
-                            return (
-                                <section
-                                    key={i}
-                                    className={`
-                                        ${styles.stat}
-                                        ${classes.flexColumn}
-                                        ${s.className}
-                                    `}
-                                >
-                                    <header
-                                        className={`
-                                            ${classes.flexRowStartCenter}
-                                            ${styles.header}
-                                        `}
-                                    >
-                                        <span
-                                            className={`${classes.iconWithGradientColors} ${styles.icon} material-symbols-rounded`}
-                                        >
-                                            {s.icon}
-                                        </span>
-                                        <div
-                                            className={`${classes.ballSeparator} ${styles.ballSeparator}`}
-                                        ></div>
-                                        <h2
-                                            className={`${classes.titleSmallMainFont}`}
-                                        >
-                                            {s.title}
-                                        </h2>
-                                    </header>
-                                    <div className={styles.numberWrapper}>
-                                        <p
-                                            style={{
-                                                color: "transparent",
-                                            }}
-                                            className={`
-                                                ${styles.number}
-                                                ${classes.suspenseBackgroundAnimation}
-                                            `}
-                                        >
-                                            {s.number}
-                                        </p>
-                                    </div>
-                                </section>
-                            );
-                        })}
-                    </div>
-                </div>
-                <div
-                    className={`
-                    ${styles.password}
-                    ${classes.flexColumn}
-                `}
-                >
-                    <PageHeader icon="key" title="Password" />
-                    <div
-                        className={`
-                            ${styles.updatePasswordForm}
-                            ${classes.flexColumn}
-                        `}
-                    >
-                        {fakeInput}
-                        {fakeInput}
-                        <div
-                            className={`
-                            ${styles.fakeButton}
-                            ${classes.suspenseBackgroundAnimation}
-                        `}
-                        ></div>
-                    </div>
-                </div>
-            </div>
-        </main>
-    );
-}
-
-function ErrorElement() {
-    return (
-        <article className={styles.errorElement}>
-            <h1>Error Page</h1>
-        </article>
-    );
-}
-
-interface Stat {
-    icon: MaterialSymbols;
+export interface Stat {
+    icon: MaterialSymbol;
     title: string;
     number: number;
     className: string;
@@ -403,7 +184,7 @@ interface Stat {
 interface UpdatePpfPopoverProps {
     title?: string;
     className?: string;
-    buttonIcon: MaterialSymbols;
+    buttonIcon: MaterialSymbol;
     children: ReactNode;
 }
 
@@ -421,7 +202,7 @@ function UpdatePpfPopover({
             className={`
             ${className ?? ""}
             ${styles.updatePpfPopover}
-        `}
+            `}
         >
             <button
                 title={title}
@@ -430,17 +211,10 @@ function UpdatePpfPopover({
                     anchorName,
                 }}
                 className={`
-                    ${styles.button}
+                ${styles.button}
                 `}
             >
-                <span
-                    className={`
-                        ${styles.icon}
-                        material-symbols-rounded
-                    `}
-                >
-                    {buttonIcon}
-                </span>
+                <GoogleIcon icon={buttonIcon} className={styles.icon} />
             </button>
             <div
                 id={id}
@@ -456,11 +230,10 @@ function UpdatePpfPopover({
     );
 }
 
-//TODO: Decide if a 'welcome' message is going to be displayed when a new
-//user registers.
+// FIX: The MoblieNavbar is not displaying correctly at the bottom.
 
 export default function Dashboard({ loaderData }: Route.ComponentProps) {
-    const fetcher = useFetcher();
+    const fetcher = useFetcher<typeof action>();
     const { profileStatsPromise } = loaderData;
 
     const setToastData = useFetcherToast(fetcher);
@@ -493,10 +266,7 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
             ) : null}
             <PageHeader icon="dashboard" title="Dashboard" />
             <Suspense fallback={<Skeleton />}>
-                <Await
-                    resolve={profileStatsPromise}
-                    errorElement={<ErrorElement />}
-                >
+                <Await resolve={profileStatsPromise}>
                     {(profile) => {
                         if (!profile) {
                             return <p>Error</p>;
@@ -571,15 +341,17 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                         ];
 
                         const pageTitle = `${name}'s Dashboard | Chateá!`;
+
                         const updateProfilePictureHeader = (
                             <h4>Update your profile picture</h4>
                         );
+
                         const submitProfilePictureUpdateFormButton = (
                             <button
                                 className={`
-                                    ${styles.updateButton}
-                                    ${classes.outline1}
-                                    ${classes.hoverBackgroundMainColorWithBorder}
+                                ${styles.updateButton}
+                                ${classes.outline1}
+                                ${classes.hoverBackgroundMainColorWithBorder}
                                 `}
                                 type="submit"
                             >
@@ -590,8 +362,8 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                         const formHorizontalSeparator = (
                             <div
                                 className={`
-                                    ${styles.horizontalSeparator}
-                                    ${classes.radialGradientWithMainColors}
+                                ${styles.horizontalSeparator}
+                                ${classes.radialGradientWithMainColors}
                                 `}
                             ></div>
                         );
@@ -601,8 +373,8 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                                 <title>{pageTitle}</title>
                                 <article
                                     className={`
-                                        ${styles.user}
-                                        ${classes.flexColumn}
+                                    ${styles.user}
+                                    ${classes.flexColumn}
                                     `}
                                 >
                                     <PageHeader
@@ -611,41 +383,42 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                                     />
                                     <div
                                         className={`
-                                            ${styles.info}
-                                            ${classes.flexColumnCenter}
+                                        ${styles.info}
+                                        ${classes.flexColumnCenter}
                                         `}
                                     >
                                         <h1
                                             className={`
                                             ${classes.titleMain}
-                                        `}
+                                            ${styles.title}
+                                            `}
                                         >
                                             {name}
                                         </h1>
                                         <div
                                             className={`
-                                                ${styles.ppfWrapper}
-                                                ${classes.profilePictureRound}
-                                                ${classes.pictureGiant}
-                                                ${classes.flexRowAlignCenterJustifyCenter}
+                                            ${styles.ppfWrapper}
+                                            ${classes.profilePictureRound}
+                                            ${classes.pictureGiant}
+                                            ${classes.flexRowAlignCenterJustifyCenter}
                                             `}
                                         >
                                             {isUpdatingProfilePicture ||
                                             isUploadingProfilePicture ? (
                                                 <div
                                                     className={`
-                                                        ${classes.profilePictureRound}
-                                                        ${classes.pictureGiant}
-                                                        ${classes.suspenseBackgroundAnimation}
+                                                    ${classes.profilePictureRound}
+                                                    ${classes.pictureGiant}
+                                                    ${classes.suspenseBackgroundAnimation}
                                                     `}
                                                 ></div>
                                             ) : (
                                                 <>
                                                     <img
                                                         className={`
-                                                            ${classes.profilePictureRound}
-                                                            ${classes.pictureGiant}
-                                                            ${styles.ppf}
+                                                        ${classes.profilePictureRound}
+                                                        ${classes.pictureGiant}
+                                                        ${styles.ppf}
                                                         `}
                                                         src={profilePictureUrl}
                                                         alt={name}
@@ -653,9 +426,9 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                                                     <UpdatePpfPopover
                                                         title="Update your profile picture by uploading an image file"
                                                         className={`
-                                                            ${classes.gridCenter}
-                                                            ${styles.updatePpfButton}
-                                                            ${styles.uploadFileImage}
+                                                        ${classes.gridCenter}
+                                                        ${styles.updatePpfButton}
+                                                        ${styles.uploadFileImage}
                                                         `}
                                                         buttonIcon="person_edit"
                                                     >
@@ -666,8 +439,8 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                                                             encType="multipart/form-data"
                                                             method="post"
                                                             className={`
-                                                                ${styles.updateProfilePictureForm}
-                                                                ${classes.flexColumn}
+                                                            ${styles.updateProfilePictureForm}
+                                                            ${classes.flexColumn}
                                                             `}
                                                         >
                                                             {
@@ -707,9 +480,9 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                                                     <UpdatePpfPopover
                                                         title="Update your profile picture by using an image link"
                                                         className={`
-                                                            ${classes.gridCenter}
-                                                            ${styles.updatePpfButton}
-                                                            ${styles.useLinkImage}
+                                                        ${classes.gridCenter}
+                                                        ${styles.updatePpfButton}
+                                                        ${styles.useLinkImage}
                                                         `}
                                                         buttonIcon="image_arrow_up"
                                                     >
@@ -719,8 +492,8 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                                                             }
                                                             method="post"
                                                             className={`
-                                                                ${styles.updateProfilePictureForm}
-                                                                ${classes.flexColumn}
+                                                            ${styles.updateProfilePictureForm}
+                                                            ${classes.flexColumn}
                                                             `}
                                                         >
                                                             {
@@ -753,12 +526,18 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                                             )}
                                         </div>
                                         <p
-                                            className={`${styles.username} ${classes.subText} `}
+                                            className={`
+                                            ${styles.username}
+                                            ${classes.subText} 
+                                            `}
                                         >
                                             @{username}
                                         </p>
                                         <time
-                                            className={`${classes.textMainDimmedItalic}`}
+                                            className={`
+                                            ${classes.textMainDimmedItalic}
+                                            ${styles.joinDate}
+                                            `}
                                         >
                                             Account created on{" "}
                                             {joinedOnHumanReadable}
@@ -767,8 +546,8 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                                 </article>
                                 <div
                                     className={`
-                                        ${styles.stats}
-                                        ${classes.flexColumn}
+                                    ${styles.stats}
+                                    ${classes.flexColumn}
                                     `}
                                 >
                                     <PageHeader
@@ -777,8 +556,8 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                                     />
                                     <div
                                         className={`
-                                            ${classes.flexRow}
-                                            ${styles.statsContainer}
+                                        ${classes.flexRow}
+                                        ${styles.statsContainer}
                                         `}
                                     >
                                         {stats.map((s, i) => {
@@ -786,27 +565,34 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                                                 <section
                                                     key={i}
                                                     className={`
-                                                        ${styles.stat}
-                                                        ${classes.flexColumn}
-                                                        ${s.className}
+                                                    ${styles.stat}
+                                                    ${classes.flexColumn}
+                                                    ${s.className}
                                                     `}
                                                 >
                                                     <header
                                                         className={`
-                                                            ${classes.flexRowStartCenter}
-                                                            ${styles.header}
+                                                        ${classes.flexRowStartCenter}
+                                                        ${styles.header}
                                                         `}
                                                     >
-                                                        <span
-                                                            className={`${classes.iconWithGradientColors} ${styles.icon} material-symbols-rounded`}
-                                                        >
-                                                            {s.icon}
-                                                        </span>
+                                                        <GoogleIcon
+                                                            icon={s.icon}
+                                                            className={`
+                                                            ${styles.icon}
+                                                            ${classes.iconWithGradientColors}
+                                                            `}
+                                                        />
                                                         <div
-                                                            className={`${classes.ballSeparator} ${styles.ballSeparator}`}
+                                                            className={`
+                                                            ${classes.ballSeparator}
+                                                            ${styles.ballSeparator}
+                                                            `}
                                                         ></div>
                                                         <h2
-                                                            className={`${classes.titleSmallMainFont}`}
+                                                            className={
+                                                                classes.titleSmallMainFont
+                                                            }
                                                         >
                                                             {s.title}
                                                         </h2>
@@ -817,9 +603,9 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                                                         }
                                                     >
                                                         <p
-                                                            className={`
-                                                                ${styles.number}
-                                                            `}
+                                                            className={
+                                                                styles.number
+                                                            }
                                                         >
                                                             {s.number}
                                                         </p>
@@ -840,8 +626,8 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                                         onSubmit={onUpdatePasswordSubmit}
                                         method="post"
                                         className={`
-                                            ${styles.updatePasswordForm}
-                                            ${classes.flexColumn}
+                                        ${styles.updatePasswordForm}
+                                        ${classes.flexColumn}
                                         `}
                                     >
                                         <input
@@ -872,9 +658,9 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                                         <button
                                             type="submit"
                                             className={`
-                                                ${styles.updatePasswordButton}
-                                                ${classes.outline1}
-                                                ${classes.buttonHoverStyleMainColor}
+                                            ${styles.updatePasswordButton}
+                                            ${classes.outline1}
+                                            ${classes.buttonHoverStyleMainColor}
                                             `}
                                         >
                                             Update password

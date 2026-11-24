@@ -1,3 +1,4 @@
+import { GoogleIcon } from "../google-icon/GoogleIcon";
 import styles from "./CustomErrorBoundary.module.css";
 import { isRouteErrorResponse, NavLink } from "react-router";
 import notFoundImage from "/images/404.svg";
@@ -21,15 +22,8 @@ export function CustomErrorBoundary({ error }: CustomErrorBoundaryProps) {
                     </header>
                     <span className={styles.code}>{error.status}</span>
                     <p className={styles.description}>{error.statusText}</p>
-                    <NavLink
-                        className={styles.goHome}
-                        to="/"
-                    >
-                        <span
-                            className={`material-symbols-rounded ${styles.icon}`}
-                        >
-                            home
-                        </span>
+                    <NavLink className={styles.goHome} to="/">
+                        <GoogleIcon icon="home" className={styles.icon} />
                         <span className={styles.text}>Take me home</span>
                     </NavLink>
                 </section>

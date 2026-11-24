@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import type React from "react";
 import styles from "./InvokerModal.module.css";
 import classes from "~/css/classes.module.css";
@@ -14,10 +15,7 @@ export default function InvokerModal({
     children,
 }: InvokerModalProps) {
     return (
-        <dialog
-            className={styles.modal}
-            id={id}
-        >
+        <dialog className={styles.modal} id={id}>
             <button
                 title="Close"
                 aria-label="Close participants modal"
@@ -25,9 +23,7 @@ export default function InvokerModal({
                 commandfor={id}
                 command="close"
             >
-                <span className={`${styles.icon} material-symbols-rounded`}>
-                    close
-                </span>
+                <GoogleIcon icon="close" className={styles.icon} />
             </button>
             <main
                 className={`${styles.modalContent} ${className ? className : ""}`}

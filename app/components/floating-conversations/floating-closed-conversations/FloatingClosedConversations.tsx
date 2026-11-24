@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import classes from "~/css/classes.module.css";
 import styles from "./FloatingClosedConversations.module.css";
 
@@ -21,14 +22,7 @@ export default function FloatingClosedConversations({
                 ${classes.outline1}
             `}
         >
-            <span
-                className={`
-                    material-symbols-rounded
-                    ${styles.icon}
-                `}
-            >
-                conversation
-            </span>
+            <GoogleIcon icon="conversation" className={styles.icon} />
             <div
                 className={`
                 ${styles.separator}

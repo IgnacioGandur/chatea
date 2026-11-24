@@ -10,6 +10,7 @@ import classes from "~/css/classes.module.css";
 import PageHeader from "~/components/page-header/PageHeader";
 import useRootData from "~/hooks/useRootData";
 import DialogBox from "~/components/dialog-box/DialogBox";
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 
 interface ConversationInfoProps {
     closeInfo: () => void;
@@ -81,51 +82,10 @@ export default function ConversationInfo({
 
     const titleHtml = <h3 className={styles.title}>{title}</h3>;
 
-    const groupOwnerHtml = (
-        <article
-            className={`
-            ${styles.owner}
-            ${classes.flexColumn}
-            `}
-        >
-            <div
-                className={`
-                ${styles.header}
-                ${classes.flexRowStartCenter}
-                `}
-            >
-                <span
-                    className={`
-                    material-symbols-rounded
-                    ${styles.icon}
-                    `}
-                >
-                    crown
-                </span>
-                <h4 className={styles.headerText}>group owner</h4>
-            </div>
-            <div className={styles.ownerInfo}>
-                <img
-                    src={owner?.profilePictureUrl ?? ""}
-                    alt="Group owner's avatar"
-                    className={`
-                    ${styles.ownerPpf}
-                    ${classes.correctImage}
-                    ${classes.pictureMedium}
-                    ${classes.profilePictureRound}
-                    `}
-                />
-                <p className={styles.ownerName}>
-                    {owner?.firstName} {owner?.lastName}
-                </p>
-                <span className={styles.ownerUsername}>@{owner?.username}</span>
-            </div>
-        </article>
-    );
-
     const totalMessagesCountHtml = (
         <p className={styles.count}>{messagesCount} total messages</p>
     );
+
     const loggedUserMessagesCountHtml = (
         <p className={styles.count}>
             {loggedUserMessagesCount} messages from you
@@ -171,7 +131,10 @@ export default function ConversationInfo({
             `}
         >
             <PageHeader
-                className={classes.flexRowAlignCenterJustifyBetween}
+                className={`
+                    ${styles.header}
+                    ${classes.flexRowAlignCenterJustifyBetween}
+                    `}
                 icon={isGroup ? "groups_3" : "domino_mask"}
                 title={isGroup ? "Group Conversation" : "Private Conversation"}
             >
@@ -183,14 +146,7 @@ export default function ConversationInfo({
                     ${classes.outline1}
                     `}
                 >
-                    <span
-                        className={`
-                        material-symbols-rounded
-                        ${styles.icon}
-                        `}
-                    >
-                        expand_circle_down
-                    </span>
+                    <GoogleIcon className={styles.icon} icon="close" />
                     <span className={styles.text}>Close details</span>
                 </button>
             </PageHeader>
@@ -202,6 +158,94 @@ export default function ConversationInfo({
                     `}
                 >
                     <div className={styles.groupLayout}>
+                        <div
+                            className={`
+                            ${styles.buttons}
+                            ${classes.flexRowAlignCenterJustifyEnd}
+                            `}
+                        >
+                            {loggedUserIsGroupOwner ? (
+                                <DialogBox
+                                    dialogBoxClassName={styles.dialogBoxWrapper}
+                                    buttonClassName={`
+                                        ${styles.deleteGroupButton}
+                                        ${classes.flexRowStartCenter}
+                                        `}
+                                    headerText="Are you sure you want to delete this group?"
+                                    openModalButtonTitle="Confirm group deletion"
+                                    buttonContent={
+                                        <>
+                                            <GoogleIcon
+                                                icon="delete"
+                                                className={styles.icon}
+                                            />
+                                            <span className={styles.text}>
+                                                Delete group
+                                            </span>
+                                        </>
+                                    }
+                                >
+                                    <actionFetcher.Form
+                                        method="post"
+                                        className={`
+                                        ${styles.deleteGroupForm}
+                                        ${classes.flexColumn}
+                                        `}
+                                    >
+                                        <p>
+                                            If you delete this group everything
+                                            inside this conversation would be
+                                            lost.
+                                        </p>
+                                        <button
+                                            name="intent"
+                                            value="delete-group"
+                                            type="submit"
+                                            className={`
+                                            ${classes.outline1}
+                                            ${styles.confirmButton}
+                                            `}
+                                        >
+                                            Delete group
+                                        </button>
+                                    </actionFetcher.Form>
+                                </DialogBox>
+                            ) : null}
+                            <DialogBox
+                                dialogBoxClassName={styles.dialogBoxWrapper}
+                                buttonClassName={`
+                                ${styles.leaveGroupButton}
+                                ${classes.flexRowStartCenter}
+                                `}
+                                headerText="Are you sure you want to leave this group?"
+                                openModalButtonTitle="Confirm leave group"
+                                buttonContent={
+                                    <>
+                                        <GoogleIcon
+                                            icon="door_open"
+                                            className={styles.icon}
+                                        />
+                                        <span className={styles.text}>
+                                            Leave group
+                                        </span>
+                                    </>
+                                }
+                            >
+                                <actionFetcher.Form method="post">
+                                    <button
+                                        type="submit"
+                                        name="intent"
+                                        value="leave-group"
+                                        className={`
+                                        ${classes.outline1}
+                                        ${styles.leaveGroupButton}
+                                        `}
+                                    >
+                                        Leave group
+                                    </button>
+                                </actionFetcher.Form>
+                            </DialogBox>
+                        </div>
                         {ppfHtml}
                         {titleHtml}
                         {isGroup ? (
@@ -209,6 +253,7 @@ export default function ConversationInfo({
                         ) : null}
                         {countsContainerHtml}
                         <DialogBox
+                            dialogBoxClassName={styles.participantsDialog}
                             headerText={`${participants.length} Participants in this group`}
                             openModalButtonTitle="Show participants list"
                             buttonContent={
@@ -286,108 +331,10 @@ export default function ConversationInfo({
                         >
                             <ParticipantsList participants={participants} />
                         </DialogBox>
-                        <div
-                            className={`
-                            ${styles.buttons}
-                            ${classes.flexRowAlignCenterJustifyEnd}
-                            `}
-                        >
-                            {loggedUserIsGroupOwner ? (
-                                <DialogBox
-                                    buttonClassName={`
-                                        ${styles.deleteGroupButton}
-                                        ${classes.flexRowStartCenter}
-                                        `}
-                                    headerText="Are you sure you want to delete this group?"
-                                    openModalButtonTitle="Confirm group deletion"
-                                    buttonContent={
-                                        <>
-                                            <span
-                                                className={`
-                                            material-symbols-rounded
-                                            ${styles.icon}
-                                            `}
-                                            >
-                                                delete
-                                            </span>
-                                            <span className={styles.text}>
-                                                Delete group
-                                            </span>
-                                        </>
-                                    }
-                                >
-                                    <actionFetcher.Form
-                                        method="post"
-                                        className={`
-                                        ${styles.deleteGroupForm}
-                                        ${classes.flexColumn}
-                                        `}
-                                    >
-                                        <p>
-                                            If you delete this group everything
-                                            inside this conversation would be
-                                            lost.
-                                        </p>
-                                        <button
-                                            name="intent"
-                                            value="delete-group"
-                                            type="submit"
-                                            className={`
-                                            ${classes.outline1}
-                                            ${styles.confirmButton}
-                                            `}
-                                        >
-                                            Delete group
-                                        </button>
-                                    </actionFetcher.Form>
-                                </DialogBox>
-                            ) : null}
-                            <DialogBox
-                                buttonClassName={`
-                                    ${styles.leaveGroupButton}
-                                    ${classes.flexRowStartCenter}
-                                    `}
-                                headerText="Are you sure you want to leave this group?"
-                                openModalButtonTitle="Confirm leave group"
-                                buttonContent={
-                                    <>
-                                        <span
-                                            className={`
-                                            material-symbols-rounded
-                                            ${styles.icon}
-                                            `}
-                                        >
-                                            door_open
-                                        </span>
-                                        <span className={styles.text}>
-                                            Leave group
-                                        </span>
-                                    </>
-                                }
-                            >
-                                <actionFetcher.Form method="post">
-                                    <button
-                                        type="submit"
-                                        name="intent"
-                                        value="leave-group"
-                                        className={`
-                                        ${classes.outline1}
-                                        ${styles.leaveGroupButton}
-                                        `}
-                                    >
-                                        Leave group
-                                    </button>
-                                </actionFetcher.Form>
-                            </DialogBox>
-                        </div>
                     </div>
                 </div>
             ) : (
                 <div className={styles.privateLayout}>
-                    {titleHtml}
-                    {ppfHtml}
-                    {countsContainerHtml}
-                    {username && <p className={styles.username}>@{username}</p>}
                     {isLoadingFriendshipStatus ? (
                         <p className={styles.friendshipStatus}>Loading...</p>
                     ) : friendshipStatus === "ACCEPTED" ? (
@@ -397,14 +344,10 @@ export default function ConversationInfo({
                             ${classes.flexRowStartCenter}
                             `}
                         >
-                            <span
-                                className={`
-                                material-symbols-rounded
-                                ${styles.icon}
-                                `}
-                            >
-                                handshake
-                            </span>
+                            <GoogleIcon
+                                icon="handshake"
+                                className={styles.icon}
+                            />
                             <p className={styles.text}>Already friends</p>
                         </div>
                     ) : (
@@ -412,6 +355,10 @@ export default function ConversationInfo({
                             Not your friend.
                         </p>
                     )}
+                    {titleHtml}
+                    {ppfHtml}
+                    {username && <p className={styles.username}>@{username}</p>}
+                    {countsContainerHtml}
                 </div>
             )}
         </section>

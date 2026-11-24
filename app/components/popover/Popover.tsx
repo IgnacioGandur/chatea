@@ -25,7 +25,12 @@ export default function Popover({
     children,
 }: PopoverProps) {
     return (
-        <div className={`${styles.popoverContainer} ${popoverContainerClass}`}>
+        <div
+            className={`
+            ${styles.popoverContainer}
+            ${popoverContainerClass}
+            `}
+        >
             <button
                 aria-label={anchorButtonAriaLabel}
                 title={anchorButtonTitle}
@@ -38,8 +43,11 @@ export default function Popover({
                 {buttonContent}
             </button>
             <div
-                className={`${styles.popover} ${altPopoverClass ? altPopoverClass : ""}`}
                 popover="auto"
+                className={`
+                ${styles.popover}
+                ${altPopoverClass ? altPopoverClass : ""}
+                `}
                 id={popoverTarget}
                 style={{
                     positionAnchor: anchorName,

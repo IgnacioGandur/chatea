@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import styles from "./LoggedUser.module.css";
 import classes from "~/css/classes.module.css";
 import { NavLink, useFetcher } from "react-router";
@@ -41,29 +42,20 @@ export default function LoggedUser({
             anchorButtonAriaLabel="Show profile options"
         >
             <div className={styles.links}>
-                <NavLink
-                    className={styles.link}
-                    to="/dashboard"
-                >
-                    <span className={`material-symbols-rounded ${styles.icon}`}>
-                        dashboard
-                    </span>
+                <NavLink className={styles.link} to="/dashboard">
+                    <GoogleIcon icon="dashboard" className={styles.icon} />
                     <span className={styles.text}>Dashboard</span>
                 </NavLink>
                 <div className={styles.separator}></div>
-                <fetcher.Form
-                    action="/logout"
-                    method="post"
-                >
+                <fetcher.Form action="/logout" method="post">
                     <button
                         className={`${styles.link} ${styles.logout}`}
                         type="submit"
                     >
-                        <span
-                            className={`material-symbols-rounded ${styles.icon}`}
-                        >
-                            output_circle
-                        </span>
+                        <GoogleIcon
+                            icon="output_circle"
+                            className={styles.icon}
+                        />
                         <span className={styles.text}>Logout</span>
                     </button>
                 </fetcher.Form>

@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import type { ReactNode } from "react";
 import classes from "~/css/classes.module.css";
 import { motion, AnimatePresence } from "motion/react";
@@ -74,15 +75,10 @@ export default function ScrollContainer({
                             })
                         }
                     >
-                        <span
-                            aria-hidden
-                            className={`
-                            material-symbols-rounded
-                            ${styles.icon}
-                        `}
-                        >
-                            keyboard_arrow_up
-                        </span>
+                        <GoogleIcon
+                            icon="keyboard_arrow_up"
+                            className={styles.icon}
+                        />
                     </motion.button>
                 ) : null}
             </AnimatePresence>

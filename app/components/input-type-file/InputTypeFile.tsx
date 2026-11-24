@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import { useState, useEffect } from "react";
 import classes from "~/css/classes.module.css";
 import styles from "./InputTypeFile.module.css";
@@ -34,15 +35,13 @@ export default function InputTypeFile({ className }: InputTypeFileProps) {
                 ${classes.outline1}
                 `}
             >
-                <span
+                <GoogleIcon
+                    icon="attach_file"
                     className={`
                     ${styles.icon}
                     ${file ? styles.filePresent : ""}
-                    material-symbols-rounded
                     `}
-                >
-                    attach_file
-                </span>
+                />
             </label>
             <input
                 onChange={(e) => setFile(e.currentTarget.files?.[0] ?? null)}
@@ -65,14 +64,7 @@ export default function InputTypeFile({ className }: InputTypeFileProps) {
                     onClick={() => setFile(null)}
                     type="button"
                 >
-                    <span
-                        className={`
-                        ${styles.icon}
-                        material-symbols-rounded
-                        `}
-                    >
-                        delete
-                    </span>
+                    <GoogleIcon icon="delete" className={styles.icon} />
                 </button>
             </div>
         </div>

@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import { NavLink, useFetcher } from "react-router";
 import type { MaterialSymbol } from "material-symbols";
 import iconLight from "/images/icon_light.svg";
@@ -79,17 +80,17 @@ export default function VerticalNavbar() {
                             {({ isPending }) => {
                                 return (
                                     <>
-                                        <span
+                                        <GoogleIcon
+                                            icon={
+                                                isPending
+                                                    ? "progress_activity"
+                                                    : l.icon
+                                            }
                                             className={`
-                                            material-symbols-rounded
                                             ${styles.icon}
                                             ${isPending ? classes.spinIcon : ""}
                                             `}
-                                        >
-                                            {isPending
-                                                ? "progress_activity"
-                                                : l.icon}
-                                        </span>
+                                        />
                                         <span className={styles.text}>
                                             {l.text}
                                         </span>
@@ -157,14 +158,10 @@ export default function VerticalNavbar() {
                             ${classes.gridCenter}
                             `}
                         >
-                            <span
-                                className={`
-                                material-symbols-rounded
-                                ${styles.icon}
-                                `}
-                            >
-                                chevron_left
-                            </span>
+                            <GoogleIcon
+                                icon="chevron_left"
+                                className={styles.icon}
+                            />
                         </button>
                     </div>
                     {linksHtml}
@@ -204,14 +201,10 @@ export default function VerticalNavbar() {
                                     ${classes.gridCenter}
                                     `}
                                 >
-                                    <span
-                                        className={`
-                                        material-symbols-rounded
-                                        ${styles.icon}
-                                        `}
-                                    >
-                                        door_open
-                                    </span>
+                                    <GoogleIcon
+                                        icon="door_open"
+                                        className={styles.icon}
+                                    />
                                 </button>
                             </fetcher.Form>
                         </div>

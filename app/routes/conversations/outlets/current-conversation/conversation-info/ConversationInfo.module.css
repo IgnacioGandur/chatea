@@ -281,3 +281,87 @@
         }
     }
 }
+
+@media screen and (max-width: 1200px) {
+    .conversationInfo {
+        .header {
+            flex-direction: row;
+
+            .closeInfoButton {
+                border-radius: var(--radius-total);
+                border: 2px solid var(--color-line);
+                aspect-ratio: 1/1;
+
+                .text {
+                    display: none;
+                }
+            }
+        }
+
+        .privateLayout,
+        .wrapper > .groupLayout {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--size-3);
+
+            .username {
+                text-align: center;
+            }
+
+            .countsContainer {
+                flex-direction: column;
+                align-self: stretch;
+            }
+        }
+
+        .wrapper {
+            .groupLayout {
+                .buttons {
+                    align-self: stretch;
+                    display: flex;
+                    align-items: stretch;
+                    justify-content: space-evenly;
+                    gap: var(--size-2);
+
+                    .dialogBoxWrapper {
+                        flex: 1;
+
+                        button {
+                            width: 100%;
+                            display: flex;
+                            justify-content: center;
+                            padding: var(--size-2);
+
+                            .icon {
+                                font-size: var(--icon-size-3);
+                            }
+                        }
+
+                        button,
+                        button > .text {
+                            font-size: var(--font-size-2);
+                            font-weight: var(--font-thickness-3);
+                        }
+                    }
+                }
+            }
+        }
+
+        .participantsDialog {
+            align-self: stretch;
+        }
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .conversationInfo {
+        .wrapper {
+            .groupLayout {
+                .buttons {
+                    flex-direction: column;
+                }
+            }
+        }
+    }
+}

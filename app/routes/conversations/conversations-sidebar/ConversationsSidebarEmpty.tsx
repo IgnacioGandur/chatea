@@ -1,11 +1,14 @@
 import { NavLink } from "react-router";
 import classes from "~/css/classes.module.css";
 import styles from "./ConversationsSidebar.module.css";
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 
 export default function EmptyConversationsSidebar({
     className,
+    isSearchingConversations,
 }: {
     className?: string;
+    isSearchingConversations: boolean;
 }) {
     return (
         <div
@@ -16,28 +19,27 @@ export default function EmptyConversationsSidebar({
             ${className ?? ""}
             `}
         >
-            <span
+            <GoogleIcon
                 className={`
-                material-symbols-rounded
                 ${styles.icon}
                 ${classes.textWithMainColorsGradient}
                 `}
-            >
-                inbox
-            </span>
+                icon={isSearchingConversations ? "search_off" : "inbox"}
+            />
             <p
                 className={`
                 ${styles.title}
                 `}
             >
-                No conversations yet...
+                {isSearchingConversations
+                    ? "No matches found."
+                    : "No conversations yet..."}
             </p>
-            <NavLink
-                className={classes.textSmallSecondary}
-                to="/users"
-            >
-                Find people to chat with here!
-            </NavLink>
+            {!isSearchingConversations && (
+                <NavLink className={classes.textSmallSecondary} to="/users">
+                    Find people to chat with here!
+                </NavLink>
+            )}
         </div>
     );
 }

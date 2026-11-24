@@ -1,4 +1,5 @@
-import type { MaterialSymbols } from "material-design-icons-literal-types";
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
+import type { MaterialSymbol } from "material-symbols";
 import styles from "./PillButton.module.css";
 
 interface PillButtonProps {
@@ -7,7 +8,7 @@ interface PillButtonProps {
     buttonTitle: string;
     includeEmptySpace: boolean;
     includeIcon: boolean;
-    icon?: MaterialSymbols;
+    icon?: MaterialSymbol;
     type: "button" | "submit";
     buttonText: string;
     name?: string;
@@ -39,11 +40,7 @@ export default function PillButton({
             {buttonText ? (
                 <span className={styles.text}>{buttonText}</span>
             ) : null}
-            {includeIcon && (
-                <span className={`material-symbols-rounded ${styles.icon}`}>
-                    {icon}
-                </span>
-            )}
+            {includeIcon && <GoogleIcon icon={icon!} className={styles.icon} />}
         </button>
     );
 }

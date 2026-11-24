@@ -1,6 +1,6 @@
 .skeleton {
     border: 2px solid var(--color-line);
-    position: absolute;
+    position: fixed;
     bottom: var(--size-4);
     right: var(--size-4);
     max-width: 325px;
@@ -55,7 +55,7 @@
 
 .conversationsList {
     border: 2px solid var(--color-line);
-    position: absolute;
+    position: fixed;
     bottom: var(--size-4);
     right: var(--size-4);
     max-width: 325px;
@@ -168,5 +168,15 @@
             background-color: var(--color-main-transparent);
             outline: 2px solid var(--color-outline);
         }
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .conversationsList {
+        display: none;
+    }
+
+    .skeleton {
+        display: none;
     }
 }

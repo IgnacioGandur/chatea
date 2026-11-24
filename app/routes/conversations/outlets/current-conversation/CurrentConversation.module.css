@@ -30,6 +30,7 @@
 
                 .title {
                     font-size: var(--font-size-3);
+                    text-transform: capitalize;
                 }
 
                 .username {
@@ -165,35 +166,24 @@
     grid-template-columns: 1fr;
 }
 
-.errorBoundary {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: var(--size-3);
-
-    .header {
-        .title {
-            font-size: var(--font-size-6);
+@media screen and (max-width: 1024px) {
+    .currentConversation {
+        .header {
+            .toggleConversationInfoButton {
+                .text {
+                    display: none;
+                }
+            }
         }
     }
+}
 
-    > * {
-        display: inherit;
-        flex-direction: inherit;
-        align-items: inherit;
-        gap: inherit;
-    }
-
-    .details {
-        .code {
-            font-size: calc(var(--font-size-6) * 3);
-            color: var(--color-error);
-            font-weight: 100;
-        }
-
-        .description {
-            color: var(--color-text-dimmed);
+@media screen and (max-width: 480px) {
+    .currentConversation {
+        .header {
+            position: sticky;
+            bottom: 0;
+            z-index: 10;
         }
     }
 }

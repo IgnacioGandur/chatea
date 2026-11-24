@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import styles from "./SingleUser.module.css";
 import classes from "~/css/classes.module.css";
 
@@ -51,15 +52,11 @@ export default function SingleUserSuspense() {
                         ${classes.suspenseBackgroundAnimation}
                     `}
                 >
-                    <span
-                        aria-hidden
-                        className={`
-                            material-symbols-rounded
-                            ${classes.defaultIcon}
-                        `}
-                    >
-                        info
-                    </span>
+                    <GoogleIcon
+                        ariaHidden
+                        icon="info"
+                        className={classes.defaultIcon}
+                    />
                 </div>
                 <div
                     className={`
@@ -68,15 +65,11 @@ export default function SingleUserSuspense() {
                         ${classes.suspenseBackgroundAnimation}
                     `}
                 >
-                    <span
-                        aria-hidden
-                        className={`
-                            material-symbols-rounded
-                            ${classes.defaultIcon}
-                        `}
-                    >
-                        info
-                    </span>
+                    <GoogleIcon
+                        ariaHidden
+                        icon="info"
+                        className={classes.defaultIcon}
+                    />
                 </div>
             </div>
         </div>

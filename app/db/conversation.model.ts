@@ -119,6 +119,9 @@ class Conversation {
     ): Promise<UserConversationsPage> {
         const rows = await this.prisma.conversation.findMany({
             where: {
+                ...(filter === "groups" || filter === "private"
+                    ? { isGroup: filter === "groups" }
+                    : null),
                 participants: {
                     some: {
                         userId,

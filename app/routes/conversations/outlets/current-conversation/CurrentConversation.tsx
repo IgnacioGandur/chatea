@@ -1,3 +1,5 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
+
 // CSS
 import styles from "./CurrentConversation.module.css";
 import classes from "~/css/classes.module.css";
@@ -26,7 +28,6 @@ import EmptySection from "~/components/empty-section/EmptySection";
 import type { Route } from "./+types/CurrentConversation";
 
 // Validators
-import { CustomErrorBoundary } from "~/components/custom-error-boundary/CustomErrorBoundary";
 import { getValidationErrors } from "~/utils/getValidationErrors";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { validateGroupUpdate } from "~/validators/validateGroupUpdate";
@@ -625,6 +626,8 @@ export default function CurrentConversation({
     }, [sendMessageFetcher.data]);
     // ==============================================================
 
+    // TODO: Use the 'getValidationErrors' util for validation errors.
+
     // If the message fails due to validation reasons, show the errors this
     // way since I'm not using react router's fetcher.
     const [sendMessageValidationErrors, setSendMessageValidationErrors] =
@@ -739,13 +742,13 @@ export default function CurrentConversation({
                             </title>
                             <header className={styles.header}>
                                 <NavLink
+                                    to={isGroup ? "/groups" : userBProfileLink}
                                     title="Go to this user's profile"
                                     className={`
-                                        ${styles.userInfo}
-                                        ${isGroup ? classes.disabledLink : ""}
-                                        ${isGroup ? classes.flexRowStartCenter : ""}
-                                        `}
-                                    to={isGroup ? "/groups" : userBProfileLink}
+                                    ${styles.userInfo}
+                                    ${isGroup ? classes.disabledLink : ""}
+                                    ${isGroup ? classes.flexRowStartCenter : ""}
+                                    `}
                                 >
                                     <img
                                         src={userBProfilePicture || avatar}
@@ -778,15 +781,13 @@ export default function CurrentConversation({
                                         {showInfo ? "Hide" : "Show"}{" "}
                                         conversation info
                                     </span>
-                                    <span
+                                    <GoogleIcon
+                                        icon="page_info"
                                         className={`
-                                        material-symbols-rounded
                                         ${classes.defaultIcon}
                                         ${styles.icon}
                                         `}
-                                    >
-                                        page_info
-                                    </span>
+                                    />
                                 </button>
                             </header>
                             <ConversationMessages
@@ -811,5 +812,3 @@ export default function CurrentConversation({
         </Suspense>
     );
 }
-
-export const ErrorBoundary = CustomErrorBoundary;

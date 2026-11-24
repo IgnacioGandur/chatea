@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import { usersPageSize } from "~/db/pageSizes";
 import type { loader as LoadMoreUsers } from "~/routes/api.users/route";
 import PillButton from "~/components/pill-button/PillButton";
@@ -92,11 +93,7 @@ export default function UsersList({
             {users.map((user, i) => {
                 if (!loggedUser) {
                     return (
-                        <SingleUser
-                            key={user.id}
-                            isYou={false}
-                            user={user}
-                        />
+                        <SingleUser key={user.id} isYou={false} user={user} />
                     );
                 }
 
@@ -124,11 +121,7 @@ export default function UsersList({
                             ${classes.roundDefaultButton}
                         `}
                     >
-                        <span
-                            className={`${classes.loaderIcon} material-symbols-rounded`}
-                        >
-                            abc
-                        </span>
+                        <GoogleIcon icon="abc" className={classes.loaderIcon} />
                     </div>
                 );
 
@@ -152,23 +145,15 @@ export default function UsersList({
                             ${classes.suspenseBackgroundAnimation}
                         `}
                     >
-                        <span
-                            className={`
-                                material-symbols-rounded
-                                ${classes.defaultIcon}
-                            `}
-                        >
-                            progress_activity
-                        </span>
+                        <GoogleIcon
+                            icon="progress_activity"
+                            className={classes.defaultIcon}
+                        />
                     </div>
                 );
 
                 return (
-                    <SingleUser
-                        key={user.id}
-                        isYou={isYou}
-                        user={user}
-                    >
+                    <SingleUser key={user.id} isYou={isYou} user={user}>
                         <div className={styles.buttonsSection}>
                             <Popover
                                 anchorButtonAriaLabel={`Send a message to ${user.username}`}
@@ -177,17 +162,17 @@ export default function UsersList({
                                 anchorName={`--message-to-user-${i}`}
                                 anchorButtonClass={classes.roundDefaultButton}
                                 buttonContent={
-                                    <span
+                                    <GoogleIcon
+                                        icon={
+                                            isSendingMessageToThisUser
+                                                ? "progress_activity"
+                                                : "comic_bubble"
+                                        }
                                         className={`
-                                            material-symbols-rounded
-                                            ${classes.defaultIcon}
-                                            ${isSendingMessageToThisUser ? classes.spinIcon : ""}
+                                        ${classes.defaultIcon}
+                                        ${isSendingMessageToThisUser ? classes.spinIcon : ""}
                                         `}
-                                    >
-                                        {isSendingMessageToThisUser
-                                            ? "progress_activity"
-                                            : "comic_bubble"}
-                                    </span>
+                                    />
                                 }
                                 altPopoverClass={styles.sendMessagePopover}
                             >
@@ -278,11 +263,12 @@ export default function UsersList({
                                                     }
                                                     anchorButtonTitle="Remove this user from your friends list."
                                                     buttonContent={
-                                                        <span
-                                                            className={`${classes.defaultIcon} material-symbols-rounded`}
-                                                        >
-                                                            person_remove
-                                                        </span>
+                                                        <GoogleIcon
+                                                            icon="person_remove"
+                                                            className={
+                                                                classes.defaultIcon
+                                                            }
+                                                        />
                                                     }
                                                 >
                                                     <fetcher.Form
@@ -349,11 +335,12 @@ export default function UsersList({
                                                         classes.roundDefaultButton
                                                     }
                                                     buttonContent={
-                                                        <span
-                                                            className={`${classes.defaultIcon} material-symbols-rounded`}
-                                                        >
-                                                            person_cancel
-                                                        </span>
+                                                        <GoogleIcon
+                                                            icon="person_cancel"
+                                                            className={
+                                                                classes.defaultIcon
+                                                            }
+                                                        />
                                                     }
                                                     anchorButtonTitle="Cancel friendship request"
                                                 >
@@ -425,11 +412,12 @@ export default function UsersList({
                                                         classes.roundDefaultButton
                                                     }
                                                     buttonContent={
-                                                        <span
-                                                            className={`${classes.defaultIcon} material-symbols-rounded`}
-                                                        >
-                                                            handshake
-                                                        </span>
+                                                        <GoogleIcon
+                                                            icon="handshake"
+                                                            className={
+                                                                classes.defaultIcon
+                                                            }
+                                                        />
                                                     }
                                                     anchorButtonTitle="Respond friendship request"
                                                 >
@@ -542,11 +530,12 @@ export default function UsersList({
                                                         classes.roundDefaultButton
                                                     }
                                                 >
-                                                    <span
-                                                        className={`${classes.defaultIcon} material-symbols-rounded`}
-                                                    >
-                                                        person_add
-                                                    </span>
+                                                    <GoogleIcon
+                                                        icon="person_add"
+                                                        className={
+                                                            classes.defaultIcon
+                                                        }
+                                                    />
                                                 </button>
                                             </fetcher.Form>
                                         );
@@ -562,10 +551,7 @@ export default function UsersList({
                     return <SingleUserSuspense key={i} />;
                 })}
             {nextCursor !== null && !isLoadingMoreUsers ? (
-                <div
-                    ref={sentinelRef}
-                    className={styles.sentinel}
-                ></div>
+                <div ref={sentinelRef} className={styles.sentinel}></div>
             ) : null}
         </ScrollContainer>
     );

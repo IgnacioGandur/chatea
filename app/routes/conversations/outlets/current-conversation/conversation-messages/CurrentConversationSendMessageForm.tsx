@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import InputTypeFile from "~/components/input-type-file/InputTypeFile";
 import getErrorMessage from "~/utils/getErrorMessage";
 import currentConversationStyles from "../CurrentConversation.module.css";
@@ -169,9 +170,7 @@ export default function SendMessageForm({
                     `}
                     type="submit"
                 >
-                    <span className="material-symbols-rounded">
-                        arrow_upward
-                    </span>
+                    <GoogleIcon icon="arrow_upward" className={styles.icon} />
                 </button>
             </div>
         </form>

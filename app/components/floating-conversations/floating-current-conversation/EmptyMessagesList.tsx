@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import classes from "~/css/classes.module.css";
 import styles from "./FloatingCurrentConversation.module.css";
 
@@ -9,15 +10,13 @@ export default function EmptyMessagesList() {
             ${classes.flexColumnCenter}
             `}
         >
-            <span
+            <GoogleIcon
+                icon="inbox"
                 className={`
-                material-symbols-rounded
                 ${styles.icon}
                 ${classes.textWithMainColorsGradient}
                 `}
-            >
-                inbox
-            </span>
+            />
             <p
                 className={`
                 ${styles.para}

@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import classes from "~/css/classes.module.css";
 import styles from "./Groups.module.css";
 
@@ -49,14 +50,10 @@ export default function SuspenseGroup() {
                         ${classes.flexRowStartCenter}
                     `}
                 >
-                    <span
-                        className={`
-                            material-symbols-rounded
-                            ${styles.icon}
-                        `}
-                    >
-                        person_raised_hand
-                    </span>
+                    <GoogleIcon
+                        icon="person_raised_hand"
+                        className={styles.icon}
+                    />
                     <div
                         className={`
                         ${styles.text}
@@ -109,14 +106,7 @@ export default function SuspenseGroup() {
                         ${classes.flexRowStartCenter}
                     `}
                 >
-                    <span
-                        className={`
-                            material-symbols-rounded
-                            ${styles.icon}
-                        `}
-                    >
-                        crown
-                    </span>
+                    <GoogleIcon icon="crown" className={styles.icon} />
                     <span className={styles.text}>Group Owner</span>
                 </div>
                 <div className={styles.ownerInfo}>

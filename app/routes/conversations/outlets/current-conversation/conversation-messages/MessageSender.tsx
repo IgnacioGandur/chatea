@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import type { MaterialSymbol } from "material-symbols";
 import classes from "~/css/classes.module.css";
 import styles from "./ConversationMessages.module.css";
@@ -41,16 +42,14 @@ export default function MessageSender({
             >
                 <h4 className={styles.name}>{name}</h4>
                 {showRoleIconInSender ? (
-                    <span
+                    <GoogleIcon
                         title={`Group ${role.toLowerCase()}`}
+                        icon={roleIcon}
                         className={`
-                        material-symbols-rounded
                         ${classes.iconWithGradientColors}
                         ${styles.roleIcon}
                         `}
-                    >
-                        {roleIcon}
-                    </span>
+                    />
                 ) : null}
             </div>
         </div>

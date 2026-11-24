@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import classes from "~/css/classes.module.css";
 import styles from "./FloatingConversations.module.css";
 import { useState, useEffect } from "react";
@@ -50,14 +51,7 @@ export default function FloatingConversations() {
             ${classes.outline1}
             `}
         >
-            <span
-                className={`
-                material-symbols-rounded
-                ${styles.icon}
-                `}
-            >
-                expand_content
-            </span>
+            <GoogleIcon icon="expand_content" className={styles.icon} />
         </NavLink>
     );
 
@@ -75,14 +69,7 @@ export default function FloatingConversations() {
             ${classes.outline1}
             `}
         >
-            <span
-                className={`
-                material-symbols-rounded
-                ${styles.icon}
-                `}
-            >
-                keyboard_arrow_down
-            </span>
+            <GoogleIcon icon="keyboard_arrow_down" className={styles.icon} />
         </button>
     );
 
@@ -100,14 +87,7 @@ export default function FloatingConversations() {
             ${classes.outline1}
             `}
         >
-            <span
-                className={`
-                material-symbols-rounded
-                ${styles.icon}
-                `}
-            >
-                chevron_backward
-            </span>
+            <GoogleIcon icon="chevron_backward" className={styles.icon} />
         </button>
     );
     // ============
@@ -125,9 +105,9 @@ export default function FloatingConversations() {
     ) : state === "conversationsList" ? (
         <FloatingConversationsList
             className={`
-                ${styles.positionAbsoluteBottomRight}
-                ${styles.roundedCorners}
-                `}
+            ${styles.positionAbsoluteBottomRight}
+            ${styles.roundedCorners}
+            `}
             setState={setState}
             setConversationId={setConversationId}
         >
@@ -137,8 +117,8 @@ export default function FloatingConversations() {
     ) : state === "conversationSelected" ? (
         <FloatingCurrentConversation
             className={`
-                ${styles.positionAbsoluteBottomRight}
-                ${styles.roundedCorners}
+            ${styles.positionAbsoluteBottomRight}
+            ${styles.roundedCorners}
             `}
             conversationId={conversationId}
         >

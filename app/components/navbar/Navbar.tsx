@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import styles from "./Navbar.module.css";
 import { NavLink, useRouteLoaderData } from "react-router";
 import LoggedUser from "./logged-user/LoggedUser";
@@ -5,13 +6,13 @@ import LogoSmall from "~/components/logo-small/LogoSmall";
 import Notifications from "./notifications/Notifications";
 import classes from "~/css/classes.module.css";
 import type { RootLoaderData } from "~/types/RootLoaderData";
-import type { MaterialSymbols } from "material-design-icons-literal-types";
+import type { MaterialSymbol } from "material-symbols";
 import { useEffect, useState } from "react";
 import { BarLoader } from "react-spinners";
 
 interface Link {
     text: string;
-    icon: MaterialSymbols;
+    icon: MaterialSymbol;
     to: string;
 }
 
@@ -121,15 +122,13 @@ export default function Navbar() {
                                 </div>
                             ) : (
                                 <>
-                                    <span
+                                    <GoogleIcon
+                                        icon={l.icon}
                                         className={`
-                                            ${isActive ? classes.textWithMainColorsGradient : ""}
-                                            ${styles.icon}
-                                            material-symbols-rounded
+                                        ${styles.icon}
+                                        ${isActive ? classes.textWithMainColorsGradient : ""}
                                         `}
-                                    >
-                                        {l.icon}
-                                    </span>
+                                    />
                                     <span className={styles.text}>
                                         {l.text}
                                     </span>

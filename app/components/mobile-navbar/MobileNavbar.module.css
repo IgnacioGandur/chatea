@@ -1,8 +1,7 @@
 .navbar {
-    position: fixed;
+    position: sticky;
     bottom: 0;
-    left: 0;
-    width: 100%;
+    z-index: 10;
     border-top: 1px solid var(--color-line);
     background-color: var(--color-background-transparent);
     backdrop-filter: blur(24px);
@@ -59,6 +58,90 @@
 }
 
 .navbar.loggedUser {
+    padding: 0;
+    background-color: transparent;
+
+    > * {
+        padding: var(--size-2);
+    }
+
+    .userData {
+        .user {
+            display: grid;
+            grid-template-areas:
+                "ppf name"
+                "ppf username";
+            grid-template-columns: auto minmax(0, 1fr);
+            row-gap: 0;
+            column-gap: var(--size-2);
+
+            .ppf {
+                grid-area: ppf;
+                width: 50px;
+                height: 50px;
+            }
+
+            .name {
+                grid-area: name;
+                align-self: end;
+                text-transform: capitalize;
+                font-weight: var(--font-thickness-3);
+                font-size: var(--font-size-9);
+            }
+
+            .username {
+                grid-area: username;
+                align-self: start;
+                font-size: 0.85rem;
+                color: var(--color-text-dimmed);
+            }
+        }
+
+        .logoutForm {
+            background-color: var(--color-background-alt);
+            background-color: var(--color-background-inverted);
+            border-radius: var(--radius-full);
+
+            .logoutButton {
+                padding: var(--size-1) var(--size-4);
+                gap: var(--size-2);
+
+                > * {
+                    color: var(--color-background);
+                }
+
+                .text {
+                    font-size: var(--font-size-9);
+                }
+            }
+        }
+    }
+
+    .links {
+        border-top: 1px solid var(--color-line);
+        list-style-type: none;
+        .linkWrapper {
+            .link {
+                padding: calc(var(--size-2)) var(--size-2);
+                text-decoration: none;
+                border-radius: var(--radius-total);
+                gap: var(--size-1);
+                transition: var(--transition-1);
+            }
+
+            .link.active {
+                background-color: var(--color-background-inverted);
+
+                .icon {
+                    color: var(--color-background);
+                }
+            }
+
+            .link:hover {
+                background-color: var(--color-background-alt);
+            }
+        }
+    }
 }
 
 @media screen and (min-width: 480px) {

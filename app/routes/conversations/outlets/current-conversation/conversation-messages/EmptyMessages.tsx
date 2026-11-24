@@ -17,7 +17,9 @@ export default function EmptyMessages({ children }: EmptyMessagesProps) {
                 ${classes.flexColumnCenter}
                 `}
             >
-                <h1>This conversation doesn't have messages.</h1>
+                <h1 className={styles.title}>
+                    This conversation doesn't have messages.
+                </h1>
             </div>
             {children}
         </>

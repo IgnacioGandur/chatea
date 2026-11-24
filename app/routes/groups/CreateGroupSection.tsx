@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import { useFetcherToast } from "~/hooks/useFetcherToast";
 import type { MaterialSymbol } from "material-symbols";
 import CustomInput from "~/components/custom-input/CustomInput";
@@ -52,9 +53,7 @@ export default function CreateGroupSection({
             key={fetcher.data?.createdAt ?? "Initial"}
             anchorName="--create-group-form"
             popoverTarget="create-group-form"
-            buttonContent={
-                <span className="material-symbols-rounded">add</span>
-            }
+            buttonContent={<GoogleIcon icon="add" className={styles.icon} />}
             anchorButtonAriaLabel="Create a new group"
             anchorButtonClass={classes.roundDefaultButton}
             altPopoverClass={styles.popoverContentWrapper}

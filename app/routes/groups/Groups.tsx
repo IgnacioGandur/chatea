@@ -35,6 +35,7 @@ import { groupFilters } from "~/db/groupFilters";
 import FilteringSection from "~/components/filtering-section/FilteringSection";
 import FilteringClear from "~/components/filtering-clear/FilteringClear";
 import CreateGroupSection from "./CreateGroupSection";
+import { useFilteringByText } from "~/hooks/useFilteringByText";
 
 export function meta({}: Route.MetaArgs) {
     return [
@@ -218,27 +219,6 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
         },
     ];
 
-    const showFilteringByText = !!(
-        title ||
-        (filter && groupFilters.includes(filter))
-    );
-
-    let filteringByText = "";
-
-    if (filter || title) {
-        if (title) {
-            filteringByText = `Filtering groups by title: "${title}".`;
-        }
-
-        if (filter === "asc" || filter === "desc") {
-            filteringByText = `Filtering groups by creation date: ${filter === "asc" ? "older first" : "newest first"}.`;
-        }
-
-        if (filter === "owned-groups" || filter === "joined-groups") {
-            filteringByText = `Filtering groups by ${filter === "owned-groups" ? "groups you own" : "groups you joined"}.`;
-        }
-    }
-
     return (
         <main
             className={`
@@ -254,11 +234,9 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
             >
                 <FilteringSection
                     inputName="title"
-                    placeholderText="Search groups by title"
                     defaultInputValue={title}
                     extraFilterOptions={filterOptions}
                     currentActiveFilter={filter}
-                    showLabelText={false}
                     includeEmptyDiv
                 >
                     <CreateGroupSection fetcher={fetcher} />
@@ -270,11 +248,7 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
                     errors={validationErrors.errors}
                 />
             ) : null}
-            <FilteringClear
-                showComponent={showFilteringByText}
-                filteringText={filteringByText}
-                navlinkTo="/groups"
-            />
+            <FilteringClear filter={filter} search={title} />
             <Suspense
                 fallback={<CustomPageLoader message="Getting groups..." />}
             >

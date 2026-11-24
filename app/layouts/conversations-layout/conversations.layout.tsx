@@ -1,13 +1,15 @@
+import FilteringClear from "~/components/filtering-clear/FilteringClear";
 import type { FilterOption } from "~/types/FilterOption";
 import classes from "~/css/classes.module.css";
 import styles from "./conversations.layout.module.css";
-import { Outlet, useParams, useSearchParams } from "react-router";
+import { NavLink, Outlet, useParams } from "react-router";
 import ConversationsSidebar from "~/routes/conversations/conversations-sidebar/ConversationsSidebar";
 import type { Route } from "./+types/conversations.layout";
 import conversationsModel from "~/db/conversation.model";
 import { getLoggedUserId } from "~/utils/getLoggedUserId";
 import PageHeader from "~/components/page-header/PageHeader";
 import FilteringSection from "~/components/filtering-section/FilteringSection";
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 
 export async function loader({ request }: Route.LoaderArgs) {
     const { loggedUserId: userId } = await getLoggedUserId(request);
@@ -32,8 +34,6 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function ConversationLayout({
     loaderData,
 }: Route.ComponentProps) {
-    const [searchParams] = useSearchParams();
-    const m = searchParams.get("m");
     const { id: conversationId } = useParams();
     const { conversationsPagePromise, conversationsCountPromise, q, filter } =
         loaderData;
@@ -54,31 +54,33 @@ export default function ConversationLayout({
     return (
         <main
             className={`
+            ${conversationId ? styles.conversationSelected : ""}
             ${styles.conversations}
             ${classes.flexRow}
             `}
         >
-            {m ? <p className={styles.urlMessage}>{String(m)}</p> : null}
             <PageHeader
                 icon="conversation"
                 title="Conversations"
                 className={`
-                    ${styles.header}
-                    ${classes.flexRowAlignCenterJustifyBetween}
-                    `}
+                ${styles.header}
+                ${classes.flexRowAlignCenterJustifyBetween}
+                `}
                 resolve={conversationsCountPromise}
             >
                 <FilteringSection
                     inputName="q"
                     defaultInputValue={q}
-                    placeholderText="Search conversations by title or username"
                     className={styles.filteringSection}
                     currentActiveFilter={filter}
                     extraFilterOptions={options}
-                    wrapInContainer={false}
-                    showLabelText={false}
                 />
             </PageHeader>
+            <FilteringClear
+                search={q}
+                filter={filter}
+                className={styles.clearFiltering}
+            />
             <ConversationsSidebar
                 titleOrUsername={q}
                 filter={filter}
@@ -92,6 +94,17 @@ export default function ConversationLayout({
                 ${classes.flexRow}
                 `}
             >
+                <NavLink
+                    title="Back to conversation list"
+                    aria-label="Back to conversation list"
+                    to="/conversations"
+                    className={`
+                    ${styles.backToConversationsButton}
+                    ${classes.flexRowCenter}
+                    `}
+                >
+                    <GoogleIcon className={styles.icon} icon="arrow_left_alt" />
+                </NavLink>
                 <Outlet />
             </div>
         </main>

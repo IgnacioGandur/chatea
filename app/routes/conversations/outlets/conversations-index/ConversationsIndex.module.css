@@ -2,6 +2,10 @@
     flex: 1;
     gap: var(--size-8);
 
+    > * {
+        text-align: center;
+    }
+
     .title {
         font-family: var(--font-secondary);
         font-weight: 200;
@@ -11,5 +15,13 @@
         color: var(--color-text-dimmed);
         font-style: italic;
         font-family: var(--font-secondary);
+    }
+}
+
+@media screen and (max-width: 1024px) {
+    .index {
+        .logo {
+            max-width: 200px;
+        }
     }
 }

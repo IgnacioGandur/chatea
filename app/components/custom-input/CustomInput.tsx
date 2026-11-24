@@ -1,3 +1,4 @@
+import { GoogleIcon } from "../google-icon/GoogleIcon";
 import type { HandleAuthFormInputs } from "~/utils/handleAuthFormInputs";
 import type { MaterialSymbol } from "material-symbols";
 import styles from "./CustomInput.module.css";
@@ -53,9 +54,7 @@ export default function CustomInput({
                 {labelText}
             </label>
             <div className={styles.wrapper}>
-                <span className={`material-symbols-rounded ${styles.icon}`}>
-                    {icon}
-                </span>
+                <GoogleIcon icon={icon} className={styles.icon} />
                 <div className={styles.separator}></div>
                 <input
                     className={styles.input}
@@ -80,14 +79,12 @@ export default function CustomInput({
                         onClick={togglePasswordVisibility}
                         type="button"
                     >
-                        <span
-                            className={`
-                            material-symbols-rounded
-                            ${styles.icon}
-                            `}
-                        >
-                            {showPassword ? "visibility_off" : "visibility"}
-                        </span>
+                        <GoogleIcon
+                            icon={
+                                showPassword ? "visibility_off" : "visibility"
+                            }
+                            className={styles.icon}
+                        />
                     </button>
                 ) : null}
             </div>

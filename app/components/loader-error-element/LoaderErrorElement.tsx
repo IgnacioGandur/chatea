@@ -1,16 +1,12 @@
-import {
-    NavLink,
-    useAsyncError,
-    useNavigate,
-    useRevalidator,
-} from "react-router";
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
+import { NavLink, useAsyncError, useRevalidator } from "react-router";
 import styles from "./LoaderErrorElement.module.css";
 import classes from "~/css/classes.module.css";
-import type { MaterialSymbols } from "material-design-icons-literal-types";
+import type { MaterialSymbol } from "material-symbols";
 
 interface LoaderErrorElementProps {
     title: string;
-    icon: MaterialSymbols;
+    icon: MaterialSymbol;
 }
 
 export default function LoaderErrorElement({
@@ -43,16 +39,14 @@ export default function LoaderErrorElement({
                     : error?.message ||
                       "An unexpected error while trying to retrieve users from the datbase."}
             </p>
-            <span
+            <GoogleIcon
+                icon={isRetrying ? "autorenew" : icon}
                 className={`
-                    ${isRetrying ? classes.spinIcon : ""}
-                    ${styles.icon}
-                    ${classes.iconWithGradientColors}
-                    material-symbols-rounded
-                    `}
-            >
-                {isRetrying ? "autorenew" : icon}
-            </span>
+                ${styles.icon}
+                ${isRetrying ? classes.spinIcon : ""}
+                ${classes.iconWithGradientColors}
+                `}
+            />
             <div
                 className={`
                     ${styles.buttons}
@@ -67,9 +61,7 @@ export default function LoaderErrorElement({
                         ${classes.buttonHoverStyleMainColor}
                     `}
                 >
-                    <span className={`material-symbols-rounded ${styles.icon}`}>
-                        home
-                    </span>
+                    <GoogleIcon icon="home" className={styles.icon} />
                     <span className={styles.text}>Go Home</span>
                 </NavLink>
                 <button
@@ -80,9 +72,7 @@ export default function LoaderErrorElement({
                         `}
                     onClick={() => revalidator.revalidate()}
                 >
-                    <span className={`material-symbols-rounded ${styles.icon}`}>
-                        autorenew
-                    </span>
+                    <GoogleIcon icon="autorenew" className={styles.icon} />
                     <span className={styles.text}>Try again</span>
                 </button>
             </div>

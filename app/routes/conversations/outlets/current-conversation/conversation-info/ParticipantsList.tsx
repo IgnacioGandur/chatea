@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import { useEffect, useState } from "react";
 import useRootData from "~/hooks/useRootData";
 import type conversationModel from "~/db/conversation.model";
@@ -139,7 +140,7 @@ function SingleParticipant({
                     `}
                 onClick={toggleShowButtons}
             >
-                <span className="material-symbols-rounded">more_horiz</span>
+                <GoogleIcon icon="more_horiz" className={styles.icon} />
             </button>
             {showButtons && (
                 <div
@@ -162,14 +163,10 @@ function SingleParticipant({
                                     value="remove-user"
                                     type="submit"
                                 >
-                                    <span
-                                        className={`
-                                        material-symbols-rounded
-                                        ${styles.icon}
-                                        `}
-                                    >
-                                        person_remove
-                                    </span>
+                                    <GoogleIcon
+                                        icon="person_remove"
+                                        className={styles.icon}
+                                    />
                                     <span className={styles.text}>
                                         Remove from group
                                     </span>
@@ -192,14 +189,10 @@ function SingleParticipant({
                                         name="intent"
                                         value="update-participant-role"
                                     >
-                                        <span
-                                            className={`
-                                        material-symbols-rounded
-                                        ${styles.icon}
-                                        `}
-                                        >
-                                            remove_moderator
-                                        </span>
+                                        <GoogleIcon
+                                            icon="remove_moderator"
+                                            className={styles.icon}
+                                        />
                                         <span className={styles.text}>
                                             Remove adminship
                                         </span>
@@ -222,14 +215,10 @@ function SingleParticipant({
                                         name="intent"
                                         value="update-participant-role"
                                     >
-                                        <span
-                                            className={`
-                                        material-symbols-rounded
-                                        ${styles.icon}
-                                        `}
-                                        >
-                                            add_moderator
-                                        </span>
+                                        <GoogleIcon
+                                            icon="add_moderator"
+                                            className={styles.icon}
+                                        />
                                         <span className={styles.text}>
                                             Make admin
                                         </span>
@@ -249,16 +238,14 @@ function SingleParticipant({
         <div className={styles.singleParticipant}>
             <div className={styles.ppfWrapper}>
                 {icon && (
-                    <span
+                    <GoogleIcon
                         title={role}
+                        icon={icon}
                         className={`
-                        material-symbols-rounded
                         ${styles.icon}
                         ${classes.textWithMainColorsGradient}
                         `}
-                    >
-                        {icon}
-                    </span>
+                    />
                 )}
                 <img
                     src={ppfSrc}

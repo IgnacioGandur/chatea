@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import type { GetUserConversations } from "~/db/conversation.types";
 import styles from "./ConversationPreview.module.css";
 import classes from "~/css/classes.module.css";
@@ -67,30 +68,26 @@ export default function ConversationPreview({
                         `}
                     />
                     {isGroup && (
-                        <span
+                        <GoogleIcon
                             title="Group conversation"
+                            icon="group"
                             className={`
-                            material-symbols-rounded
                             ${styles.icon}
                             ${styles.groupIcon}
                             ${classes.textWithMainColorsGradient}
                             `}
-                        >
-                            group
-                        </span>
+                        />
                     )}
                     {loggedUserIsGroupOwner && isGroup && (
-                        <span
+                        <GoogleIcon
                             title="Group owned by you"
+                            icon="crown"
                             className={`
-                            material-symbols-rounded
                             ${styles.icon}
                             ${styles.ownerIcon}
                             ${classes.textWithMainColorsGradient}
                             `}
-                        >
-                            crown
-                        </span>
+                        />
                     )}
                 </div>
                 <header

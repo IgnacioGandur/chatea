@@ -1,10 +1,11 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import styles from "./ServerError.module.css";
 
 export default function ServerError() {
     return (
         <section className={styles.serverError}>
             <h2 className={styles.title}>
-                <span className="material-symbols-rounded">bomb</span>
+                <GoogleIcon icon="bomb" />
                 <span>Server error</span>
             </h2>
             <p className={styles.text}>

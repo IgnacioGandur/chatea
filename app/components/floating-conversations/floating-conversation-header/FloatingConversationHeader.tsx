@@ -1,3 +1,4 @@
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import classes from "~/css/classes.module.css";
 import styles from "./FloatingConversationHeader.module.css";
 import type { ReactNode } from "react";
@@ -22,14 +23,7 @@ export default function FloatingConversationHeader({
                 ${classes.flexRowStartCenter}
                 `}
             >
-                <span
-                    className={`
-                    material-symbols-rounded
-                    ${styles.icon}
-                    `}
-                >
-                    conversation
-                </span>
+                <GoogleIcon icon="conversation" className={styles.icon} />
                 <div
                     className={`
                     ${styles.separator}
