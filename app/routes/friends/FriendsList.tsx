@@ -1,17 +1,12 @@
-import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
-import { useFetcherToast } from "~/hooks/useFetcherToast";
+import UserProfilePreview from "~/components/user-profile-preview/UserProfilePreview";
+import { UserProfilePreviewSkeleton } from "~/components/user-profile-preview/UserProfilePreviewSkeleton";
 import { friendsPageSize } from "~/db/pageSizes";
 import type { loader as LoadMoreFriendships } from "~/routes/api.friends/route";
-import PillButton from "~/components/pill-button/PillButton";
 import { useFetcher } from "react-router";
-import SendMessageForm from "../users/single-user/send-message-form/SendMessageForm";
-import Popover from "~/components/popover/Popover";
-import SingleUser from "../users/single-user/SingleUser";
 import { useState, useRef, useEffect } from "react";
 import styles from "./Friends.module.css";
 import type { FriendshipPage } from "~/db/friendship.types";
 import useRootData from "~/hooks/useRootData";
-import SingleUserSuspense from "../users/single-user/SingleUserSuspense";
 import ScrollContainer from "~/components/scroll-container/ScrollContainer";
 
 interface FriendsListProps {
@@ -26,9 +21,7 @@ export default function FriendsList({
     dateFilter,
 }: FriendsListProps) {
     const rootData = useRootData();
-    const loggedUserId = rootData!.user!.id;
 
-    const fetcher = useFetcher();
     const friendshipsFetcher = useFetcher<typeof LoadMoreFriendships>();
 
     const [friendships, setFriendships] = useState(initialPage.friendships);
@@ -91,95 +84,24 @@ export default function FriendsList({
 
     const isLoadingMoreFriendships = friendshipsFetcher.state === "loading";
 
-    const setToastData = useFetcherToast(fetcher);
-
-    function onSubmit() {
-        setToastData({
-            failMessage: "Failed to remove user from friends",
-            loadingMessage: "Removing from friends...",
-            toastId: "cancel-friendship",
-        });
-    }
-
     return (
         <ScrollContainer>
-            {friendships.map((friendship, i) => {
-                const user =
-                    friendship.userAId === Number(loggedUserId)
-                        ? friendship.userB
-                        : friendship.userA;
-
-                const name = `${user.firstName} ${user.lastName}`;
-
+            {friendships.map((friendship) => {
+                const friendUser =
+                    friendship.userBId === rootData?.user?.id
+                        ? friendship.userA
+                        : friendship.userB;
                 return (
-                    <SingleUser
-                        isYou={false}
-                        user={user}
-                        key={friendship.id}
-                        altClassName={styles.friend}
-                    >
-                        <div className={styles.buttons}>
-                            <Popover
-                                anchorButtonAriaLabel={`Send a message to ${user.username}`}
-                                anchorButtonTitle="Show message form"
-                                popoverTarget={`message-to-user-${i}`}
-                                anchorName={`--message-to-user-${i}`}
-                                anchorButtonClass={styles.button}
-                                buttonContent={
-                                    <GoogleIcon
-                                        icon="comic_bubble"
-                                        className={styles.icon}
-                                    />
-                                }
-                                altPopoverClass={styles.sendMessagePopover}
-                            >
-                                <SendMessageForm
-                                    formAction="/send-message"
-                                    userBId={user.id}
-                                />
-                            </Popover>
-                            <Popover
-                                altPopoverClass={styles.friendshipPopover}
-                                anchorButtonAriaLabel={`Remove ${user.username} from your friends list.`}
-                                anchorName={`--remove-friendship-with-${user.username}`}
-                                popoverTarget={`remove-friendship-with-${user.username}`}
-                                anchorButtonClass={styles.button}
-                                anchorButtonTitle={`Remove ${name} from your friends list.`}
-                                buttonContent={
-                                    <GoogleIcon
-                                        icon="person_remove"
-                                        className={styles.icon}
-                                    />
-                                }
-                            >
-                                <fetcher.Form
-                                    onSubmit={onSubmit}
-                                    className={styles.friendshipForm}
-                                    method="post"
-                                >
-                                    <h3 className={styles.formTitle}>
-                                        Remove {name} from your friends list?
-                                    </h3>
-                                    <PillButton
-                                        altButtonClassName={styles.pillButton}
-                                        buttonAriaLabel="Confirm friendship deletion."
-                                        buttonTitle="Confirm friendship deletion"
-                                        includeEmptySpace={true}
-                                        includeIcon={false}
-                                        type="submit"
-                                        buttonText="Confirm"
-                                        name="friendshipId"
-                                        value={friendship.id}
-                                    />
-                                </fetcher.Form>
-                            </Popover>
-                        </div>
-                    </SingleUser>
+                    <UserProfilePreview
+                        key={friendUser.id}
+                        user={friendUser}
+                        date={{text:"Friends since ", date:friendship.createdAt}}
+                    />
                 );
             })}
             {isLoadingMoreFriendships &&
                 Array.from({ length: friendsPageSize }).map((_, i) => {
-                    return <SingleUserSuspense key={i} />;
+                    return <UserProfilePreviewSkeleton key={i} />;
                 })}
             {nextCursor !== null && !isLoadingMoreFriendships ? (
                 <div ref={sentinelRef} className={styles.sentinel}></div>

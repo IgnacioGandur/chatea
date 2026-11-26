@@ -1,8 +1,6 @@
 .userProfile,
 .skeleton,
 .userNotFound {
-    max-width: 1240px;
-
     .banner {
         margin: var(--size-3);
         border-radius: var(--radius-xl);
@@ -38,8 +36,8 @@
 
         .friendshipForm > .button,
         .yourProfile,
-        .loaderWrapper {
-            /* width: 250px; */
+        .loaderWrapper,
+        .sendMessageButton {
             padding: var(--size-2);
             padding-right: calc(var(--size-2) * 2);
             border-radius: var(--radius-md);
@@ -48,8 +46,11 @@
             text-wrap: nowrap;
         }
 
-        .friendshipForm {
-            .button {
+        .buttons {
+            gap: var(--size-2);
+
+            .friendshipForm > .button,
+            .sendMessageButton {
                 border: 2px solid transparent;
                 transition: var(--transition-1);
 
@@ -61,24 +62,20 @@
                 }
             }
 
-            .button:hover {
+            .friendshipForm > .button:hover,
+            .sendMessageButton:hover {
                 background-color: var(--color-main-transparent);
                 border: 2px solid var(--color-main);
             }
-        }
 
-        .yourProfile {
-            .separator {
-                width: 1px;
-                align-self: stretch;
-                background-color: var(--color-line);
-                gap: var(--size-3);
+            .yourProfile {
+                .separator {
+                    width: 1px;
+                    align-self: stretch;
+                    background-color: var(--color-line);
+                    gap: var(--size-3);
+                }
             }
-        }
-
-        .loaderWrapper {
-            padding: var(--size-4);
-            min-width: 175px;
         }
     }
 
@@ -164,7 +161,6 @@
     }
 }
 
-.userNotFound,
 .errorElement {
     padding: var(--size-6);
     gap: 50px;
@@ -240,13 +236,18 @@
                     .text {
                         font-size: var(--font-size-button);
                         font-weight: var(--font-thickness-3);
+                        text-align: center;
                     }
                 }
 
                 .link:hover {
-                    background-color: var(--color-text);
+                    background-color: var(--color-background-inverted);
                     color: var(--color-background);
                     transition: var(--transition-1);
+
+                    > * {
+                        color: inherit;
+                    }
 
                     .separator {
                         background-color: var(--color-background);
@@ -261,6 +262,10 @@
 
                 .link:disabled {
                     opacity: 0.5;
+                }
+
+                .link:disabled:hover {
+                    pointer-events: none;
                 }
             }
         }
@@ -298,6 +303,113 @@
                     .count {
                         padding: 0 var(--size-3);
                         color: transparent;
+                    }
+                }
+            }
+        }
+    }
+}
+
+@media screen and (max-width: 900px) {
+    .userProfile,
+    .skeleton {
+        .nameAndFriendship {
+            flex-direction: column;
+            align-items: start;
+            gap: var(--size-4);
+        }
+    }
+
+    .errorElement {
+        .wrapper {
+            width: initial;
+
+            .header {
+                gap: var(--size-2);
+
+                .para {
+                    gap: inherit;
+                }
+            }
+        }
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .userProfile,
+    .skeleton {
+        gap: var(--size-4);
+
+        .nameAndFriendship {
+            margin-left: 0;
+            margin-right: 0;
+            padding: 0 var(--size-4);
+            gap: var(--size-4);
+
+            .buttons {
+                align-self: stretch;
+                flex-direction: column;
+                gap: var(--size-4);
+
+                .friendshipForm > .button,
+                .sendMessageButton {
+                    width: 100%;
+                }
+            }
+        }
+
+        .stats {
+            .statsContainer {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+
+                .stat {
+                    .countWrapper {
+                        min-height: initial;
+                    }
+                }
+
+                .stat:last-of-type {
+                    grid-column: 1 / -1;
+                }
+            }
+        }
+
+        .footer {
+            display: none;
+        }
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .userProfile,
+    .skeleton {
+        .banner {
+            padding: var(--size-4);
+
+            .logo {
+                width: 100px;
+            }
+
+            .ppf {
+                bottom: 0;
+                left: 50%;
+                transform: translate(-50%, 50%);
+            }
+        }
+    }
+
+    .errorElement {
+        .wrapper {
+            .linksSection {
+                .links {
+                    flex-direction: column;
+                    gap: var(--size-4);
+
+                    .link {
+                        .text {
+                            font-size: var(--font-size-2);
+                        }
                     }
                 }
             }

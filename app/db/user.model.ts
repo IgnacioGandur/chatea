@@ -8,7 +8,6 @@ import type {
     GetUserPublicProfileByUsername,
     UserProfileStats,
     UserOmitPassword,
-    UsersPage,
 } from "./user.types";
 
 class User {
@@ -26,7 +25,7 @@ class User {
         username: string,
         filter: string,
         cursor: number | undefined,
-    ): Promise<UsersPage> {
+    ) {
         const rows = await this.prisma.user.findMany({
             ...(username
                 ? {

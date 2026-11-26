@@ -9,8 +9,6 @@ import classes from "~/css/classes.module.css";
 import { NavLink, useNavigation, useRouteLoaderData } from "react-router";
 import type React from "react";
 import type { RootLoaderData } from "~/types/RootLoaderData";
-import { FadeLoader, PuffLoader, ScaleLoader } from "react-spinners";
-import NavLinkLoader from "~/components/navlink-loader/NavLinkLoader";
 
 interface SingleUserProps {
     isYou: boolean;
@@ -30,33 +28,6 @@ export default function SingleUser({
     const name = `${user.firstName} ${user.lastName}`;
     const isNavigating = navigation.state === "loading";
 
-    // const linkToProfile = (
-    //     <NavLink
-    //         title={`Go to ${name}'s profile.`}
-    //         to={`/users/${user.username}`}
-    //         className={styles.linkToProfile}
-    //     >
-    //         {({ isPending }) => {
-    //             return isPending ? (
-    //                 <NavLinkLoader
-    //                     className={styles.loader}
-    //                     message="Loading profile..."
-    //                 />
-    //             ) : (
-    //                 <>
-    //                     <img
-    //                         className={styles.ppf}
-    //                         src={user.profilePictureUrl}
-    //                         alt={name}
-    //                     />
-    //                     <h2 className={styles.name}>{name}</h2>
-    //                     <p className={styles.username}>@{user.username}</p>
-    //                 </>
-    //             );
-    //         }}
-    //     </NavLink>
-    // );
-
     return (
         <li
             className={`
@@ -69,15 +40,31 @@ export default function SingleUser({
                     title={`Go to ${name}'s profile.`}
                     to={`/users/${user.username}`}
                     className={({ isPending }) =>
-                        isPending
-                            ? `
-                                ${styles.linkToProfile}
-                                ${classes.disabledLink}
-                                ${classes.flexRowStartCenter}
-                            `
-                            : styles.linkToProfile
+                        [
+                            styles.linkToProfile,
+                            isPending ? styles.linkToProfile : "",
+                            isPending ? classes.disabledLink : "",
+                            isPending
+                                ? classes.suspenseBackgroundAnimation
+                                : "",
+                        ].join(" ")
                     }
                 >
+                    <img
+                        className={styles.ppf}
+                        src={user.profilePictureUrl}
+                        alt={name}
+                    />
+                    <h2
+                        className={`
+                                    ${styles.name}
+                                    ${classes.ellipsisOnOverflowingText}
+                                    `}
+                    >
+                        {name}
+                    </h2>
+                    <p className={styles.username}>@{user.username}</p>
+                    {/* --
                     {({ isPending }) => {
                         return isPending ? (
                             <NavLinkLoader
@@ -91,13 +78,22 @@ export default function SingleUser({
                                     src={user.profilePictureUrl}
                                     alt={name}
                                 />
-                                <h2 className={styles.name}>{name}</h2>
+                                <h2
+                                    className={`
+                                    ${styles.name}
+                                    ${classes.ellipsisOnOverflowingText}
+                                    `}
+                                >
+                                    {name}
+                                </h2>
                                 <p className={styles.username}>
                                     @{user.username}
                                 </p>
                             </>
                         );
                     }}
+
+                    -- */}
                 </NavLink>
                 {rootData ? (
                     isYou ? (

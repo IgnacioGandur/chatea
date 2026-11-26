@@ -47,8 +47,6 @@ type FormFields = {
 };
 
 export async function action({ request }: Route.ActionArgs) {
-    await new Promise((r) => setTimeout(r, 3000));
-
     const { loggedUserId } = await getLoggedUserId(request);
 
     if (!loggedUserId) {

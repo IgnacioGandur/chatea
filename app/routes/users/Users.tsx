@@ -10,11 +10,10 @@ import LoaderErrorElement from "~/components/loader-error-element/LoaderErrorEle
 // Packages
 import * as z from "zod";
 import { Suspense } from "react";
-import { Await, useFetcher, data } from "react-router";
+import { Await, useFetcher, redirect } from "react-router";
 
 // Types
 import type { Route } from "./+types/Users";
-import type { Friendship } from "~/../generated/prisma/client";
 
 // Db
 import userModel from "~/db/user.model";
@@ -33,16 +32,16 @@ import UsersList from "./UsersList";
 import FilteringClear from "~/components/filtering-clear/FilteringClear";
 
 export async function loader({ request }: Route.LoaderArgs) {
-    // NOTE: Since this is the initial load of the users page, no cursor is provided.
-    const { loggedUserId: userId } = await getLoggedUserId(request);
-    let friendshipsPromise: Promise<Friendship[] | null> | undefined;
+    const { loggedUserId } = await getLoggedUserId(request);
+
+    if (!loggedUserId) {
+        throw redirect("/login");
+    }
+
+    const friendshipsPromise = friendshipModel.getUserFriendships(loggedUserId);
     const params = new URL(request.url).searchParams;
     const username = params.get("username") ?? "";
     const filter = params.get("filter") ?? "";
-
-    if (userId) {
-        friendshipsPromise = friendshipModel.getUserFriendships(userId);
-    }
 
     const usersCountPromise = userModel.getUsersCount();
 
@@ -75,10 +74,9 @@ export async function action({ request }: Route.ActionArgs) {
     const { loggedUserId } = await getLoggedUserId(request);
 
     if (!loggedUserId) {
-        throw data("Forbidden", {
-            status: 403,
-            statusText: "Only logged users can send friendship requests.",
-        });
+        const params = new URLSearchParams({ message: "Protected route." });
+        const redirectTo = `/login?${params}`;
+        throw redirect(redirectTo);
     }
 
     const formData = await request.formData();
@@ -188,16 +186,9 @@ export async function action({ request }: Route.ActionArgs) {
 export default function Users({ loaderData }: Route.ComponentProps) {
     const fetcher = useFetcher<typeof action>({ key: "users-page" });
 
-    const {
-        usersPromise,
-        friendshipsPromise,
-        usersCountPromise,
-        username,
-        filter,
-    } = loaderData;
+    const { usersPromise, usersCountPromise, username, filter } = loaderData;
 
     const validationErrors = getValidationErrors(fetcher);
-
     return (
         <main className={styles.users}>
             <title>Users | Chatea!</title>
@@ -242,10 +233,20 @@ export default function Users({ loaderData }: Route.ComponentProps) {
                         if (users.length === 0) {
                             return (
                                 <EmptySection
-                                    icon="sentiment_worried"
-                                    message="Nobody has registered yet..."
-                                    linkMessage="Be the first one!"
-                                    linkPath="/register"
+                                    icon={
+                                        username
+                                            ? "search_off"
+                                            : "sentiment_worried"
+                                    }
+                                    message={
+                                        username
+                                            ? "Not matches found."
+                                            : "Nobody has registered yet..."
+                                    }
+                                    linkMessage={
+                                        username ? "" : "Be the first one!"
+                                    }
+                                    linkPath={username ? "" : "/register"}
                                 />
                             );
                         }
@@ -253,7 +254,6 @@ export default function Users({ loaderData }: Route.ComponentProps) {
                         return (
                             <UsersList
                                 key={`${username}-${filter}-${users[0].id}`}
-                                friendshipsPromise={friendshipsPromise}
                                 initialPage={{ users, nextCursor }}
                                 username={username}
                                 filter={filter}

@@ -6,7 +6,7 @@
         "build": "prisma generate && prisma migrate deploy && react-router build && cp generated/prisma/libquery_engine-rhel-openssl-3.0.x.so.node build/server/nodejs_*/",
         "dev": "react-router dev",
         "start": "react-router-serve ./build/server/index.js",
-        "typecheck": "react-router typegen && tsc",
+        "typecheck": "react-router typegen && tsc --noEmit",
         "prisma:studio": "npx prisma studio -b none"
     },
     "dependencies": {

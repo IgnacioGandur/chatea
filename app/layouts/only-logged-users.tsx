@@ -1,28 +1,19 @@
-import {
-    Navigate,
-    useLocation,
-    useRouteLoaderData,
-    Outlet,
-} from "react-router";
-import type { RootLoaderData } from "~/types/RootLoaderData";
+import { useLocation, Outlet, redirect } from "react-router";
+import useRootData from "~/hooks/useRootData";
 
 export default function OnlyLoggedUsers() {
     const location = useLocation();
-    const { user: data } = useRouteLoaderData("root") as RootLoaderData;
+    const rootData = useRootData();
+    const user = rootData?.user;
 
-    const to =
-        `/login?message=` +
-        encodeURIComponent(
-            `The route: "${location.pathname}" is only for logged users.`,
-        );
+    const params = new URLSearchParams({
+        message: `The route: "${location.pathname}" is for logged users only .`,
+    });
 
-    if (!data) {
-        return (
-            <Navigate
-                to={to}
-                replace
-            />
-        );
+    const to = `/login?${params}`;
+
+    if (!user) {
+        return redirect(to);
     }
 
     return <Outlet />;

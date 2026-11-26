@@ -1,0 +1,84 @@
+.liWrapper {
+    display: contents;
+
+    .user,
+    .skeleton {
+        display: grid;
+        grid-template-areas:
+            "ppf name joinDate"
+            "ppf username joinDate";
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: var(--size-2);
+        row-gap: 0;
+        padding: var(--size-2);
+        text-decoration: none;
+        border-bottom: 1px solid var(--color-line);
+        transition: var(--transition-1);
+
+        .ppfWrapper {
+            grid-area: ppf;
+            padding: 2px;
+            background-image: linear-gradient(
+                to right,
+                transparent,
+                transparent,
+                var(--color-main),
+                var(--color-secondary)
+            );
+            background-size: 300%;
+            background-position: bottom left;
+            border-radius: var(--radius-total);
+            background-color: var(--color-background-alt);
+            transition: background-position 324ms ease-in;
+
+            .ppf {
+                width: 55px;
+                height: 55px;
+                background-color: inherit;
+            }
+        }
+
+        .name {
+            grid-area: name;
+            align-self: end;
+            font-size: var(--font-size-2);
+        }
+
+        .username {
+            grid-area: username;
+            align-self: start;
+            color: var(--color-text-dimmed);
+            font-style: italic;
+            font-size: 0.85rem;
+        }
+
+        .joinDate {
+            grid-area: joinDate;
+            align-self: center;
+            font-style: italic;
+            font-size: var(--font-size-9);
+            color: var(--color-text-dimmed);
+        }
+    }
+
+    .skeleton {
+        gap: var(--size-1);
+
+        .name,
+        .username,
+        .joinDate {
+            color: transparent;
+            width: fit-content;
+        }
+    }
+}
+
+.liWrapper:hover {
+    .user {
+        background-color: var(--color-main-transparent);
+        .ppfWrapper {
+            background-position: top right;
+        }
+    }
+}

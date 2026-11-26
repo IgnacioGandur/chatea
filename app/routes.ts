@@ -7,14 +7,14 @@ import {
 
 export default [
     index("routes/home/home.tsx"),
-    route("users", "./routes/users/Users.tsx"),
-    route("users/:username", "./routes/user-profile/UserProfile.tsx"),
     route("register", "./routes/register/register.tsx"),
     route("login", "./routes/login/Login.tsx"),
     route("about", "./routes/about/About.tsx"),
 
     // Routes only for logged users.
     layout("./layouts/only-logged-users.tsx", [
+        route("users", "./routes/users/Users.tsx"),
+        route("users/:username", "./routes/user-profile/UserProfile.tsx"),
         route("groups", "./routes/groups/Groups.tsx"),
         route("logout", "./routes/logout.tsx"),
 
@@ -66,5 +66,7 @@ export default [
             "api/conversations/:id/messages",
             "./routes/api.conversations.$id.messages/route.ts",
         ),
+
+        route("*", "./routes/not-found/NotFound.tsx"),
     ]),
 ] satisfies RouteConfig;

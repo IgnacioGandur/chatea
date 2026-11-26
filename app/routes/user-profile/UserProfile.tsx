@@ -1,8 +1,8 @@
+import type { MaterialSymbol } from "material-symbols";
+import Popover from "~/components/popover/Popover";
 import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import UserProfileErrorElement from "./UserProfileErrorElement";
-import type { $ZodIssue } from "zod/v4/core";
 import logo from "~/../public/images/icon_light.svg";
-import type { loader as RootLoaderType } from "../../root.tsx";
 import { getLoggedUserId } from "~/utils/getLoggedUserId";
 import classes from "~/css/classes.module.css";
 import { format } from "date-fns";
@@ -11,52 +11,74 @@ import styles from "./UserProfile.module.css";
 import type { Route } from "./+types/UserProfile";
 import userModel from "~/db/user.model";
 import { Suspense } from "react";
-import { Await, useFetcher, useRouteLoaderData } from "react-router";
-import type { MaterialSymbol } from "material-symbols";
+import { Await, useFetcher, redirect } from "react-router";
 import { validateSendFriendshipRequest } from "~/validators/validateSendFriendshipRequest";
 import friendshipModel from "~/db/friendship.model";
-import { BarLoader } from "react-spinners";
 import { validateCancelFriendshipRequest } from "~/validators/validateCancelFriendshipRequest";
 import ValidationErrors from "~/components/validation-errors/ValidationErrors";
+import useRootData from "~/hooks/useRootData";
+import { getValidationErrors } from "~/utils/getValidationErrors";
+import { SendMessageForm } from "~/components/send-message-form/SendMessageForm";
+import validateNewMessage from "~/validators/validateNewMessage";
+import conversationModel from "~/db/conversation.model";
+import messageModel from "~/db/message.model";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
     const { loggedUserId } = await getLoggedUserId(request);
 
+    if (!loggedUserId) {
+        const searchParams = new URLSearchParams({
+            message:
+                "Only logged users are allowed to see the profiles of other users.",
+        });
+
+        throw redirect(`/login?${searchParams}`);
+    }
+
     const { username } = params;
 
-    const data = userModel.getUserPublicProfileByUsername(
-        username,
-        loggedUserId ? Number(loggedUserId) : null,
-    );
+    // const data = userModel.getUserPublicProfileByUsername(
+    //     username,
+    //     loggedUserId ? Number(loggedUserId) : null,
+    // );
 
-    return { data, requestId: crypto.randomUUID() };
+    const data = new Promise((resolve, reject) => {
+        setTimeout(() => {
+            reject(new Error("Dang"));
+
+            resolve(
+                userModel.getUserPublicProfileByUsername(
+                    username,
+                    loggedUserId ? Number(loggedUserId) : null,
+                ),
+            );
+        }, 4000);
+    });
+
+    return { data };
 }
 
-const intents = ["send-friendship-request", "cancel-friendship"] as const;
+const intents = [
+    "send-friendship-request",
+    "cancel-friendship",
+    "send-message",
+] as const;
 
 type ActionIntents = (typeof intents)[number];
 
 type ActionFormValues = {
     intent: ActionIntents;
     friendshipId: string;
+    message: string;
 };
 
-type ActionResult =
-    | {
-          success: true;
-          message: string;
-      }
-    | {
-          success: false;
-          message: string;
-          errors?: $ZodIssue[];
-      };
-
-export async function action({
-    request,
-    params,
-}: Route.ActionArgs): Promise<ActionResult> {
+export async function action({ request, params }: Route.ActionArgs) {
     const { loggedUserId } = await getLoggedUserId(request);
+
+    if (!loggedUserId) {
+        throw redirect("/login");
+    }
+
     const formData = await request.formData();
     const intent = formData.get("intent") as ActionIntents;
     const values = Object.fromEntries(formData) as ActionFormValues;
@@ -102,29 +124,78 @@ export async function action({
             }
 
             case "cancel-friendship": {
-                const { friendshipId } = values;
-                const validation = await validateCancelFriendshipRequest(
-                    Number(loggedUserId),
-                    Number(friendshipId),
+                const validate = await validateCancelFriendshipRequest(
+                    userAId,
+                    Number(user.id),
                 );
 
-                if (!validation.success) {
+                if (!validate.success) {
                     return {
                         success: false,
-                        message:
-                            "We were not able to cancel your friendship request.",
-                        errors: validation.error.issues,
+                        message: "Unable to cancel friendship:",
+                        errors: validate.error.issues,
                     };
                 }
 
                 await friendshipModel.cancelFriendshipRequest(
-                    Number(validation.data?.friendshipId),
+                    validate.data.friendship.id,
                 );
 
                 return {
                     success: true,
-                    message: "Friendship removed.",
+                    message: "Friendship canceled!",
                 };
+            }
+
+            case "send-message": {
+                const { message } = values;
+
+                if (!user) {
+                    return {
+                        success: false,
+                        message: "Message recipient doesn't exist.",
+                    };
+                }
+
+                const messageValidation =
+                    await validateNewMessage.safeParseAsync({
+                        message,
+                        userAId,
+                        userBId: Number(user.id),
+                    });
+
+                if (!messageValidation.success) {
+                    return {
+                        success: false,
+                        message: "Not able to send your message:",
+                        errors: messageValidation.error.issues,
+                    };
+                }
+
+                const conversation =
+                    await conversationModel.getConversationBetweenParticipants(
+                        messageValidation.data.userAId,
+                        messageValidation.data.userBId,
+                    );
+
+                if (conversation) {
+                    await messageModel.create(
+                        conversation.id,
+                        messageValidation.data.message,
+                        messageValidation.data.userAId,
+                    );
+
+                    return redirect(`/conversations/${conversation.id}`);
+                }
+
+                const newConversation = await conversationModel.create(
+                    messageValidation.data.userAId,
+                    messageValidation.data.userBId,
+                    messageValidation.data.message,
+                    false,
+                );
+
+                return redirect(`/conversations/${newConversation.id}`);
             }
 
             default: {
@@ -150,92 +221,24 @@ export type Stat = {
 };
 
 export default function UserProfile({ loaderData }: Route.ComponentProps) {
-    const rootData = useRouteLoaderData<typeof RootLoaderType>("root");
-    const loggedUser = rootData?.user;
     const { data } = loaderData;
+    const rootData = useRootData();
+    const loggedUser = rootData?.user;
     const fetcher = useFetcher<typeof action>();
 
-    const isNotIdle = fetcher.state !== "idle";
+    const currentIntent = fetcher.formData?.get("intent");
 
-    // HTML
-    const friendshipFormLoader = (
-        <div
-            className={`
-                ${styles.loaderWrapper}
-                ${classes.flexColumnStartCenter}
-                ${classes.outline1}
-            `}
-        >
-            <BarLoader color="var(--color-main)" />
-        </div>
-    );
+    const isSubmittingFriendship =
+        fetcher.state === "submitting" && currentIntent !== "send-message";
 
-    const cancelFriendshipInputHtml = (
-        <input type="hidden" name="intent" value="cancel-friendship" />
-    );
+    const validationErrors = getValidationErrors(fetcher.data);
 
-    const sendFriendshipRequestHtml = (
-        <>
-            <input
-                type="hidden"
-                name="intent"
-                value="send-friendship-request"
-            />
-            <button
-                className={`
-                    ${styles.button}
-                    ${classes.flexRowStartCenter}
-                    ${classes.outline1}
-                `}
-                type="submit"
-            >
-                <GoogleIcon icon="person_add" className={styles.icon} />
-                <div className={styles.separator}></div>
-                <span className={styles.text}>Send friendship request</span>
-            </button>
-        </>
-    );
-
-    const cancelFriendshipRequestHtml = (
-        <>
-            {cancelFriendshipInputHtml}
-            <button
-                className={`
-                    ${styles.button}
-                    ${classes.flexRowStartCenter}
-                    ${classes.outline1}
-                `}
-                type="submit"
-            >
-                <GoogleIcon icon="person_cancel" className={styles.icon} />
-                <div className={styles.separator}></div>
-                <span className={styles.text}>Cancel friendship request</span>
-            </button>
-        </>
-    );
-
-    const removeFromFriendsHtml = (
-        <>
-            {cancelFriendshipInputHtml}
-            <button
-                className={`
-                    ${styles.button}
-                    ${classes.flexRowStartCenter}
-                `}
-                type="submit"
-            >
-                <GoogleIcon icon="person_remove" className={styles.icon} />
-                <div className={styles.separator}></div>
-                <span className={styles.text}>Remove from friends</span>
-            </button>
-        </>
-    );
-    // ====
+    const isSendingMessage =
+        fetcher.state === "submitting" && currentIntent === "send-message";
 
     return (
         <Suspense fallback={<Skeleton />}>
             <Await
-                key={loaderData.requestId}
                 resolve={data}
                 errorElement={
                     <UserProfileErrorElement errorType="await-error" />
@@ -258,7 +261,7 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                     const stats: Stat[] = [
                         {
                             name: "joined on",
-                            count: format(data.user.joinedOn, "MMMM do, yyyy"),
+                            count: format(user.joinedOn, "MMMM do, yyyy"),
                             icon: "calendar_month",
                         },
                         {
@@ -287,30 +290,48 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                     const friendship = data.friendshipStatusWithLoggedUser;
                     const isLoggedUserProfile = data.user.id === loggedUser?.id;
 
-                    const pageTitle = `${name}'s profile | Chateá!`;
+                    const loggedUserIsWaitingForUserBResponse =
+                        friendship &&
+                        friendship.status === "PENDING" &&
+                        friendship.userAId === loggedUser?.id;
 
-                    // FIX: Display the friendship button only if there's a logged user.
+                    const friendshipButtonIcon: MaterialSymbol =
+                        isSubmittingFriendship
+                            ? "progress_activity"
+                            : isLoggedUserProfile
+                              ? "verified"
+                              : friendship && friendship.status === "ACCEPTED"
+                                ? "person_remove"
+                                : loggedUserIsWaitingForUserBResponse
+                                  ? "person_cancel"
+                                  : "person_add";
+
+                    const friendshipButtonText = isSubmittingFriendship
+                        ? "Handling request..."
+                        : isLoggedUserProfile
+                          ? "You profile"
+                          : loggedUserIsWaitingForUserBResponse
+                            ? "Cancel friendship request"
+                            : friendship && friendship.status === "ACCEPTED"
+                              ? "Remove from friends"
+                              : "Send friendship request";
+
+                    const pageTitle = `${name}'s profile | Chateá!`;
 
                     return (
                         <main
                             className={`
-                                    ${styles.userProfile}
-                                    ${classes.flexColumn}
-                                `}
+                            ${styles.userProfile}
+                            ${classes.flexColumn}
+                            `}
                         >
                             <title>{pageTitle}</title>
-                            {fetcher.data && fetcher.data.success === false ? (
-                                <ValidationErrors
-                                    title={fetcher.data.message}
-                                    errors={fetcher.data.errors || []}
-                                />
-                            ) : null}
                             <div
                                 className={`
-                                        ${styles.banner}
-                                        ${classes.linearGradientToBottomMainColors}
-                                        ${classes.flexRowAlignCenterJustifyCenter}
-                                    `}
+                                ${styles.banner}
+                                ${classes.linearGradientToBottomMainColors}
+                                ${classes.flexRowAlignCenterJustifyCenter}
+                                `}
                             >
                                 <img
                                     className={styles.logo}
@@ -319,99 +340,137 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                                 />
                                 <h2 className={styles.title}>Chateá!</h2>
                                 <img
-                                    className={`
-                                            ${styles.ppf}
-                                            ${classes.correctImage}
-                                            ${classes.profilePictureRound}
-                                            ${classes.pictureBig}
-                                        `}
                                     src={user.profilePictureUrl}
                                     alt={name}
+                                    className={`
+                                    ${styles.ppf}
+                                    ${classes.correctImage}
+                                    ${classes.profilePictureRound}
+                                    ${classes.pictureBig}
+                                    `}
                                 />
                             </div>
                             <div
                                 className={`
-                                    ${styles.nameAndFriendship}
-                                    ${classes.flexRowAlignCenterJustifyBetween}
+                                ${styles.nameAndFriendship}
+                                ${classes.flexRowAlignCenterJustifyBetween}
                                 `}
                             >
                                 <div className={styles.names}>
                                     <h1>{name}</h1>
                                     <p
                                         className={`
-                                                ${styles.username}
-                                                ${classes.textMainDimmedItalic}
-                                            `}
+                                        ${styles.username}
+                                        ${classes.textMainDimmedItalic}
+                                        `}
                                     >
                                         @{user.username}
                                     </p>
                                 </div>
-                                {isNotIdle ? (
-                                    friendshipFormLoader
-                                ) : (
+                                <div
+                                    className={`
+                                    ${styles.buttons}
+                                    ${classes.flexRow}
+                                    `}
+                                >
+                                    <Popover
+                                        anchorButtonTitle="Send a message to this user"
+                                        anchorButtonAriaLabel="Message this user"
+                                        anchorButtonClass={`
+                                        ${styles.sendMessageButton}
+                                        ${classes.flexRowStartCenter}
+                                        `}
+                                        buttonContent={
+                                            <>
+                                                <GoogleIcon
+                                                    className={styles.icon}
+                                                    icon="comic_bubble"
+                                                />
+                                                <div
+                                                    className={styles.separator}
+                                                ></div>
+                                                <span className={styles.text}>
+                                                    Send mesage
+                                                </span>
+                                            </>
+                                        }
+                                    >
+                                        <SendMessageForm
+                                            isSubmitting={isSendingMessage}
+                                            altFetcher={fetcher}
+                                        >
+                                            {validationErrors && (
+                                                <ValidationErrors
+                                                    title={
+                                                        validationErrors.message
+                                                    }
+                                                    errors={
+                                                        validationErrors.errors
+                                                    }
+                                                    roundBorders
+                                                />
+                                            )}
+                                            <input
+                                                type="hidden"
+                                                name="intent"
+                                                value="send-message"
+                                            />
+                                        </SendMessageForm>
+                                    </Popover>
                                     <fetcher.Form
                                         method="post"
                                         className={styles.friendshipForm}
                                     >
-                                        {isLoggedUserProfile ? (
-                                            <p
-                                                className={`
-                                                        ${styles.yourProfile}
-                                                        ${classes.flexRowStartCenter}
-                                                    `}
-                                            >
-                                                <GoogleIcon
-                                                    ariaHidden
-                                                    icon="verified"
-                                                    className={styles.icon}
-                                                />
-                                                <span
-                                                    aria-hidden
-                                                    className={styles.separator}
-                                                ></span>
-                                                <span className={styles.text}>
-                                                    Your Profile
-                                                </span>
-                                            </p>
-                                        ) : friendship ? (
-                                            friendship.status === "ACCEPTED" ? (
-                                                <>
-                                                    {removeFromFriendsHtml}
-                                                    <input
-                                                        type="hidden"
-                                                        name="friendshipId"
-                                                        value={friendship.id}
-                                                    />
-                                                </>
-                                            ) : (
-                                                <>
-                                                    {
-                                                        cancelFriendshipRequestHtml
-                                                    }
-                                                    <input
-                                                        type="hidden"
-                                                        name="friendshipId"
-                                                        value={friendship.id}
-                                                    />
-                                                </>
-                                            )
+                                        {friendship ? (
+                                            <input
+                                                type="hidden"
+                                                name="intent"
+                                                value="cancel-friendship"
+                                            />
                                         ) : (
-                                            sendFriendshipRequestHtml
+                                            <input
+                                                type="hidden"
+                                                name="intent"
+                                                value="send-friendship-request"
+                                            />
                                         )}
+                                        <button
+                                            className={[
+                                                styles.button,
+                                                classes.flexRowStartCenter,
+                                            ].join(" ")}
+                                            type="submit"
+                                        >
+                                            <GoogleIcon
+                                                className={[
+                                                    styles.icon,
+                                                    isSubmittingFriendship
+                                                        ? classes.spinIcon
+                                                        : "",
+                                                ].join(" ")}
+                                                icon={friendshipButtonIcon}
+                                            />
+                                            <div
+                                                className={styles.separator}
+                                            ></div>
+                                            <span className={styles.text}>
+                                                {friendshipButtonText}
+                                            </span>
+                                        </button>
                                     </fetcher.Form>
-                                )}
+                                </div>
                             </div>
                             <section
                                 className={`
-                                        ${styles.stats}
-                                        ${classes.flexColumn}
+                                    ${styles.stats}
+                                    ${classes.flexColumn}
                                     `}
                             >
                                 <header
                                     className={`
-                                            ${styles.header}
-                                            ${classes.flexRowStartCenter}
-                                        `}
+                                    ${styles.header}
+                                    ${classes.flexRowStartCenter}
+                                    `}
                                 >
                                     <GoogleIcon
                                         ariaHidden
@@ -424,23 +483,17 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                                     <div
                                         aria-hidden
                                         className={`
-                                                ${styles.separator}
-                                                ${classes.ballSeparator}
-                                            `}
+                                        ${styles.separator}
+                                        ${classes.ballSeparator}
+                                        `}
                                     ></div>
-                                    <h2
-                                        className={`
-                                                ${styles.text}
-                                            `}
-                                    >
-                                        User stats
-                                    </h2>
+                                    <h2 className={styles.text}>User stats</h2>
                                 </header>
                                 <ul
                                     className={`
-                                            ${styles.statsContainer}
-                                            ${classes.flexRow}
-                                        `}
+                                    ${styles.statsContainer}
+                                    ${classes.flexRow}
+                                    `}
                                 >
                                     {stats.map((s) => {
                                         return (
@@ -450,9 +503,9 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                                             >
                                                 <header
                                                     className={`
-                                                            ${styles.statHeader}
-                                                            ${classes.flexRowStartCenter}
-                                                        `}
+                                                    ${styles.statHeader}
+                                                    ${classes.flexRowStartCenter}
+                                                    `}
                                                 >
                                                     <GoogleIcon
                                                         icon={s.icon}
@@ -463,9 +516,9 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                                                     />
                                                     <div
                                                         aria-hidden
-                                                        className={`
-                                                                ${classes.ballSeparator}
-                                                            `}
+                                                        className={
+                                                            classes.ballSeparator
+                                                        }
                                                     ></div>
                                                     <h3
                                                         className={styles.title}
@@ -474,14 +527,12 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                                                     </h3>
                                                 </header>
                                                 <div
-                                                    className={`
-                                                            ${styles.countWrapper}
-                                                        `}
+                                                    className={
+                                                        styles.countWrapper
+                                                    }
                                                 >
                                                     <span
-                                                        className={`
-                                                                ${styles.count}
-                                                            `}
+                                                        className={styles.count}
                                                     >
                                                         {s.count}
                                                     </span>
@@ -493,10 +544,10 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                             </section>
                             <footer
                                 className={`
-                                        ${styles.footer}
-                                        ${classes.flexRowCenter}
-                                        ${classes.textSlimCenterSecondaryFont}
-                                    `}
+                                ${styles.footer}
+                                ${classes.flexRowCenter}
+                                ${classes.textSlimCenterSecondaryFont}
+                                `}
                             >
                                 <p>Chateá!</p>
                             </footer>

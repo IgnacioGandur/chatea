@@ -1,63 +1,49 @@
-import { useFetcher, type FetcherWithComponents } from "react-router";
+import classes from "~/css/classes.module.css";
+import type { action as SendMessageAction } from "~/actions/send-message";
+import { useFetcher } from "react-router";
 import styles from "./SendMessageForm.module.css";
 import { useState } from "react";
 import CustomInput from "~/components/custom-input/CustomInput";
 import CustomLoader from "~/components/custom-loader/CustomLoader";
-import type { $ZodIssue } from "zod/v4/core";
-import PillButton from "~/components/pill-button/PillButton";
 import { getValidationErrors } from "~/utils/getValidationErrors";
 import ValidationErrors from "~/components/validation-errors/ValidationErrors";
 
-interface ActionResponse {
-    success: boolean;
-    message: string;
-    errors: $ZodIssue[];
-    isSendingMessage: boolean;
-}
-
 interface SendMessageFormProps {
-    altFetcher?: FetcherWithComponents<any>;
-    formAction?: string;
-    userBId: number;
+    messageRecipientId: number;
 }
 
 export default function SendMessageForm({
-    altFetcher,
-    formAction,
-    userBId,
+    messageRecipientId,
 }: SendMessageFormProps) {
-    const fetcher = altFetcher ?? useFetcher<ActionResponse>();
-    const isNotIdle = fetcher.state !== "idle";
-    const [message, setMessage] = useState({
-        message: "",
-    });
+    const fetcher = useFetcher<typeof SendMessageAction>();
+
+    const [message, setMessage] = useState("");
 
     const validationErrors = getValidationErrors(fetcher);
 
-    function handleMessage(e: React.ChangeEvent<HTMLInputElement>) {
-        setMessage((prevMessage) => ({
-            ...prevMessage,
-            [e.target.name]: e.target.value,
-        }));
-    }
+    const isSubmitting = fetcher.state === "submitting";
 
-    return isNotIdle ? (
+    return isSubmitting ? (
         <CustomLoader message="Sending message, please wait..." />
     ) : (
         <fetcher.Form
-            action={formAction}
             method="post"
+            action="/send-message"
             className={styles.sendMessageForm}
         >
-            <input type="hidden" name="intent" value="send-message" />
             {validationErrors ? (
                 <ValidationErrors
                     title={validationErrors.message}
                     errors={validationErrors.errors}
                 />
             ) : null}
+            <input type="hidden" name="intent" value="send-message" />
             <div className={styles.inputsWrapper}>
-                <input type="hidden" name="userBId" value={userBId} />
+                <input
+                    type="hidden"
+                    name="userBId"
+                    value={messageRecipientId}
+                />
                 <CustomInput
                     type="text"
                     labelText={`Send a message!`}
@@ -66,19 +52,19 @@ export default function SendMessageForm({
                     placeholder={`Hi! Nice to meet you!`}
                     clarification="Be nice."
                     name="message"
-                    value={message.message}
-                    onChange={handleMessage}
-                    required
+                    value={message}
+                    onChange={(e) => setMessage(e.currentTarget.value)}
+                    required={false}
                 />
-                <PillButton
-                    buttonAriaLabel="Send the message."
-                    buttonTitle="Send a message to this user."
-                    includeEmptySpace={true}
-                    includeIcon={true}
-                    icon="upload"
+                <button
                     type="submit"
-                    buttonText="Send"
-                />
+                    className={`
+                    ${styles.sendButton}
+                    ${classes.outline1}
+                    `}
+                >
+                    Send
+                </button>
             </div>
         </fetcher.Form>
     );

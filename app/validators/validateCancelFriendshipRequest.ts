@@ -1,50 +1,31 @@
-import * as z from "zod";
 import friendshipModel from "~/db/friendship.model";
+import * as z from "zod";
 
-export function validateCancelFriendshipRequest(
+export async function validateCancelFriendshipRequest(
     userAId: number,
-    friendshipId: number,
+    userBId: number,
 ) {
     return z
         .object({
-            userAId: z.number({
-                error: () => "The userAId should be a number.",
-            }),
-            friendshipId: z.number({
-                error: (issue) =>
-                    `Friendship ID should be a number. Received: '${issue.input}'`,
-            }),
+            userAId: z.number("User A ID should be a number."),
+            userBId: z.number("User B ID should be a number."),
         })
-        .superRefine(async (data, ctx) => {
-            // 'userAId' is the logged user ID.
-            const { userAId, friendshipId } = data;
+        .transform(async (data, ctx) => {
+            const { userAId: a, userBId: b } = data;
 
             const friendship =
-                await friendshipModel.getFriendshipById(friendshipId);
+                await friendshipModel.getFriendshipBetweenUserIds(a, b);
 
             if (!friendship) {
-                ctx.addIssue({
+                ctx.issues.push({
                     code: "custom",
-                    path: ["friendshipId"],
-                    message: `The friendship with an ID of '${friendshipId}' doesn't exist.`,
+                    message: "No friendship exists between user A and user B.",
+                    input: data,
                 });
-                return;
+                return z.NEVER;
             }
 
-            const loggedUserIsParticipant =
-                friendship.userAId === userAId ||
-                friendship.userBId === userAId;
-
-            if (!loggedUserIsParticipant) {
-                ctx.addIssue({
-                    code: "custom",
-                    path: ["friendshipId"],
-                    message: "You are not a part of this friendship.",
-                });
-            }
+            return { ...data, friendship };
         })
-        .safeParseAsync({
-            userAId,
-            friendshipId,
-        });
+        .safeParseAsync({ userAId, userBId });
 }

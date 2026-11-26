@@ -137,9 +137,7 @@ class Friendship {
         return friendship;
     }
 
-    async getUserFriendships(
-        userId: number | string,
-    ): Promise<FriendshipType[]> {
+    async getUserFriendships(userId: number | string) {
         const friendships = await this.prisma.friendship.findMany({
             where: {
                 OR: [
@@ -246,16 +244,18 @@ class Friendship {
         });
     }
 
-    async getPendingFriendshipRequestsForUser(
-        userId: number | string,
-    ): Promise<FriendshipWithUserA[]> {
+    async getPendingFriendshipRequestsForUser(userId: number | string) {
         return await this.prisma.friendship.findMany({
             where: {
                 status: "PENDING",
                 userBId: Number(userId),
             },
             include: {
-                userA: true,
+                userA: {
+                    omit: {
+                        password: true,
+                    },
+                },
             },
         });
     }

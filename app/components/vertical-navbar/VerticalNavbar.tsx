@@ -1,6 +1,5 @@
 import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import { NavLink, useFetcher } from "react-router";
-import type { MaterialSymbol } from "material-symbols";
 import iconLight from "/images/icon_light.svg";
 import iconDark from "/images/icon_dark.svg";
 import classes from "~/css/classes.module.css";
@@ -12,7 +11,7 @@ import {
     motion,
     type TargetAndTransition,
 } from "motion/react";
-import { getLinks, type Link } from "~/utils/getNavLinks";
+import { getLinks } from "~/utils/getNavLinks";
 
 export default function VerticalNavbar() {
     const data = useRootData();
@@ -68,14 +67,14 @@ export default function VerticalNavbar() {
                     >
                         <NavLink
                             to={l.to}
-                            className={({ isActive, isPending }) => {
-                                return `
-                                ${styles.link}
-                                ${classes.flexRowCenter}
-                                ${isActive ? styles.active : ""}
-                                ${isPending ? styles.pending : ""}
-                                `;
-                            }}
+                            className={({ isActive, isPending }) =>
+                                [
+                                    styles.link,
+                                    classes.flexRowCenter,
+                                    isActive ? styles.active : "",
+                                    isPending ? styles.pending : "",
+                                ].join(" ")
+                            }
                         >
                             {({ isPending }) => {
                                 return (

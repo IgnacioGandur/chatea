@@ -1,0 +1,28 @@
+.sendMessageForm,
+.loader {
+    padding: var(--size-2);
+    gap: var(--size-2);
+
+    .submitButton {
+        padding: inherit;
+        border: 2px solid var(--color-line);
+        border-radius: var(--radius-full);
+        font-size: var(--font-size-9);
+        transition: var(--transition-1);
+    }
+
+    .submitButton:hover {
+        background-color: var(--color-main-transparent);
+        border: 2px solid var(--color-main);
+    }
+}
+
+.loader {
+    gap: var(--size-4);
+    padding: var(--size-4);
+
+    .title {
+        font-weight: var(--font-thickness-3);
+        font-size: var(--font-size-9);
+    }
+}

@@ -66,34 +66,24 @@ export default function UserProfileErrorElement({
 
     return (
         <main
-            className={`
-            ${styles.errorElement}
-            ${classes.flexColumnAlignCenterJustifyCenter}
-            `}
+            className={[
+                styles.errorElement,
+                classes.flexColumnAlignCenterJustifyCenter,
+            ].join(" ")}
         >
             <title>{pageTitle}</title>
-            <span
-                aria-hidden
-                className={`
-                    ${styles.mainTitle}
-                    `}
-            >
+            <span aria-hidden className={styles.mainTitle}>
                 {isRetrying ? "Trying again..." : "Oooops!"}
             </span>
             <GoogleIcon
                 icon={icon}
                 className={`
-                ${styles.icon}
+                ${styles.mainIcon}
                 ${classes.textWithMainColorsGradient}
                 ${isRetrying ? classes.spinIcon : ""}
                 `}
             />
-            <div
-                className={`
-                        ${styles.wrapper}
-                        ${classes.flexColumn}
-                    `}
-            >
+            <div className={[styles.wrapper, classes.flexColumn].join(" ")}>
                 <header
                     className={`
                         ${styles.header}
@@ -147,11 +137,11 @@ export default function UserProfileErrorElement({
                         {links.map((l) => {
                             return (
                                 <NavLink
-                                    className={`
-                                        ${styles.link}
-                                        ${classes.flexRowCenter}
-                                        ${classes.outline1}
-                                    `}
+                                    className={[
+                                        styles.link,
+                                        classes.flexRowCenter,
+                                        classes.outline1,
+                                    ].join(" ")}
                                     key={l.text}
                                     to={l.to}
                                 >

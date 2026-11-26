@@ -4,7 +4,7 @@ import classes from "~/css/classes.module.css";
 import styles from "~/routes/register/register.module.css";
 
 // Packages
-import { NavLink, redirect, useFetcher } from "react-router";
+import { NavLink, redirect, useFetcher, useSearchParams } from "react-router";
 import { useState } from "react";
 
 // Types
@@ -72,6 +72,8 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function Login() {
+    const [searchParams] = useSearchParams();
+    const redirectMessage = searchParams.get("message");
     const fetcher = useFetcher<typeof action>();
 
     const [inputs, setInputs] = useState({
@@ -131,6 +133,11 @@ export default function Login() {
             <section className={registerStyles.content}>
                 <Blob className={registerStyles.blob} glow />
                 <div className={registerStyles.wrapper}>
+                    {redirectMessage && !isLogging && (
+                        <p className={registerStyles.redirectMessage}>
+                            {redirectMessage}
+                        </p>
+                    )}
                     <h1
                         className={`
                         ${styles.title}
@@ -144,6 +151,7 @@ export default function Login() {
                             <motion.div
                                 {...motionProps}
                                 className={`
+                                ${classes.flexRowCenter}
                                 ${registerStyles.loaderWrapper}
                                 ${registerStyles.formWrapper}
                                 `}

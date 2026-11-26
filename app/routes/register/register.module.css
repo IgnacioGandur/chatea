@@ -142,9 +142,21 @@
         .wrapper {
             display: grid;
             grid-template-areas:
+                "redirectMessage redirectMessage"
                 "title title"
                 "form .";
             grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: auto auto 1fr;
+
+            .redirectMessage {
+                font-style: italic;
+                grid-area: redirectMessage;
+                background-color: var(--color-warning-transparent);
+                border: 2px solid var(--color-warning);
+                border-radius: var(--radius-xl);
+                padding: var(--size-4);
+                text-align: center;
+            }
 
             .title {
                 grid-area: title;
