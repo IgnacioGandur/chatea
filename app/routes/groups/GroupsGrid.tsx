@@ -1,3 +1,4 @@
+import type { loader as ApiGroups } from "~/routes/api.groups/route";
 import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import { format } from "date-fns";
 import type { GroupsPage } from "../../db/groups.types.ts";
@@ -14,6 +15,7 @@ import useRootData from "~/hooks/useRootData";
 import SuspenseGroup from "./SuspenseGroup";
 import { groupsPageSize } from "~/db/pageSizes";
 import ScrollContainer from "~/components/scroll-container/ScrollContainer";
+import SingleGroup from "./SingleGroup.js";
 
 interface GroupsGridProps {
     initialPage: GroupsPage;
@@ -26,7 +28,7 @@ export default function GroupsGrid({
     searchTitle,
     filter,
 }: GroupsGridProps) {
-    const fetcher = useFetcher<GroupsPage>();
+    const fetcher = useFetcher<typeof ApiGroups>();
 
     const [groups, setGroups] = useState(initialPage.groups);
     const [nextCursor, setNextCursor] = useState(initialPage.nextCursor);
@@ -82,10 +84,17 @@ export default function GroupsGrid({
 
     return (
         <ScrollContainer elementContainerClassName={styles.groupsContainer}>
-            {groups.map((group, i) => {
+            {groups.map((group) => {
+                return (
+                    <SingleGroup
+                        key={group.id}
+                        group={group}
+                        loggedUserId={user!.id}
+                    />
+                );
+
                 const isYourGroup = user?.id === group.ownerId;
 
-                // If logged user is participant and not owner of the group.
                 const isParticipant = group.participants.find((participant) => {
                     return (
                         participant.userId === user?.id &&
@@ -98,6 +107,7 @@ export default function GroupsGrid({
                     | "leave-group";
 
                 const isIdle = fetcher.state === "idle";
+
                 const currentGroupId = Number(
                     fetcher.formData?.get("conversationId"),
                 );
@@ -109,16 +119,22 @@ export default function GroupsGrid({
                         (currentIntent === "leave-group" &&
                             currentGroupId === group.id));
 
-                const groupOwner = group.participants.find(
-                    (p) => p.role === "OWNER",
-                )!.user;
+                const groupOwner = group.owner!;
 
                 const groupOwnerName = `${groupOwner.firstName} ${groupOwner.lastName}`;
+
+                const displayedParticipants =
+                    group.participants.length > 10
+                        ? group.participants.slice(0, 9)
+                        : group.participants;
+
+                const hasMoreParticipants = group.participants.length > 10;
 
                 return (
                     <article
                         key={group.id}
-                        className={`${styles.group} ${classes.flexColumn}`}
+                        // className={`${styles.group} ${classes.flexColumn}`}
+                        className={styles.group}
                     >
                         {isYourGroup ? (
                             <RoundInfoTooltip
@@ -144,8 +160,6 @@ export default function GroupsGrid({
                             </div>
                         ) : isParticipant ? (
                             <Popover
-                                anchorName={`--leave-group-${i}`}
-                                popoverTarget={`leave-group-${i}`}
                                 buttonContent={
                                     <GoogleIcon
                                         icon="waving_hand"
@@ -199,8 +213,6 @@ export default function GroupsGrid({
                             </Popover>
                         ) : (
                             <Popover
-                                anchorName={`--join-group-${i}`}
-                                popoverTarget={`join-group-${i}`}
                                 buttonContent={
                                     <GoogleIcon
                                         icon="meeting_room"
@@ -294,29 +306,10 @@ export default function GroupsGrid({
                                 </span>
                             </div>
                             <ul className={styles.participantsContainer}>
-                                {group.participants.map((participant, i) => {
-                                    const name =
-                                        participant.user.firstName +
-                                        " " +
-                                        participant.user.lastName;
+                                {displayedParticipants.map((participant) => {
+                                    const name = `${participant.user.firstName} ${participant.user.lastName}`;
 
-                                    return i === 9 &&
-                                        group._count.participants > 10 ? (
-                                        <div
-                                            key={participant.userId}
-                                            className={`
-                                            ${classes.pictureSmall}
-                                            ${classes.profilePictureRound}
-                                            ${styles.moreParticipants}
-                                            ${styles.participant}
-                                            `}
-                                        >
-                                            <GoogleIcon
-                                                icon="add"
-                                                className={styles.icon}
-                                            />
-                                        </div>
-                                    ) : (
+                                    return (
                                         <li
                                             key={participant.userId}
                                             className={styles.participant}
@@ -336,6 +329,22 @@ export default function GroupsGrid({
                                         </li>
                                     );
                                 })}
+                                {hasMoreParticipants && (
+                                    <div
+                                        className={`
+                                            ${classes.pictureSmall}
+                                            ${classes.profilePictureRound}
+                                            ${styles.moreParticipants}
+                                            ${styles.participant}
+                                            ${classes.flexRowCenter}
+                                            `}
+                                    >
+                                        <GoogleIcon
+                                            icon="add"
+                                            className={styles.icon}
+                                        />
+                                    </div>
+                                )}
                             </ul>
                         </div>
                         <div

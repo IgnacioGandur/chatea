@@ -7,13 +7,18 @@ export const includeParticipantsWithUser = {
         },
     },
     participants: {
-        take: 10,
+        // take: 10,
         include: {
             user: {
                 omit: {
                     password: true,
                 },
             },
+        },
+    },
+    owner: {
+        omit: {
+            password: true,
         },
     },
 } satisfies Prisma.ConversationInclude;

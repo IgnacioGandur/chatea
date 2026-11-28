@@ -1,10 +1,13 @@
-import "dotenv/config";
+import { PrismaClient } from "../generated/prisma/client";
 import { faker } from "@faker-js/faker";
-import { PrismaClient } from "~/../generated/prisma/client";
 
 const prisma = new PrismaClient();
 
-export async function seedGroups(groupsAmount: number) {
+async function main(groupsAmount: number) {
+    if (Number.isNaN(groupsAmount)) {
+        throw new Error("Groups amount should be a number.");
+    }
+
     const users = await prisma.user.findMany({
         select: {
             id: true,
@@ -12,43 +15,50 @@ export async function seedGroups(groupsAmount: number) {
     });
 
     if (users.length < 2) {
-        throw new Error("Create at least 2 users first.");
+        throw new Error("Database needs at least 2 users to seed groups.");
     }
 
-    for (let i = 0; i < groupsAmount; i++) {
-        const owner = faker.helpers.arrayElement(users);
+    await prisma.conversation.deleteMany({
+        where: {
+            isGroup: true,
+        },
+    });
 
-        const others = faker.helpers.arrayElements(
-            users.filter((u) => u.id !== owner.id),
-            { min: 0, max: Math.min(15, users.length - 1) },
+    for (let i = 0; i < groupsAmount; i++) {
+        const groupOwner = faker.helpers.arrayElement(users);
+
+        const participants = faker.helpers.arrayElements(
+            users.filter((u) => u.id !== groupOwner.id),
         );
 
         await prisma.conversation.create({
             data: {
+                title: faker.lorem.words({ min: 1, max: 5 }),
+                profilePicture: faker.image.url(),
+                description: faker.lorem.sentences({ min: 1, max: 4 }, " "),
                 isGroup: true,
-                title: faker.lorem.words({ min: 2, max: 5 }),
-                description: faker.lorem.sentence(),
-                profilePicture: `https://picsum.photos/seed/group-${Date.now()}-${i}/200`,
-                ownerId: owner.id,
+                ownerId: groupOwner.id,
                 participants: {
-                    create: [
-                        {
-                            userId: owner.id,
-                            role: "OWNER",
-                        },
-                        ...others.map((u) => ({
-                            userId: u.id,
-                            role: "USER" as const,
-                        })),
-                    ],
+                    createMany: {
+                        data: [
+                            {
+                                userId: groupOwner.id,
+                                role: "OWNER",
+                            },
+                            ...participants.map((p) => ({
+                                userId: p.id,
+                                role: "USER" as const,
+                            })),
+                        ],
+                    },
                 },
             },
         });
     }
 
-    console.log(`Create ${groupsAmount} groups.`);
+    console.log("Groups seeded.");
 }
 
-seedGroups(Number(process.argv[2]) ?? 50)
+main(Number(process.argv[2]))
     .catch(console.error)
     .finally(() => prisma.$disconnect());

@@ -35,18 +35,6 @@ import { groupFilters } from "~/db/groupFilters";
 import FilteringSection from "~/components/filtering-section/FilteringSection";
 import FilteringClear from "~/components/filtering-clear/FilteringClear";
 import CreateGroupSection from "./CreateGroupSection";
-import { useFilteringByText } from "~/hooks/useFilteringByText";
-
-export function meta({}: Route.MetaArgs) {
-    return [
-        { title: "Groups | Chateá!" },
-        {
-            name: "description",
-            content:
-                "Find and join groups to chat with people who share interests with you in Chateá!",
-        },
-    ];
-}
 
 export async function loader({ request }: Route.LoaderArgs) {
     const { loggedUserId } = await getLoggedUserId(request);
@@ -85,6 +73,8 @@ type FormValues = {
 };
 
 export async function action({ request }: Route.ActionArgs) {
+    await new Promise((r) => setTimeout(r, 3000));
+
     const { loggedUserId: userId } = await getLoggedUserId(request);
 
     if (!userId) return;
@@ -226,6 +216,11 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
                 ${classes.flexColumn}
             `}
         >
+            <title>Chatea! | Group conversations</title>
+            <meta
+                name="description"
+                content="Find and join groups to chat with people who share interests with you in Chateá!"
+            />
             <PageHeader
                 icon="groups_3"
                 title="Groups"

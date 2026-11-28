@@ -37,23 +37,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
     const { username } = params;
 
-    // const data = userModel.getUserPublicProfileByUsername(
-    //     username,
-    //     loggedUserId ? Number(loggedUserId) : null,
-    // );
-
-    const data = new Promise((resolve, reject) => {
-        setTimeout(() => {
-            reject(new Error("Dang"));
-
-            resolve(
-                userModel.getUserPublicProfileByUsername(
-                    username,
-                    loggedUserId ? Number(loggedUserId) : null,
-                ),
-            );
-        }, 4000);
-    });
+    const data = userModel.getUserPublicProfileByUsername(
+        username,
+        loggedUserId ? Number(loggedUserId) : null,
+    );
 
     return { data };
 }
