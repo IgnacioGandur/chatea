@@ -65,7 +65,15 @@
         padding: var(--size-2);
     }
 
+    .friendshipRequests {
+        max-height: 400px;
+        overflow: auto;
+    }
+
     .userData {
+        border-top: 1px solid var(--color-line);
+        padding: var(--size-2);
+
         .user {
             display: grid;
             grid-template-areas:

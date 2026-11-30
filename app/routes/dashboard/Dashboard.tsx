@@ -25,13 +25,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     const { loggedUserId } = await getLoggedUserId(request);
     const id = Number(loggedUserId);
 
-    const profileStatsPromise = new Promise((r, _) => {
-        setTimeout(() => {
-            r(userModel.getUserProfileStats(id));
-        }, 4000);
-    });
-
-    // const profileStatsPromise = userModel.getUserProfileStats(id);
+    const profileStatsPromise = userModel.getUserProfileStats(id);
 
     return {
         profileStatsPromise,

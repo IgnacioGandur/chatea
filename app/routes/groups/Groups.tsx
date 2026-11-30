@@ -1,4 +1,4 @@
-// CSS
+// CSd
 import styles from "./Groups.module.css";
 import classes from "~/css/classes.module.css";
 
@@ -73,8 +73,6 @@ type FormValues = {
 };
 
 export async function action({ request }: Route.ActionArgs) {
-    await new Promise((r) => setTimeout(r, 3000));
-
     const { loggedUserId: userId } = await getLoggedUserId(request);
 
     if (!userId) return;
@@ -152,6 +150,11 @@ export async function action({ request }: Route.ActionArgs) {
                 Number(userId),
             );
 
+            // return {
+            //     success: true,
+            //     message: "Joined group!",
+            // };
+
             return redirect(`/conversations/${validation.data.conversationId}`);
         }
 
@@ -172,11 +175,15 @@ export async function action({ request }: Route.ActionArgs) {
                 };
             }
 
-            await groupsModel.leaveGroup(conversationId, Number(userId));
+            const updatedGroup = await groupsModel.leaveGroup(
+                conversationId,
+                Number(userId),
+            );
 
             return {
                 success: true,
                 message: "You left the group!",
+                updatedGroup,
             };
         }
     }

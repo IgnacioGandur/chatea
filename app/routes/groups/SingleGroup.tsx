@@ -1,3 +1,5 @@
+import type { action as GroupsRouteAction } from "~/routes/groups/Groups";
+import { useEffect } from "react";
 import { format } from "date-fns";
 import { useFetcherToast } from "~/hooks/useFetcherToast";
 import Popover from "~/components/popover/Popover";
@@ -11,10 +13,15 @@ import styles from "./Groups.module.css";
 interface SingleGroupProps {
     group: GroupConversation;
     loggedUserId: number;
+    updateGroupAfterLeave: (updatedGroup: GroupConversation) => void;
 }
 
-export default function SingleGroup({ group, loggedUserId }: SingleGroupProps) {
-    const fetcher = useFetcher();
+export default function SingleGroup({
+    group,
+    loggedUserId,
+    updateGroupAfterLeave,
+}: SingleGroupProps) {
+    const fetcher = useFetcher<typeof GroupsRouteAction>();
 
     const loggedUserIsGroupOwner = loggedUserId === group.ownerId;
 
@@ -52,6 +59,115 @@ export default function SingleGroup({ group, loggedUserId }: SingleGroupProps) {
 
     const hasMoreParticipants = group.participants.length > 10;
 
+    useEffect(() => {
+        if (fetcher.data?.success && fetcher.data?.updatedGroup) {
+            updateGroupAfterLeave(fetcher.data.updatedGroup);
+        }
+    }, [fetcher.data]);
+
+    // HTML
+    const buttonLoaderHtml = (
+        <div
+            className={[classes.roundDefaultButton, styles.loadingButton].join(
+                " ",
+            )}
+        >
+            <GoogleIcon
+                icon="progress_activity"
+                className={[styles.icon, classes.spinIcon].join(" ")}
+            />
+        </div>
+    );
+
+    const leaveGroupButtonHtml = (
+        <Popover
+            buttonContent={
+                <GoogleIcon
+                    icon="waving_hand"
+                    className={classes.defaultIcon}
+                />
+            }
+            popoverContainerClass={styles.leaveGroupButton}
+            anchorButtonClass={classes.roundDefaultButton}
+            anchorButtonAriaLabel={`Leave group: "${group.title}".`}
+            anchorButtonTitle="Leave group"
+            altPopoverClass={styles.leaveGroupPopover}
+        >
+            <fetcher.Form
+                action="/groups"
+                method="post"
+                onSubmit={() =>
+                    setToastData({
+                        loadingMessage: "Leaving group...",
+                        failMessage: "Error while leaving group.",
+                        toastId: "leave-group",
+                    })
+                }
+                className={[
+                    styles.leaveGroupForm,
+                    classes.flexColumn,
+                    classes.floatingForm,
+                ].join(" ")}
+            >
+                <input type="hidden" name="intent" value="leave-group" />
+                <input type="hidden" name="conversationId" value={group.id} />
+                <h2 className={classes.titleSmall}>Leave group?</h2>
+                <div className={classes.separator}></div>
+                <button
+                    className={[styles.button, classes.flexRowCenter].join(" ")}
+                    type="submit"
+                >
+                    <span className={styles.text}>Confirm</span>
+                </button>
+            </fetcher.Form>
+        </Popover>
+    );
+
+    const joinGroupButtonHtml = (
+        <Popover
+            buttonContent={
+                <GoogleIcon
+                    icon="meeting_room"
+                    className={classes.defaultIcon}
+                />
+            }
+            popoverContainerClass={styles.joinGroupButton}
+            anchorButtonClass={classes.roundDefaultButton}
+            anchorButtonAriaLabel={`Join group: "${group.title}".`}
+            anchorButtonTitle="Join group"
+            altPopoverClass={styles.joinGroupPopover}
+        >
+            <fetcher.Form
+                action="/groups"
+                method="post"
+                onSubmit={() =>
+                    setToastData({
+                        loadingMessage: "Joining group...",
+                        failMessage: "Error while joining group.",
+                        toastId: "join-group",
+                    })
+                }
+                className={[
+                    styles.joinGroupForm,
+                    classes.flexColumn,
+                    classes.floatingForm,
+                ].join(" ")}
+            >
+                <input type="hidden" name="conversationId" value={group.id} />
+                <input type="hidden" name="intent" value="join-group" />
+                <h2 className={classes.titleSmall}>Join group?</h2>
+                <div className={classes.separator}></div>
+                <button
+                    className={[styles.button, classes.flexRowCenter].join(" ")}
+                    type="submit"
+                >
+                    <span className={styles.text}>Confirm</span>
+                </button>
+            </fetcher.Form>
+        </Popover>
+    );
+    // ====
+
     return (
         <article key={group.id} className={styles.group}>
             {loggedUserIsGroupOwner && (
@@ -61,119 +177,13 @@ export default function SingleGroup({ group, loggedUserId }: SingleGroupProps) {
                     tooltipMessage="Your group"
                 />
             )}
-            {loggedUserIsGroupOwner ? null : isJoiningOrLeavingThisGroup ? (
-                <div
-                    className={[
-                        classes.roundDefaultButton,
-                        styles.loadingButton,
-                    ].join(" ")}
-                >
-                    <GoogleIcon
-                        icon="progress_activity"
-                        className={[styles.icon, classes.spinIcon].join(" ")}
-                    />
-                </div>
-            ) : loggedUserIsGroupParticipant ? (
-                <Popover
-                    buttonContent={
-                        <GoogleIcon
-                            icon="waving_hand"
-                            className={classes.defaultIcon}
-                        />
-                    }
-                    popoverContainerClass={styles.leaveGroupButton}
-                    anchorButtonClass={classes.roundDefaultButton}
-                    anchorButtonAriaLabel={`Leave group: "${group.title}".`}
-                    anchorButtonTitle="Leave group"
-                    altPopoverClass={styles.leaveGroupPopover}
-                >
-                    <fetcher.Form
-                        method="post"
-                        onSubmit={() =>
-                            setToastData({
-                                loadingMessage: "Leaving group...",
-                                failMessage: "Error while leaving group.",
-                                toastId: "leave-group",
-                            })
-                        }
-                        className={[
-                            styles.leaveGroupForm,
-                            classes.flexColumn,
-                            classes.floatingForm,
-                        ].join(" ")}
-                    >
-                        <input
-                            type="hidden"
-                            name="intent"
-                            value="leave-group"
-                        />
-                        <input
-                            type="hidden"
-                            name="conversationId"
-                            value={group.id}
-                        />
-                        <h2 className={classes.titleSmall}>Leave group?</h2>
-                        <div className={classes.separator}></div>
-                        <button
-                            className={[
-                                styles.button,
-                                classes.flexRowCenter,
-                            ].join(" ")}
-                            type="submit"
-                        >
-                            <span className={styles.text}>Confirm</span>
-                        </button>
-                    </fetcher.Form>
-                </Popover>
-            ) : (
-                <Popover
-                    buttonContent={
-                        <GoogleIcon
-                            icon="meeting_room"
-                            className={classes.defaultIcon}
-                        />
-                    }
-                    popoverContainerClass={styles.joinGroupButton}
-                    anchorButtonClass={classes.roundDefaultButton}
-                    anchorButtonAriaLabel={`Join group: "${group.title}".`}
-                    anchorButtonTitle="Join group"
-                    altPopoverClass={styles.joinGroupPopover}
-                >
-                    <fetcher.Form
-                        method="post"
-                        onSubmit={() =>
-                            setToastData({
-                                loadingMessage: "Joining group...",
-                                failMessage: "Error while joining group.",
-                                toastId: "join-group",
-                            })
-                        }
-                        className={[
-                            styles.joinGroupForm,
-                            classes.flexColumn,
-                            classes.floatingForm,
-                        ].join(" ")}
-                    >
-                        <input
-                            type="hidden"
-                            name="conversationId"
-                            value={group.id}
-                        />
-                        <input type="hidden" name="intent" value="join-group" />
-                        <h2 className={classes.titleSmall}>Join group?</h2>
-                        <div className={classes.separator}></div>
-                        <button
-                            className={[
-                                styles.button,
-                                classes.flexRowCenter,
-                            ].join(" ")}
-                            type="submit"
-                        >
-                            <span className={styles.text}>Confirm</span>
-                        </button>
-                    </fetcher.Form>
-                </Popover>
-            )}
+            {loggedUserIsGroupOwner
+                ? null
+                : isJoiningOrLeavingThisGroup
+                  ? buttonLoaderHtml
+                  : loggedUserIsGroupParticipant
+                    ? leaveGroupButtonHtml
+                    : joinGroupButtonHtml}
             <img
                 src={group.profilePicture ?? undefined}
                 alt={group.title ?? "Group profile"}

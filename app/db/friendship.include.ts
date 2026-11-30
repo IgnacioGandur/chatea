@@ -10,5 +10,9 @@ export const getUserAcceptedFriendshipsInclude = {
 } satisfies Prisma.FriendshipInclude;
 
 export const includeUserA = {
-    userA: true,
+    userA: {
+        omit: {
+            password: true,
+        },
+    },
 } satisfies Prisma.FriendshipInclude;

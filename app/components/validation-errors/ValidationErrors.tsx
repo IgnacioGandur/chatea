@@ -1,3 +1,4 @@
+import classes from "~/css/classes.module.css";
 import styles from "./ValidationErrors.module.css";
 import type { $ZodIssue } from "zod/v4/core";
 
@@ -16,18 +17,19 @@ export default function ValidationErrors({
 }: ValidationErrorsProps) {
     return (
         <section
-            style={roundBorders ? {} : { borderRadius: "0px" }}
-            className={`${styles.validationErrors} ${className ? className : ""}`}
+            className={[
+                className ?? "",
+                roundBorders ? styles.roundBorders : "",
+                classes.flexColumn,
+                styles.validationErrors,
+            ].join(" ")}
         >
             <h3 className={styles.title}>{title}</h3>
             {errors ? (
                 <ul className={styles.errors}>
                     {errors.map((e, i) => {
                         return (
-                            <li
-                                key={i}
-                                className={styles.error}
-                            >
+                            <li key={i} className={styles.error}>
                                 {e.message}
                             </li>
                         );

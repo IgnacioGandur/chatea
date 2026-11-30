@@ -1,3 +1,4 @@
+import { Notifications } from "../notifications/Notifications";
 import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import { NavLink, useFetcher } from "react-router";
 import iconLight from "/images/icon_light.svg";
@@ -223,7 +224,7 @@ export default function VerticalNavbar() {
                     ${styles.closed}
                     `}
                 >
-                    {logoHtml}
+                    {user ? <Notifications /> : logoHtml}
                     {linksHtml}
                     {user ? (
                         <>

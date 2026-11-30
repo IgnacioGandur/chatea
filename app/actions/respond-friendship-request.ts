@@ -1,8 +1,8 @@
-import { getSession } from "~/session.server";
 import type { Route } from "./+types/respond-friendship-request";
 import { data } from "react-router";
 import friendshipModel from "~/db/friendship.model";
 import { validateFriendshipRequestResponse } from "~/validators/validateFriendshipRequestResponse";
+import { getLoggedUserId } from "~/utils/getLoggedUserId";
 
 type FormValues = {
     friendshipId: string;
@@ -10,11 +10,9 @@ type FormValues = {
 };
 
 export async function action({ request }: Route.ActionArgs) {
-    await new Promise((r) => setTimeout(r, 3000));
-    const session = await getSession(request.headers.get("Cookie"));
-    const userId = session.get("userId");
+    const { loggedUserId } = await getLoggedUserId(request);
 
-    if (!userId) {
+    if (!loggedUserId) {
         throw data("Unauthorized.", {
             status: 401,
             statusText: "This route is only for logged users.",
@@ -25,7 +23,7 @@ export async function action({ request }: Route.ActionArgs) {
     const values = Object.fromEntries(formData) as FormValues;
 
     const validation = await validateFriendshipRequestResponse(
-        Number(userId),
+        Number(loggedUserId),
         Number(values.friendshipId),
         values.response,
     );

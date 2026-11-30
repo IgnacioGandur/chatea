@@ -21,10 +21,6 @@ import {
 } from "react-router";
 import { Toaster } from "react-hot-toast";
 
-// Components
-import Navbar from "./components/navbar/Navbar";
-import Sidebar from "./components/sidebar/Sidebar";
-
 // Session
 import { getSession } from "./session.server";
 

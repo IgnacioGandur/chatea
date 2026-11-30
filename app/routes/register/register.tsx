@@ -51,7 +51,6 @@ type FormValues = {
 };
 
 export async function action({ request }: ActionFunctionArgs) {
-    await new Promise((r) => setTimeout(r, 3000));
     const session = await getSession(request.headers.get("Cookie"));
     const formData = await request.formData();
     const values = Object.fromEntries(formData) as FormValues;

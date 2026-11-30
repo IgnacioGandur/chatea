@@ -167,10 +167,7 @@ class Group {
         });
     }
 
-    async addParticipantToGroup(
-        conversationId: number,
-        userId: number,
-    ): Promise<void> {
+    async addParticipantToGroup(conversationId: number, userId: number) {
         await this.prisma.participant.create({
             data: {
                 conversationId,
@@ -178,9 +175,16 @@ class Group {
                 role: "USER",
             },
         });
+
+        return await this.prisma.conversation.findUnique({
+            where: {
+                id: conversationId,
+            },
+            include: includeParticipantsWithUser,
+        });
     }
 
-    async leaveGroup(conversationId: number, userId: number): Promise<void> {
+    async leaveGroup(conversationId: number, userId: number) {
         await this.prisma.participant.delete({
             where: {
                 userId_conversationId: {
@@ -189,6 +193,18 @@ class Group {
                 },
             },
         });
+
+        const group = await this.prisma.conversation.findUnique({
+            where: {
+                id: conversationId,
+                title: { not: null },
+                description: { not: null },
+                profilePicture: { not: null },
+            },
+            include: includeParticipantsWithUser,
+        });
+
+        return group as GroupConversation | null;
     }
 
     async updateGroup(
