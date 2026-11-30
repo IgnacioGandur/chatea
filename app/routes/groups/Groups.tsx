@@ -235,6 +235,7 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
                 className={classes.flexRowAlignCenterJustifyBetween}
             >
                 <FilteringSection
+                    inputPlaceholder="Search groups by group title"
                     inputName="title"
                     defaultInputValue={title}
                     extraFilterOptions={filterOptions}

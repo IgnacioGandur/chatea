@@ -200,6 +200,7 @@ export default function Users({ loaderData }: Route.ComponentProps) {
                 className={classes.flexRowAlignCenterJustifyBetween}
             >
                 <FilteringSection
+                    inputPlaceholder="Search users by username"
                     inputName="username"
                     defaultInputValue={username}
                     currentActiveFilter={filter}

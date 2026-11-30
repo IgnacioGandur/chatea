@@ -132,6 +132,7 @@ export default function Friends({ loaderData }: Route.ComponentProps) {
                 className={classes.flexRowAlignCenterJustifyBetween}
             >
                 <FilteringSection
+                    inputPlaceholder="Search friends by username"
                     inputName="username"
                     defaultInputValue={username}
                     currentActiveFilter={filter}

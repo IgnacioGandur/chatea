@@ -14,6 +14,7 @@ interface FilteringSectionProps {
     className?: string;
     children?: ReactNode;
     includeEmptyDiv?: boolean;
+    inputPlaceholder?: string;
 }
 
 export default function FilteringSection({
@@ -23,6 +24,7 @@ export default function FilteringSection({
     defaultInputValue,
     className,
     includeEmptyDiv = true,
+    inputPlaceholder = "Search...",
     children,
 }: FilteringSectionProps) {
     const location = useLocation();
@@ -82,7 +84,7 @@ export default function FilteringSection({
                     type="search"
                     name={inputName}
                     defaultValue={defaultInputValue}
-                    placeholder="Search..."
+                    placeholder={inputPlaceholder}
                     onChange={(e) => {
                         const form = e.currentTarget.form;
 

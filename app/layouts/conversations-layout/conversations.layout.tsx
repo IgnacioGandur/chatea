@@ -69,6 +69,7 @@ export default function ConversationLayout({
                 resolve={conversationsCountPromise}
             >
                 <FilteringSection
+                    inputPlaceholder="Group title or user's username"
                     inputName="q"
                     defaultInputValue={q}
                     className={styles.filteringSection}
