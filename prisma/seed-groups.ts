@@ -24,6 +24,12 @@ async function main(groupsAmount: number) {
         },
     });
 
+    await prisma.conversation.deleteMany({
+        where: {
+            isGroup: true,
+        },
+    });
+
     for (let i = 0; i < groupsAmount; i++) {
         const groupOwner = faker.helpers.arrayElement(users);
 

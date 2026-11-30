@@ -59,6 +59,10 @@
         gap: var(--size-4);
         padding: var(--size-4);
         list-style-type: none;
+        --group-rows: auto auto 1f auto auto auto;
+        grid-template-rows: var(--group-rows) var(--group-rows);
+        grid-auto-rows: auto;
+        align-content: start;
 
         /* TODO: use a 'subgrid' display for this. */
 
@@ -213,11 +217,13 @@
                     .name {
                         grid-area: name;
                         font-size: var(--font-size-9);
+                        align-self: end;
                     }
 
                     .username {
                         grid-area: username;
                         font-size: var(--font-size-1);
+                        align-self: start;
                     }
                 }
             }

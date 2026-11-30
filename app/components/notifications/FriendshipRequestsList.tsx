@@ -43,7 +43,7 @@ export function FriendshipRequestsList({
                 ].join("  ")}
             >
                 {requests.map((r) => {
-                    return <SingleFriendshipRequest request={r} />;
+                    return <SingleFriendshipRequest key={r.id} request={r} />;
                 })}
             </ul>
         </div>
