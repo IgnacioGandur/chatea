@@ -287,6 +287,7 @@
 
             .wrapper {
                 grid-template-areas:
+                    "redirectMessage redirectMessage"
                     "title title"
                     "form form";
 
@@ -408,6 +409,39 @@
                     }
                 }
             }
+        }
+    }
+}
+
+@media screen and (max-width: 480px) {
+    body {
+        height: 100dvh !important;
+        min-height: 100dvh !important;
+        overflow: hidden !important;
+    }
+
+    .login {
+        display: flex;
+        flex-direction: column;
+
+        .content {
+            display: contents;
+
+            .blob {
+                left: 50%;
+                transform: translate(-50%, -100%);
+                animation: animateBlob 10s linear 0.5s alternate infinite;
+            }
+        }
+    }
+
+    @keyframes animateBlob {
+        from {
+            transform: translate(-50%, -100%);
+        }
+
+        to {
+            transform: translate(-50%, 80%);
         }
     }
 }

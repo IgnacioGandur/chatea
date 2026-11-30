@@ -70,9 +70,13 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function Login() {
-    const [searchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
     const redirectMessage = searchParams.get("message");
     const fetcher = useFetcher<typeof action>();
+
+    function clearUrlParams() {
+        setSearchParams({}, { replace: true });
+    }
 
     const [inputs, setInputs] = useState({
         username: "",
@@ -118,10 +122,7 @@ export default function Login() {
 
     return (
         <main
-            className={`
-            ${registerStyles.login}
-            ${classes.flexRowCenter}
-            `}
+            className={[registerStyles.login, classes.flexRowCenter].join(" ")}
         >
             <title>Login | Welcome back to Chateá!</title>
             <meta
@@ -170,6 +171,7 @@ export default function Login() {
                                 `}
                             >
                                 <fetcher.Form
+                                    onSubmit={clearUrlParams}
                                     method="post"
                                     className={`
                                     ${registerStyles.form}
