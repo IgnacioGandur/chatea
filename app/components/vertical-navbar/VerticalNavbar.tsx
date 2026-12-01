@@ -101,7 +101,6 @@ export default function VerticalNavbar() {
                     </div>
                 );
             })}
-            ;
         </ul>
     );
 
@@ -224,7 +223,7 @@ export default function VerticalNavbar() {
                     ${styles.closed}
                     `}
                 >
-                    {user ? <Notifications /> : logoHtml}
+                    {logoHtml}
                     {linksHtml}
                     {user ? (
                         <>

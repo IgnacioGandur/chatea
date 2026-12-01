@@ -135,39 +135,36 @@ export default function SendMessageForm({
 
     return (
         <form
-            className={`
-            ${styles.sendMessage}
-            ${currentConversationStyles.sendMessageForm}
-            ${classes.flexRow}
-            `}
             method="post"
             onSubmit={sendMessage}
             encType="multipart/form-data"
+            className={[
+                styles.sendMessage,
+                currentConversationStyles.sendMessageForm,
+                classes.flexRow,
+            ].join(" ")}
         >
             <div
-                className={`
-                ${styles.wrapper}
-                ${classes.flexRowAlignCenterJustifyBetween}
-                `}
+                className={[
+                    styles.wrapper,
+                    classes.flexRowAlignCenterJustifyBetween,
+                ].join(" ")}
             >
                 <input type="hidden" name="intent" value="send-message" />
                 <InputTypeFile className={styles.fileInput} />
                 <input
-                    className={`
-                    ${styles.input}
-                    ${classes.outline1}
-                    `}
+                    className={[styles.input, classes.outline1].join(" ")}
                     type="text"
                     name="message"
                     placeholder="Type your message..."
                     required
                 />
                 <button
-                    className={`
-                    ${styles.sendMessageButton}
-                    ${classes.gridCenter}
-                    ${classes.outline1}
-                    `}
+                    className={[
+                        styles.sendMessageButton,
+                        classes.gridCenter,
+                        classes.outline1,
+                    ].join(" ")}
                     type="submit"
                 >
                     <GoogleIcon icon="arrow_upward" className={styles.icon} />

@@ -13,10 +13,10 @@ body {
 
 body {
     height: 100dvh;
-    display: flex;
-    flex-direction: row;
     min-height: 100dvh;
     overflow: hidden;
+    display: flex;
+    flex-direction: row;
     font-family: var(--font-main);
 
     main {

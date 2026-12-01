@@ -17,6 +17,7 @@
             font-size: var(--font-size-7);
             font-family: var(--font-special);
             font-weight: 100;
+            color: var(--color-background);
         }
 
         .ppf {
@@ -44,6 +45,16 @@
             background-color: var(--color-background-alt);
             gap: var(--size-2);
             text-wrap: nowrap;
+        }
+
+        .names {
+            .name {
+                text-transform: capitalize;
+            }
+
+            .username {
+                color: var(--color-text-dimmed);
+            }
         }
 
         .buttons {
@@ -305,6 +316,16 @@
                         color: transparent;
                     }
                 }
+            }
+        }
+    }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+    .userProfile {
+        .banner {
+            .title {
+                color: var(--color-text);
             }
         }
     }

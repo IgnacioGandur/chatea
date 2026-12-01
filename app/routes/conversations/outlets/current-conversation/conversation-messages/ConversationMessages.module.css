@@ -33,6 +33,20 @@
             .deleteMessageForm {
                 padding: var(--size-2);
                 gap: var(--size-3);
+
+                .deleteMessageButton {
+                    background-color: var(--color-background);
+                    border-radius: var(--radius-full);
+                    border: 1px solid var(--color-line);
+                    padding: var(--size-2);
+                    font-weight: var(--font-thickness-3);
+                    transition: var(--transition-1);
+                }
+
+                .deleteMessageButton:hover {
+                    background-color: var(--color-main-transparent);
+                    border: 1px solid var(--color-main);
+                }
             }
 
             .contentWrapper {
@@ -62,7 +76,8 @@
 
                     .readIcon {
                         font-size: var(--icon-size-1);
-                        font-variation-settings: "FILL" 1;
+                        font-variation-settings: "FILL" 0;
+                        color: var(--logged-user-text-color);
                     }
                 }
 
@@ -157,19 +172,29 @@
         }
     }
 
+    --logged-user-message-color: #2bbbd7;
+    --logged-user-text-color: #fff;
+
     .message.loggedUserMessage {
         align-items: flex-end;
 
         .wrapper {
             justify-content: flex-end;
 
-            .delete {
-            }
-
             .contentWrapper {
-                background-color: var(--color-main-dark);
                 align-items: flex-end;
                 border-bottom-right-radius: 0;
+                background-color: var(--logged-user-message-color);
+
+                .textContent {
+                    color: var(--logged-user-text-color);
+                }
+
+                .dateAndReadTick {
+                    .hourDate {
+                        color: var(--logged-user-text-color);
+                    }
+                }
             }
         }
 
@@ -178,8 +203,8 @@
 
             .profilePicture {
                 border-top-left-radius: 0;
-                border: 2px solid var(--color-main-dark);
-                background-color: var(--color-main-dark);
+                border: 2px solid var(--logged-user-message-color);
+                background-color: var(--logged-user-message-color);
             }
         }
     }
@@ -267,7 +292,11 @@
         }
 
         button[type="submit"]:hover {
-            background-color: var(--color-main-dark);
+            background-color: var(--color-main-for-light-mode);
+
+            .icon {
+                color: #fff;
+            }
         }
     }
 
@@ -277,6 +306,22 @@
 
     .wrapper:has(input[type="text"]:focus) {
         outline: 2px solid var(--color-outline);
+    }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+    .messages {
+        .message.loggedUserMessage {
+            --logged-user-message-color: var(--color-main-dark);
+        }
+    }
+
+    .sendMessage {
+        .wrapper {
+            .sendMessageButton:hover {
+                background-color: var(--color-main-dark);
+            }
+        }
     }
 }
 

@@ -18,7 +18,11 @@
     }
 
     .visibleFileButton:hover {
-        background-color: var(--color-main-dark);
+        background-color: var(--color-main-for-light-mode);
+
+        .icon {
+            color: #fff;
+        }
     }
 
     .hiddenFileInput {
@@ -39,27 +43,53 @@
     .filename {
         background-color: var(--color-background);
         border: 1px solid var(--color-line);
-
+        max-width: 300px;
         position: absolute;
         right: 0;
         top: 50%;
         transform: translate(100%, -50%) scale(0);
         transform-origin: center left;
-        padding: var(--size-3);
+        padding: var(--size-2) var(--size-3);
         border-radius: var(--radius-full);
         font-size: var(--font-size-9);
         transition: var(--transition-1);
-        gap: var(--size-2);
+        gap: var(--size-4);
         white-space: nowrap;
+
+        .button {
+            .icon {
+                font-size: var(--icon-size-2);
+            }
+        }
+
+        .button:hover {
+            .icon {
+                color: var(--color-error);
+            }
+        }
     }
 }
 
 .inputTypeFile:hover {
     .filename {
-        transform: translate(105%, -50%) scale(1);
+        transform: translate(100%, -50%) scale(1);
+
+        .button:hover {
+            .icon {
+                color: var(--color-error-bright);
+            }
+        }
     }
 }
 
 .inputTypeFile:has(.hiddenFileInput:focus) {
     outline: 2px solid var(--color-outline);
+}
+
+@media screen and (prefers-color-scheme: dark) {
+    .inputTypeFile {
+        .visibleFileButton:hover {
+            background-color: var(--color-main-dark);
+        }
+    }
 }

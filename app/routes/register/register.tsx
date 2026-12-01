@@ -231,24 +231,19 @@ export default function Register() {
                     <div className={styles.separator}></div>
                     <AnimatePresence mode="wait">
                         {isSubmitting ? (
-                            <motion.div
-                                {...motionProps}
-                                className={styles.formWrapper}
-                            >
-                                <AuthSubmitLoader
-                                    key="submit-loader"
-                                    mainText="Creating account"
-                                    secondaryText="We are checking your data..."
-                                />
-                            </motion.div>
+                            <AuthSubmitLoader
+                                key="submit-loader"
+                                mainText="Creating account"
+                                secondaryText="We are checking your data..."
+                            />
                         ) : (
                             <motion.div
                                 key="form"
-                                {...motionProps}
                                 className={`
                                 ${styles.formWrapper}
                                 ${classes.flexColumn}
                                 `}
+                                {...motionProps}
                             >
                                 <fetcher.Form
                                     method="post"

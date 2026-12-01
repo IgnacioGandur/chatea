@@ -10,7 +10,7 @@ interface GoogleIconProps {
 }
 
 export function GoogleIcon({
-    ariaHidden,
+    ariaHidden = true,
     ariaLabel,
     title,
     className,

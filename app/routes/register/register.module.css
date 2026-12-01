@@ -25,7 +25,7 @@
             border-radius: inherit;
             padding: inherit;
             backdrop-filter: blur(42px);
-            background-color: rgba(0, 0, 0, 0.15);
+            background-color: rgba(0, 0, 0, 0);
             gap: var(--size-6);
 
             > * {
@@ -104,7 +104,7 @@
                     padding: var(--size-4);
                     border-radius: var(--radius-xl);
                     text-align: center;
-                    border: 2px solid transparent;
+                    border: 1px solid transparent;
                     transition: var(--transition-1);
                     font-size: var(--font-size-9);
                     font-weight: var(--font-thickness-3);
@@ -112,12 +112,12 @@
 
                 .passwordsMessage.match {
                     background-color: var(--color-success-dimmed);
-                    border: 2px solid var(--color-success);
+                    border: 1px solid var(--color-success);
                 }
 
                 .passwordsMessage.dontMatch {
                     background-color: var(--color-error-dimmed);
-                    border: 2px solid var(--color-error);
+                    border: 1px solid var(--color-error);
                 }
 
                 .loginLink {
@@ -443,5 +443,11 @@
         to {
             transform: translate(-50%, 80%);
         }
+    }
+}
+
+@media screen and (prefers-color-scheme: light) {
+    .passwordsMessage {
+        color: var(--color-background);
     }
 }

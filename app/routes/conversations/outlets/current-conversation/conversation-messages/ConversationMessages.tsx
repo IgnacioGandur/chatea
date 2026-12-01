@@ -275,19 +275,6 @@ export default function ConversationMessages({
                     // '23:59' at the bottom of the message bubble on
                     // every message.
 
-                    // const hoursSincePreviousMessages = previousMessage
-                    //     ? Math.abs(
-                    //           differenceInHours(
-                    //               m.createdAt,
-                    //               previousMessage.createdAt,
-                    //           ),
-                    //       )
-                    //     : 0;
-
-                    // const showDayDate =
-                    //     !previousMessage ||
-                    //     hoursSincePreviousMessages >= 24;
-
                     const showDayDate =
                         !previousMessage ||
                         !isSameDay(

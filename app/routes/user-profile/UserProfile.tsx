@@ -314,11 +314,11 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                         >
                             <title>{pageTitle}</title>
                             <div
-                                className={`
-                                ${styles.banner}
-                                ${classes.linearGradientToBottomMainColors}
-                                ${classes.flexRowAlignCenterJustifyCenter}
-                                `}
+                                className={[
+                                    styles.banner,
+                                    classes.linearGradientToBottomMainColors,
+                                    classes.flexRowAlignCenterJustifyCenter,
+                                ].join(" ")}
                             >
                                 <img
                                     className={styles.logo}
@@ -344,7 +344,7 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                                 `}
                             >
                                 <div className={styles.names}>
-                                    <h1>{name}</h1>
+                                    <h1 className={styles.name}>{name}</h1>
                                     <p
                                         className={`
                                         ${styles.username}

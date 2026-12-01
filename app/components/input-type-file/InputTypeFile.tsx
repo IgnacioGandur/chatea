@@ -51,16 +51,27 @@ export default function InputTypeFile({ className }: InputTypeFileProps) {
                 name="file"
             />
             <div
-                className={`
-                ${styles.filename}
-                ${classes.flexRowStartCenter}
-                `}
+                className={[
+                    styles.filename,
+                    classes.flexRowAlignCenterJustifySpaceBetween,
+                ].join(" ")}
             >
-                <span className={styles.text}>
+                <span
+                    title={file ? file.name : "Filenamme"}
+                    className={[
+                        styles.text,
+                        classes.ellipsisOnOverflowingText,
+                    ].join(" ")}
+                >
                     {file ? file.name : "No file selected."}
                 </span>
                 <button
-                    title="Delete file"
+                    className={[
+                        styles.button,
+                        classes.gridCenter,
+                        classes.outline1,
+                    ].join(" ")}
+                    title="Remove this attachment"
                     onClick={() => setFile(null)}
                     type="button"
                 >

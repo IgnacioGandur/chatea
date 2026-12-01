@@ -1,3 +1,4 @@
+import MessageReadTick from "~/routes/conversations/outlets/current-conversation/conversation-messages/MessageReadTick";
 import type { loader as LoadMoreMessages } from "~/routes/api.conversations.$id.messages/route";
 import LoadMoreMessagesButton from "./LoadMoreMessagesButton";
 import EmptyMessagesList from "./EmptyMessagesList";
@@ -10,6 +11,7 @@ import { useState, useRef, useEffect } from "react";
 import { useFetcher, NavLink } from "react-router";
 import type { StateMessage } from "~/routes/conversations/outlets/current-conversation/conversation-messages/ConversationMessages";
 import useRootData from "~/hooks/useRootData";
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 
 interface MessagesListProps {
     conversationId: number;
@@ -123,7 +125,7 @@ export default function MessagesList({
                       ? "Today"
                       : format(m.createdAt, "MMMM dd, yyyy");
 
-                const messageTime = format(m.createdAt, "hh:mm b");
+                const messageTime = format(m.createdAt, "hh:mm aa");
 
                 const isLoggedUserMessage = user!.id === m.senderId;
 
@@ -153,7 +155,9 @@ export default function MessagesList({
                             ${classes.flexColumn}
                             `}
                         >
-                            {hasAttachment && !m.deleted ? (
+                            {!m.deleted &&
+                            hasAttachment &&
+                            attachment.fileType.includes("image") ? (
                                 <img
                                     className={`
                                     ${styles.attachment}
@@ -162,13 +166,61 @@ export default function MessagesList({
                                     src={attachment.fileUrl}
                                     alt={attachment.fileName}
                                 />
+                            ) : hasAttachment &&
+                              !attachment.fileType.includes("image") ? (
+                                <div
+                                    className={[
+                                        styles.nonImageAttachment,
+                                        classes.flexColumn,
+                                    ].join(" ")}
+                                >
+                                    <p className={styles.headerText}>
+                                        Attachment
+                                    </p>
+                                    <div
+                                        className={[
+                                            classes.flexRowStartCenter,
+                                            styles.wrapper,
+                                        ].join(" ")}
+                                    >
+                                        <GoogleIcon
+                                            icon="attachment"
+                                            className={styles.icon}
+                                        />
+                                        <div
+                                            className={[
+                                                classes.ballSeparator,
+                                                styles.sepparator,
+                                            ].join(" ")}
+                                        ></div>
+                                        <span className={styles.filename}>
+                                            {attachment.fileName}
+                                        </span>
+                                    </div>
+                                    <p className={styles.fileType}>
+                                        {attachment.fileType}
+                                    </p>
+                                </div>
                             ) : null}
                             <p className={styles.content}>{m.content}</p>
-                            {!m.deleted && (
-                                <span className={styles.timeDate}>
-                                    {messageTime}
-                                </span>
-                            )}
+                            <div
+                                className={[
+                                    styles.dateAndTickWrapper,
+                                    classes.flexRowStartCenter,
+                                ].join(" ")}
+                            >
+                                {!m.deleted && (
+                                    <span className={styles.timeDate}>
+                                        {messageTime}
+                                    </span>
+                                )}
+                                {isLoggedUserMessage && (
+                                    <MessageReadTick
+                                        className={styles.tickIcon}
+                                        m={m}
+                                    />
+                                )}
+                            </div>
                         </div>
                         {nextMessageIsFromSameUser ? null : (
                             <NavLink

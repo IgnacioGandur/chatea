@@ -2,6 +2,7 @@
 
 :root {
     /* Colors */
+    --color-main-for-light-mode: #2bbbd7;
     --color-main: #00bbf9;
     --color-main-light: #90e0ef;
     --color-main-dark: #005f73;
@@ -16,8 +17,7 @@
     --color-special: #06d6a0;
 
     --color-background: #e0e1dd;
-    /* TODO: Search a color for this variable. */
-    --color-background-alt: #ffffff;
+    --color-background-alt: #ced4da;
     --color-background-transparent: #e0e1dd77;
     --color-background-inverted: #0b090a;
     --color-text: #062726;
@@ -25,14 +25,14 @@
 
     --color-line: rgba(0, 0, 0, 0.2);
 
-    --color-error: #800e13;
-    --color-error-bright: #da2c38;
-    --color-error-dimmed: #38040e;
+    --color-error: #c1121f;
+    --color-error-bright: #dd2d4a;
+    --color-error-dimmed: #dd2d4abb;
 
-    --color-success: #00c49a;
-    --color-success-bright: #b7e4c7;
-    --color-success-dimmed: #1b4332;
-    --color-success-transparent: #00c49a33;
+    --color-success: #2ec4b6;
+    --color-success-bright: #5fe0bd;
+    --color-success-dimmed: #2ec4b699;
+    --color-success-transparent: #2ec4b622;
 
     --color-warning: #ffd166;
     --color-warning-transparent: #ffd16633;
@@ -110,8 +110,8 @@
     /* Gradients */
     --gradient-main-colors: linear-gradient(
         45deg,
-        var(--color-main-light),
-        var(--color-secondary-light)
+        var(--color-main),
+        var(--color-secondary)
     );
 
     --radial-gradient-main-colors: radial-gradient(
@@ -125,20 +125,21 @@
     :root {
         /* Colors */
         --color-background: #0b090a;
-        /* --color-background-alt: #26262c; */
         --color-background-alt: #1b1b1e;
         --color-background-transparent: #0b090a77;
         --color-background-inverted: #e0e1dd;
         --color-text: #f6f7f8;
         --color-text-dimmed: #b4bcc7;
 
-        --color-line: rgba(255, 255, 255, 0.125);
+        --color-error: #800e13;
+        --color-error-bright: #da2c38;
+        --color-error-dimmed: #38040e;
 
-        /* Gradients */
-        --gradient-main-colors: linear-gradient(
-            45deg,
-            var(--color-main),
-            var(--color-secondary)
-        );
+        --color-success: #00c49a;
+        --color-success-bright: #b7e4c7;
+        --color-success-dimmed: #1b4332;
+        --color-success-transparent: #00c49a33;
+
+        --color-line: rgba(255, 255, 255, 0.125);
     }
 }

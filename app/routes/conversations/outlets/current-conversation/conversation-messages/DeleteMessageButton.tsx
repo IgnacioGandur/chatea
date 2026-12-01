@@ -20,8 +20,6 @@ export default function DeleteMessageButton({
 }: DeleteMessageButtonProps) {
     return (
         <Popover
-            anchorName={`--delete-message-${m.id}`}
-            popoverTarget={`delete-message-${m.id}`}
             buttonContent={<GoogleIcon icon="close" className={styles.icon} />}
             altPopoverClass={styles.deleteMessageForm}
             anchorButtonClass={styles.showDeleteMessageFormButton}
@@ -58,7 +56,14 @@ export default function DeleteMessageButton({
                 <input type="hidden" name="messageId" value={m.id} />
                 <h4>Delete this message?</h4>
                 <div className={classes.separator}></div>
-                <button type="submit" className={classes.button1}>
+                <button
+                    type="submit"
+                    className={[
+                        styles.deleteMessageButton,
+                        classes.flexRowCenter,
+                        classes.outline1,
+                    ].join(" ")}
+                >
                     Confirm
                 </button>
             </deleteMessageFetcher.Form>

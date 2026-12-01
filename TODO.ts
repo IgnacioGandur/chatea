@@ -1,6 +1,4 @@
-//TODO: Fix colors for light mode.
-//
-// TODO: Finish the notifications component.
-//
-// FIX: update the mobile version of the login page, when the 'message'
-// from the url is displayed, it messes the UI.
+//FIX: Current conversation dialog when exiting group and participants
+//list, also in the current conversation page.
+
+//FIX: The error boundary element, globally and route specific.

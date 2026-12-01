@@ -168,6 +168,55 @@
                     height: auto;
                     border-radius: inherit;
                 }
+
+                .nonImageAttachment {
+                    border: 1px solid var(--text-color);
+                    max-width: 300px;
+                    min-width: 200px;
+                    padding: var(--size-2);
+                    gap: var(--size-1);
+                    border-radius: var(--radius-xl);
+
+                    * {
+                        color: var(--text-color);
+                    }
+
+                    .headerText {
+                        font-size: var(--font-size-1);
+                        font-weight: var(--font-thickness-3);
+                        text-decoration: underline;
+                    }
+
+                    .wrapper {
+                        background-color: var(--color-background-alt);
+                        padding: var(--size-2);
+                        border-radius: inherit;
+                        gap: var(--size-2);
+
+                        * {
+                            color: var(--color-text-dimmed);
+                        }
+
+                        .icon {
+                            font-size: var(--icon-size-2);
+                        }
+                        .separator {
+                            width: 9px;
+                            height: 9px;
+                        }
+                        .filename {
+                            font-size: var(--font-size-9);
+                        }
+                    }
+
+                    .fileType {
+                        font-size: var(--font-size-1);
+                    }
+
+                    .fileType::first-letter {
+                        text-transform: capitalize;
+                    }
+                }
             }
 
             .contentAndTimeWrapper.marginRight {
@@ -196,26 +245,44 @@
             }
 
             .dayDate,
-            .contentAndTimeWrapper > .timeDate {
+            .dateAndTickWrapper > .timeDate {
                 color: var(--color-text);
                 font-size: var(--font-size-mini);
             }
         }
 
         .message.loggedUserMessage {
+            --bkg-color: var(--color-main-for-light-mode);
+            --text-color: #fff;
+
             .contentAndTimeWrapper {
                 align-self: flex-end;
                 align-items: flex-end;
-                background-color: var(--color-main-dark);
+                background-color: var(--bkg-color);
                 border-bottom-left-radius: var(--radius-xl);
                 border-bottom-right-radius: 0;
+
+                .content,
+                .dateAndTickWrapper > .timeDate {
+                    color: var(--text-color);
+                }
+
+                .dateAndTickWrapper {
+                    gap: var(--size-2);
+
+                    .tickIcon {
+                        color: var(--text-color);
+                        font-size: var(--icon-size-1);
+                        font-variation-settings: "FILL" 1;
+                    }
+                }
             }
 
             .ppfAndNameWrapper {
                 flex-direction: row-reverse;
 
                 .ppf {
-                    border: 2px solid var(--color-main-dark);
+                    border: 2px solid var(--bkg-color);
                     border-top-left-radius: 0;
                     border-top-right-radius: 50%;
                 }
@@ -281,6 +348,26 @@
             .icon {
                 color: #ffffff;
                 font-size: var(--icon-size-2);
+            }
+        }
+    }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+    .currentConversation {
+        .messages {
+            .message.loggedUserMessage {
+                --bkg-color: var(--color-main-dark);
+
+                .contentAndTimeWrapper {
+                    background-color: var(--bkg-color);
+                }
+
+                .ppfAndNameWrapper {
+                    .ppf {
+                        border: 2px solid var(--bkg-color);
+                    }
+                }
             }
         }
     }

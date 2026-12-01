@@ -1,11 +1,9 @@
 .authSubmitLoader {
     gap: var(--size-4);
     flex: 1;
+    align-self: stretch;
 
     .title {
         font-family: var(--font-main);
-    }
-
-    .para {
     }
 }
