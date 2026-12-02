@@ -1,5 +1,7 @@
+import { GoogleIcon } from "./components/google-icon/GoogleIcon";
 // CSS
 import styles from "./root.module.css";
+import classes from "~/css/classes.module.css";
 
 // General styles and variables
 import "./css/app.css";
@@ -13,11 +15,11 @@ import {
     isRouteErrorResponse,
     Links,
     Meta,
-    NavLink,
     Outlet,
     Scripts,
     ScrollRestoration,
-    useNavigate,
+    NavLink,
+    useRevalidator,
 } from "react-router";
 import { Toaster } from "react-hot-toast";
 
@@ -31,8 +33,6 @@ import userModel from "~/db/user.model";
 import type { Route } from "./+types/root";
 
 // Assets
-import notFoundImage from "/images/404.svg";
-import generic400Error from "/images/400.svg";
 import friendshipModel from "./db/friendship.model";
 import FloatingConversations from "./components/floating-conversations/FloatingConversations";
 import faviconSvg from "/images/current_conversation_logo.svg";
@@ -107,55 +107,73 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-    const navigate = useNavigate();
+    const revalidator = useRevalidator();
 
-    let title: string | number = "Oops!";
-    let statusMessage: string | undefined;
-    let details = "An unexpected error occurred.";
-    let stack: string | undefined;
-    let image: string | undefined;
+    let h1Content;
+    let message;
+    let redirectOrTryAgain;
 
     if (isRouteErrorResponse(error)) {
-        title = error.status || "Error";
-        // title = error.status === 404 ? "404" : "Error";
-        statusMessage = error.status === 404 ? "Not Found." : "Server Error.";
-        details =
-            error.status === 404
-                ? "The page you are looking for doesn't exist..."
-                : error.statusText || details;
-        image = error.status === 404 ? notFoundImage : generic400Error;
-    } else if (import.meta.env.DEV && error && error instanceof Error) {
-        details = error.message;
-        stack = error.stack;
+        const { status, statusText } = error;
+        h1Content = `${status} ${statusText}`;
+        message =
+            status === 404 ? "The page you are looking for doesn't exist." : "";
+        redirectOrTryAgain = (
+            <NavLink className={styles.link} to="/">
+                <GoogleIcon icon="home" className={styles.icon} />
+                <div className={styles.separator}></div>
+                <span className={styles.text}>Go home</span>
+            </NavLink>
+        );
+    } else if (error instanceof Error) {
+        h1Content = `500 Server Error`;
+        message = "Something went wrong, please try again later...";
+        redirectOrTryAgain = (
+            <button
+                className={styles.button}
+                disabled={revalidator.state === "loading"}
+                onClick={() => revalidator.revalidate()}
+            >
+                <GoogleIcon
+                    icon="sync"
+                    className={[
+                        styles.icon,
+                        revalidator.state === "loading" && classes.spinIcon,
+                    ].join(" ")}
+                />
+                <div className={styles.separator}></div>
+                <span className={styles.text}>Try again</span>
+            </button>
+        );
     }
 
     return (
-        <main className={styles.errorBoundary}>
-            <section className={styles.info}>
-                <h1 className={styles.title}>{title}</h1>
-                <p className={styles.statusMessage}>{statusMessage}</p>
-                <p className={styles.details}>{details}</p>
-                {stack && (
-                    <pre>
-                        <code>{stack}</code>
-                    </pre>
+        <main
+            className={[styles.errorBoundary, classes.flexColumnCenter].join(
+                " ",
+            )}
+        >
+            <title>An error happened | Chateá!</title>
+            <meta
+                name="description"
+                content="Something went wrong, please try again later... "
+            />
+            <h1
+                className={[
+                    styles.title,
+                    classes.textWithMainColorsGradient,
+                ].join(" ")}
+            >
+                {h1Content}
+            </h1>
+            <p
+                className={[styles.message, classes.textMainDimmedItalic].join(
+                    " ",
                 )}
-                <div className={styles.links}>
-                    <NavLink title="Go to home." className={styles.link} to="/">
-                        Go home
-                    </NavLink>
-                    <button
-                        title="Go to previous page."
-                        className={styles.link}
-                        onClick={() => navigate(-1)}
-                    >
-                        Go back
-                    </button>
-                </div>
-            </section>
-            <section className={styles.graphics}>
-                <img src={image} alt="Not found" className={styles.image} />
-            </section>
+            >
+                {message}
+            </p>
+            {redirectOrTryAgain}
         </main>
     );
 }

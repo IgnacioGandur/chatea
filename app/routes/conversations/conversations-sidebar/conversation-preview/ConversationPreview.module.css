@@ -36,6 +36,7 @@
             }
 
             .icon {
+                color: transparent;
                 position: absolute;
                 font-variation-settings: "FILL" 1;
                 font-size: var(--icon-size-1);

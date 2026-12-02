@@ -102,6 +102,7 @@
 
             .icon {
                 font-size: var(--icon-size-4);
+                color: transparent;
             }
 
             .text {
@@ -127,6 +128,7 @@
 
                     .icon {
                         font-size: var(--icon-size-3);
+                        color: transparent;
                     }
 
                     .title {
@@ -169,117 +171,6 @@
 
     .footer {
         padding: var(--size-2);
-    }
-}
-
-.errorElement {
-    padding: var(--size-6);
-    gap: 50px;
-
-    .mainTitle {
-        font-size: var(--font-size-7);
-        color: var(--color-text);
-        font-family: var(--font-secondary);
-    }
-
-    .mainIcon {
-        font-size: var(--icon-size-9);
-        width: fit-content;
-    }
-
-    .wrapper {
-        gap: inherit;
-        width: max-content;
-
-        .header {
-            gap: var(--size-4);
-
-            .title {
-                font-size: var(--font-size-2);
-            }
-
-            .para {
-                font-size: var(--font-size-3);
-                font-family: var(--font-secondary);
-
-                span:last-of-type {
-                    opacity: 0.7;
-                }
-            }
-        }
-
-        .linksSection {
-            gap: var(--size-2);
-
-            .header {
-                gap: var(--size-2);
-
-                .separator {
-                    background-image: none;
-                    background-color: var(--color-text);
-                }
-            }
-
-            .links {
-                gap: inherit;
-
-                .link {
-                    flex: 1;
-                    text-decoration: none;
-                    gap: var(--size-2);
-                    padding: var(--size-2);
-                    border-radius: var(--radius-md);
-                    background-color: var(--color-background-alt);
-                    padding: var(--size-3);
-
-                    .icon {
-                        font-size: var(--icon-size-2);
-                        display: none;
-                    }
-
-                    .separator {
-                        display: none;
-                        width: 1px;
-                        align-self: stretch;
-                        background-color: var(--color-line);
-                    }
-
-                    .text {
-                        font-size: var(--font-size-button);
-                        font-weight: var(--font-thickness-3);
-                        text-align: center;
-                    }
-                }
-
-                .link:hover {
-                    background-color: var(--color-background-inverted);
-                    color: var(--color-background);
-                    transition: var(--transition-1);
-
-                    > * {
-                        color: inherit;
-                    }
-
-                    .separator {
-                        background-color: var(--color-background);
-                        opacity: 0.5;
-                    }
-
-                    .icon {
-                        color: inherit;
-                        background-color: inherit;
-                    }
-                }
-
-                .link:disabled {
-                    opacity: 0.5;
-                }
-
-                .link:disabled:hover {
-                    pointer-events: none;
-                }
-            }
-        }
     }
 }
 

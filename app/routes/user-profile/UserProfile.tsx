@@ -1,3 +1,5 @@
+import { RouteErrorBoundary } from "~/components/route-error-boundary/RouteErrorBoundary";
+import * as z from "zod";
 import type { MaterialSymbol } from "material-symbols";
 import Popover from "~/components/popover/Popover";
 import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
@@ -11,7 +13,7 @@ import styles from "./UserProfile.module.css";
 import type { Route } from "./+types/UserProfile";
 import userModel from "~/db/user.model";
 import { Suspense } from "react";
-import { Await, useFetcher, redirect } from "react-router";
+import { Await, useFetcher, redirect, data } from "react-router";
 import { validateSendFriendshipRequest } from "~/validators/validateSendFriendshipRequest";
 import friendshipModel from "~/db/friendship.model";
 import { validateCancelFriendshipRequest } from "~/validators/validateCancelFriendshipRequest";
@@ -26,23 +28,42 @@ import messageModel from "~/db/message.model";
 export async function loader({ request, params }: Route.LoaderArgs) {
     const { loggedUserId } = await getLoggedUserId(request);
 
-    if (!loggedUserId) {
-        const searchParams = new URLSearchParams({
-            message:
-                "Only logged users are allowed to see the profiles of other users.",
-        });
-
-        throw redirect(`/login?${searchParams}`);
-    }
-
     const { username } = params;
 
-    const data = userModel.getUserPublicProfileByUsername(
+    const validateUser = await z
+        .string("Username should be a string.")
+        .trim()
+        .superRefine(async (username, ctx) => {
+            const user = await userModel.get(username);
+
+            if (!user) {
+                ctx.addIssue({
+                    code: "custom",
+                    path: ["username"],
+                    message: `The user with username: "${username}" doesn't exist.`,
+                });
+
+                return;
+            }
+        })
+        .safeParseAsync(username);
+
+    if (!validateUser.success) {
+        throw data(
+            {
+                message: `The user with username: "${username}" doesn't exist.`,
+                errors: validateUser.error.issues,
+            },
+            { status: 404, statusText: "Not Found" },
+        );
+    }
+
+    const dataPromise = userModel.getUserPublicProfileByUsername(
         username,
         loggedUserId ? Number(loggedUserId) : null,
     );
 
-    return { data };
+    return { dataPromise };
 }
 
 const intents = [
@@ -208,7 +229,7 @@ export type Stat = {
 };
 
 export default function UserProfile({ loaderData }: Route.ComponentProps) {
-    const { data } = loaderData;
+    const { dataPromise } = loaderData;
     const rootData = useRootData();
     const loggedUser = rootData?.user;
     const fetcher = useFetcher<typeof action>();
@@ -225,12 +246,7 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
 
     return (
         <Suspense fallback={<Skeleton />}>
-            <Await
-                resolve={data}
-                errorElement={
-                    <UserProfileErrorElement errorType="await-error" />
-                }
-            >
+            <Await resolve={dataPromise}>
                 {(data) => {
                     if (!data)
                         return (
@@ -496,10 +512,10 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                                                 >
                                                     <GoogleIcon
                                                         icon={s.icon}
-                                                        className={`
-                                                        ${styles.icon}
-                                                        ${classes.textWithMainColorsGradient}
-                                                        `}
+                                                        className={[
+                                                            styles.icon,
+                                                            classes.textWithMainColorsGradient,
+                                                        ].join(" ")}
                                                     />
                                                     <div
                                                         aria-hidden
@@ -546,6 +562,11 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
     );
 }
 
-export function ErrorBoundary() {
-    return <UserProfileErrorElement errorType="error-boundary" />;
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+    return (
+        <RouteErrorBoundary
+            error={error}
+            title="We were not able to retrieve this user's profile. | Chateá!"
+        />
+    );
 }

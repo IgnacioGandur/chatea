@@ -1,0 +1,15 @@
+.routeErrorBoundary {
+    .title {
+        font-size: var(--font-size-7);
+    }
+
+    .icon {
+        font-size: var(--icon-size-8);
+        color: transparent;
+    }
+
+    .errorMessage {
+        color: var(--color-text-dimmed);
+        font-size: var(--font-size-9);
+    }
+}

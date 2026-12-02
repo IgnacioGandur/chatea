@@ -6,7 +6,7 @@ import type { Route } from "./+types/Dashboard";
 import { getLoggedUserId } from "~/utils/getLoggedUserId";
 import userModel from "~/db/user.model";
 import { Suspense, useId, type ReactNode } from "react";
-import { Await, useFetcher } from "react-router";
+import { Await, useFetcher, redirect } from "react-router";
 import { customFormatDate } from "~/utils/formatDate";
 import validateUserUpdate from "~/validators/validateUserUpdate";
 import { useFetcherToast } from "~/hooks/useFetcherToast";
@@ -24,6 +24,10 @@ import { Skeleton } from "./Skeleton";
 export async function loader({ request }: Route.LoaderArgs) {
     const { loggedUserId } = await getLoggedUserId(request);
     const id = Number(loggedUserId);
+
+    if (!id) {
+        throw redirect("/login");
+    }
 
     const profileStatsPromise = userModel.getUserProfileStats(id);
 
@@ -248,7 +252,7 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
         });
     }
 
-    const validationErrors = getValidationErrors(fetcher);
+    const validationErrors = getValidationErrors(fetcher.data);
 
     return (
         <main className={styles.dashboard}>
@@ -262,9 +266,7 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
             <Suspense fallback={<Skeleton />}>
                 <Await resolve={profileStatsPromise}>
                     {(profile) => {
-                        if (!profile) {
-                            return <p>Error</p>;
-                        }
+                        if (!profile || !profile.user) return;
 
                         const {
                             user: {

@@ -223,7 +223,7 @@ export default function VerticalNavbar() {
                     ${styles.closed}
                     `}
                 >
-                    {logoHtml}
+                    {user ? <Notifications /> : logoHtml}
                     {linksHtml}
                     {user ? (
                         <>

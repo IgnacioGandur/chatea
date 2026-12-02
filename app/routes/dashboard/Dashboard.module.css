@@ -50,11 +50,6 @@
                     width: 30%;
                 }
 
-                .ppfWrapper {
-                    .ppf {
-                    }
-                }
-
                 .username,
                 .joinDate {
                     height: var(--font-size-2);
@@ -205,6 +200,7 @@
 
                         .icon {
                             font-size: var(--icon-size-4);
+                            color: transparent;
                         }
                     }
 

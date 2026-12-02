@@ -16,7 +16,7 @@ import conversationsModel from "~/db/conversation.model";
 import participantModel from "~/db/participant.model";
 
 // Packages
-import { Await, NavLink, data, redirect, useFetcher } from "react-router";
+import { Await, NavLink, redirect, useFetcher, data } from "react-router";
 import * as z from "zod";
 
 // Components
@@ -51,56 +51,100 @@ import { getLoggedUserId } from "~/utils/getLoggedUserId";
 import useRootData from "~/hooks/useRootData";
 import validateGroupDeletion from "~/validators/validateGroupDeletion";
 import validateParticipantLeavingGroup from "~/validators/validateParticipantLeavingGroup";
+import conversationModel from "~/db/conversation.model";
+import { RouteErrorBoundary } from "~/components/route-error-boundary/RouteErrorBoundary";
 
-export async function loader({ params, request }: Route.LoaderArgs) {
-    const { id: conversationId } = params;
+export async function loader({ request, params }: Route.LoaderArgs) {
+    const { loggedUserId } = await getLoggedUserId(request);
+    const { id } = params;
+    const cId = Number(id);
+    const uId = Number(loggedUserId);
 
-    const { loggedUserId: userId } = await getLoggedUserId(request);
+    // If requested ID is mal-formatted.
+    const validateIdFormat = z.number().int().positive().safeParse(cId);
 
-    // Validate user provided inputs.
-    const validation = await z
-        .object({
-            loggedUserId: z.number(""),
-            conversationId: z.number(""),
-        })
-        .safeParseAsync({
-            loggedUserId: Number(userId),
-            conversationId: Number(conversationId),
-        });
-
-    if (!validation.success) {
-        throw data("Bad Request", {
-            status: 400,
-            statusText: "Invalid ID format.",
-        });
-        return;
-    }
-
-    const conversationExists = await conversationsModel.get(conversationId);
-
-    if (!conversationExists) {
-        throw data("Not Found", {
-            status: 404,
-            statusText: "The conversation you are looking for doesn't exist.",
-        });
-    }
-
-    const isParticipant =
-        await participantModel.getParticipantByUserIdAndConversationId(
-            userId!,
-            conversationId,
+    if (!validateIdFormat.success) {
+        throw data(
+            {
+                message: "Invalid conversation ID in the URL.",
+                errors: validateIdFormat.error.issues,
+            },
+            { status: 400, statusText: "Bad Request" },
         );
+    }
 
-    if (!isParticipant) {
-        throw data("Forbidden", {
-            status: 403,
-            statusText: "You are not a part of this conversation.",
-        });
+    // If the conversation doesn't exist.
+    const validateIfConversationExists = await z
+        .number()
+        .superRefine(async (conversationId, ctx) => {
+            const exists = await conversationModel.getById(conversationId);
+
+            if (!exists) {
+                ctx.addIssue({
+                    code: "custom",
+                    path: ["conversationId"],
+                    message:
+                        "The conversation you are looking for doesn't exist.",
+                });
+                return;
+            }
+        })
+        .safeParseAsync(cId);
+
+    if (!validateIfConversationExists.success) {
+        throw data(
+            {
+                message: "The conversation doesn't exist.",
+                errors: validateIfConversationExists.error.issues,
+            },
+            {
+                status: 404,
+                statusText: "Not Found",
+            },
+        );
+    }
+
+    // If logged user is  trying to acccess a conversation where he's not a
+    // participant.
+    const validateIfUserIsParticipant = await z
+        .object({
+            userId: z.number("User ID should be a number."),
+            conversationId: z.number("Conversation ID should be a number."),
+        })
+        .superRefine(async (data, ctx) => {
+            const participant =
+                await participantModel.getParticipantByUserIdAndConversationId(
+                    data.userId,
+                    data.conversationId,
+                );
+
+            if (!participant) {
+                ctx.addIssue({
+                    code: "custom",
+                    path: ["userId", "conversationId"],
+                    message: "You are not a part of this conversation.",
+                });
+                return;
+            }
+        })
+        .safeParseAsync({ userId: uId, conversationId: cId });
+
+    if (!validateIfUserIsParticipant.success) {
+        throw data(
+            {
+                message: "You are not a part of this conversation.",
+                errors: validateIfUserIsParticipant.error.issues,
+            },
+            {
+                status: 403,
+                statusText: "Forbidden",
+            },
+        );
     }
 
     const conversationPromise = conversationsModel.getCurrentConversation(
-        Number(conversationId),
-        Number(userId),
+        validateIfConversationExists.data,
+        validateIfUserIsParticipant.data.userId,
     );
 
     return { conversationPromise };
@@ -810,5 +854,14 @@ export default function CurrentConversation({
                 }}
             </Await>
         </Suspense>
+    );
+}
+
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+    return (
+        <RouteErrorBoundary
+            error={error}
+            title="An error happened in the current conversation  | Chateá!"
+        />
     );
 }
