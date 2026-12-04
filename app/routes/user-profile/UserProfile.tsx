@@ -312,7 +312,7 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                     const friendshipButtonText = isSubmittingFriendship
                         ? "Handling request..."
                         : isLoggedUserProfile
-                          ? "You profile"
+                          ? "Your profile"
                           : loggedUserIsWaitingForUserBResponse
                             ? "Cancel friendship request"
                             : friendship && friendship.status === "ACCEPTED"
@@ -441,8 +441,12 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                                             className={[
                                                 styles.button,
                                                 classes.flexRowStartCenter,
+                                                isLoggedUserProfile
+                                                    ? styles.disable
+                                                    : " ",
                                             ].join(" ")}
                                             type="submit"
+                                            disabled={isLoggedUserProfile}
                                         >
                                             <GoogleIcon
                                                 className={[

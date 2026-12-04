@@ -107,8 +107,6 @@ export default function FilteringSection({
     const filterButtonsPopover = (
         <Popover
             anchorButtonTitle="Open filter options"
-            anchorName="--filter-options"
-            popoverTarget="filter-options"
             buttonContent={<GoogleIcon icon="tune" className={styles.icon} />}
             anchorButtonAriaLabel="Open filter options"
             anchorButtonClass={`
@@ -131,8 +129,7 @@ export default function FilteringSection({
                     ${classes.textSmallSecondary}
                     `}
                 >
-                    Filter{" "}
-                    {location.pathname.slice(1, location.pathname.length)}
+                    Filter {location.pathname.split("/")[1]}
                 </p>
                 <ul className={styles.options}>
                     {options.map((o) => {

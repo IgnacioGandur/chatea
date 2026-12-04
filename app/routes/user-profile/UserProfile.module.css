@@ -79,6 +79,10 @@
                 border: 2px solid var(--color-main);
             }
 
+            .friendshipForm > .button.disable {
+                pointer-events: none;
+            }
+
             .yourProfile {
                 .separator {
                     width: 1px;

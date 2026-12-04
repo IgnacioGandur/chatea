@@ -3,9 +3,6 @@ import type { MotionProps } from "motion/react";
 import styles from "./register.module.css";
 import classes from "~/css/classes.module.css";
 
-// Types
-import type { Route } from "./+types/register";
-
 // Packages
 import {
     redirect,
@@ -29,18 +26,9 @@ import { AnimatePresence, motion } from "motion/react";
 import userModel from "~/db/user.model";
 import Blob from "~/components/blob/Blob";
 import GradientButton from "~/components/gradient-button/GradientButton";
-import { getLoggedUserId } from "~/utils/getLoggedUserId";
 import { AuthSubmitLoader } from "~/components/auth-submit-loader/AuthSubmitLoader";
 import { getValidationErrors } from "~/utils/getValidationErrors";
 import { handleAuthFormInputs } from "~/utils/handleAuthFormInputs";
-
-export async function loader({ request }: Route.LoaderArgs) {
-    const { loggedUserId } = await getLoggedUserId(request);
-
-    if (loggedUserId) {
-        throw redirect("/dashboard");
-    }
-}
 
 type FormValues = {
     firstName: string;

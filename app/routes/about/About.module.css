@@ -2,6 +2,11 @@
     .wrapper {
         flex: 1;
         gap: var(--size-6);
+        padding: var(--size-4);
+
+        > * {
+            text-align: center;
+        }
 
         .logo {
             width: 100px;

@@ -323,6 +323,18 @@
 
         .wrapper {
             .groupLayout {
+                align-items: center;
+
+                > * {
+                    text-align: center;
+                }
+
+                .participants {
+                    h4 {
+                        text-align: start;
+                    }
+                }
+
                 .buttons {
                     align-self: stretch;
                     display: flex;

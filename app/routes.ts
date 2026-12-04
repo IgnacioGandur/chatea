@@ -6,10 +6,13 @@ import {
 } from "@react-router/dev/routes";
 
 export default [
-    index("routes/home/home.tsx"),
-    route("register", "./routes/register/register.tsx"),
-    route("login", "./routes/login/Login.tsx"),
     route("about", "./routes/about/About.tsx"),
+
+    layout("./layouts/guest-users-only.tsx", [
+        index("routes/home/Home.tsx"),
+        route("register", "./routes/register/register.tsx"),
+        route("login", "./routes/login/Login.tsx"),
+    ]),
 
     // Routes only for logged users.
     layout("./layouts/only-logged-users.tsx", [

@@ -5,11 +5,13 @@
     align-items: center;
     justify-content: center;
     gap: var(--size-4);
+    padding: var(--size-4);
 
     .title {
         font-family: var(--font-secondary);
         font-size: var(--font-size-6);
         font-weight: 300;
+        text-align: center;
     }
 
     .icon {

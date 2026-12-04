@@ -92,6 +92,7 @@
 
     .icon {
         font-size: var(--icon-size-7);
+        color: transparent;
     }
 }
 

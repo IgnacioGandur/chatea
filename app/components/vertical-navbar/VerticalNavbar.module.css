@@ -25,6 +25,7 @@
             .link {
                 padding: var(--size-2);
                 gap: var(--size-2);
+                transition: var(--transition-1);
             }
 
             .link:hover {
@@ -45,8 +46,8 @@
         border: none;
         aspect-ratio: 6/7;
         width: 45px;
-        border: 2px solid var(--color-line);
-        border-radius: inherit;
+        border: 1px solid var(--color-line);
+        border-radius: var(--radius-md);
     }
 }
 
@@ -129,7 +130,7 @@
 
         .ppf {
             grid-area: ppf;
-            border-radius: var(--radius-sm);
+            border-radius: var(--radius-md);
         }
 
         .name {

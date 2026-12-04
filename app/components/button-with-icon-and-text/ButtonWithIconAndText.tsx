@@ -7,6 +7,7 @@ interface ButtonWithIconAndTextProps {
     text: string;
     type?: "submit" | "button";
     className?: string;
+    onClick?: () => void;
 }
 
 export function ButtonWithIconAndText({
@@ -14,9 +15,11 @@ export function ButtonWithIconAndText({
     text,
     type = "button",
     className,
+    onClick,
 }: ButtonWithIconAndTextProps) {
     return (
         <button
+            onClick={onClick}
             type={type}
             className={[styles.button, className ?? ""].join(" ")}
         >

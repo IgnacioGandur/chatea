@@ -58,7 +58,7 @@
             grid-area: joinDate;
             align-self: center;
             font-style: italic;
-            font-size: var(--font-size-9);
+            font-size: var(--font-size-1);
             color: var(--color-text-dimmed);
         }
     }
@@ -80,6 +80,26 @@
         background-color: var(--color-main-transparent);
         .ppfWrapper {
             background-position: top right;
+        }
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .liWrapper {
+        .user,
+        .skeleton {
+            grid-template-areas:
+                "ppf name"
+                "ppf username"
+                "ppf joinDate";
+            grid-template-columns: auto minmax(0, 1fr);
+            row-gap: 0;
+
+            .name,
+            .username,
+            .joinDate {
+                align-self: center;
+            }
         }
     }
 }

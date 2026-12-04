@@ -1,21 +1,10 @@
-import type { Route } from "./+types/home";
+import type { Route } from "./+types/Home";
 import Blob from "~/components/blob/Blob";
-import styles from "./home.module.css";
+import styles from "./Home.module.css";
 import classes from "~/css/classes.module.css";
-import { getSession } from "~/session.server";
-import { NavLink, redirect } from "react-router";
+import { NavLink } from "react-router";
 import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import type { MaterialSymbol } from "material-symbols";
-
-export async function loader({ request }: Route.LoaderArgs) {
-    const session = await getSession(request.headers.get("Cookie"));
-
-    if (session.has("userId")) {
-        throw redirect("/dashboard");
-    }
-
-    return null;
-}
 
 type Link = {
     icon: MaterialSymbol;

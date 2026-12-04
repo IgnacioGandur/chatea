@@ -133,9 +133,8 @@
 .login {
     .content {
         .blob {
-            transform: translate(-100px, -200%);
-            animation: animateBlobFromRightSide 15s linear 0.5s alternate
-                infinite;
+            transform: translate(-100px, 0%);
+            animation: animateBlobFromRightSide 15s linear alternate infinite;
             right: 0;
         }
 
@@ -221,14 +220,6 @@
 }
 
 @media screen and (max-width: 1400px) {
-    .login {
-        .content {
-            .wrapper {
-                background-color: rgba(0, 0, 0, 0.65);
-            }
-        }
-    }
-
     .register {
         .blob {
             transform: translate(0px, -100%);
@@ -237,7 +228,6 @@
         .content {
             .wrapper {
                 flex-direction: column;
-                background-color: rgba(0, 0, 0, 0.65);
 
                 .text {
                     .para {
@@ -414,11 +404,11 @@
 }
 
 @media screen and (max-width: 480px) {
-    body {
-        height: 100dvh !important;
-        min-height: 100dvh !important;
-        overflow: hidden !important;
-    }
+    /* body { */
+    /*     height: 100dvh !important; */
+    /*     min-height: 100dvh !important; */
+    /*     overflow: hidden !important; */
+    /* } */
 
     .login {
         display: flex;
@@ -441,7 +431,7 @@
         }
 
         to {
-            transform: translate(-50%, 80%);
+            transform: translate(-50%, 30%);
         }
     }
 }

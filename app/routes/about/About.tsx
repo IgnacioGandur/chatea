@@ -15,10 +15,7 @@ export default function About() {
         >
             <PageHeader icon="info" title="About" />
             <div
-                className={`
-                ${styles.wrapper}
-                ${classes.flexColumnAlignCenterJustifyCenter}
-                `}
+                className={[styles.wrapper, classes.flexColumnCenter].join(" ")}
             >
                 <title>About This Website | Chateá!</title>
                 <picture>

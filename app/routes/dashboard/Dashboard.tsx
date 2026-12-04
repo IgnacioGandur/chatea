@@ -228,8 +228,6 @@ function UpdatePpfPopover({
     );
 }
 
-// FIX: The MoblieNavbar is not displaying correctly at the bottom.
-
 export default function Dashboard({ loaderData }: Route.ComponentProps) {
     const fetcher = useFetcher<typeof action>();
     const { profileStatsPromise } = loaderData;
@@ -549,6 +547,7 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                                     <PageHeader
                                         icon="bar_chart_4_bars"
                                         title="Stats"
+                                        className={styles.statsHeader}
                                     />
                                     <div
                                         className={`
@@ -617,7 +616,11 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                                         ${classes.flexColumn}
                                     `}
                                 >
-                                    <PageHeader icon="key" title="Password" />
+                                    <PageHeader
+                                        className={styles.passwordHeader}
+                                        icon="key"
+                                        title="Password"
+                                    />
                                     <fetcher.Form
                                         onSubmit={onUpdatePasswordSubmit}
                                         method="post"

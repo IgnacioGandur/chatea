@@ -8,10 +8,10 @@ import classes from "~/css/classes.module.css";
 import avatar from "/images/avatar.png";
 
 // Validators
-import validateMessageInConversation from "~/validators/validateMessageInConversation";
+// import validateMessageInConversation from "~/validators/validateMessageInConversation";
 
 // Db
-import messagesModel from "~/db/message.model";
+// import messagesModel from "~/db/message.model";
 import conversationsModel from "~/db/conversation.model";
 import participantModel from "~/db/participant.model";
 
@@ -45,8 +45,8 @@ import { validateGroupParticipantRoleUpdate } from "~/validators/validateGroupPa
 import { deleteFolderFromSupabaseBucket } from "~/supabase/deleteBucketFolder";
 import { supabaseAdmin } from "~/supabase/supabase.server";
 import { validateConversationById } from "~/validators/validateConversationById";
-import { validateMessageAttachment } from "~/validators/validateMessageAttachment";
-import { uploadConversationAttachment } from "~/supabase/uploadConversationAttachment";
+// import { validateMessageAttachment } from "~/validators/validateMessageAttachment";
+// import { uploadConversationAttachment } from "~/supabase/uploadConversationAttachment";
 import messageModel from "~/db/message.model";
 import { validateGroupMessageDeletion } from "~/validators/validateGroupMessageDeletion";
 import { validateOwnMessageDeletion } from "~/validators/validateOwnMessageDeletion";
@@ -220,91 +220,90 @@ export async function action({ request, params }: Route.ActionArgs) {
     }
 
     switch (values.intent) {
-        // TODO: Remove this switch case because messages are being sent through the api endpoint: '/api/conversations/id/messages'.
-
-        case "send-message": {
-            const file = formData.get("file") as File;
-            const { message } = values;
-
-            const hasFile = file && file.size > 0 && file.name !== "";
-
-            const validateMessage = validateMessageInConversation({
-                message,
-            });
-
-            if (!validateMessage.success) {
-                return {
-                    success: false,
-                    message: "Error while sending your message.",
-                    errors: validateMessage.error.issues,
-                };
-            }
-
-            if (hasFile) {
-                const attachmentValidation =
-                    await validateMessageAttachment(file);
-
-                if (!attachmentValidation.success) {
-                    return {
-                        success: false,
-                        message: "Unable to send attachment.",
-                        errors: attachmentValidation.error.issues,
-                    };
-                }
-
-                try {
-                    const {
-                        data: {
-                            file: { filename },
-                        },
-                    } = attachmentValidation;
-
-                    const {
-                        data: { conversationId: cId, loggedUserId: uId },
-                    } = validateConversation;
-
-                    const supabaseFilename = `${cId}/${uId}-${Date.now()}-${filename}`;
-
-                    const attachmentUrl = await uploadConversationAttachment(
-                        "conversation_attachments",
-                        supabaseFilename,
-                        file,
-                    );
-
-                    await messageModel.createWithAttachment(
-                        validateConversation.data.conversationId,
-                        validateMessage.data.message,
-                        validateConversation.data.loggedUserId,
-                        filename,
-                        attachmentUrl,
-                        file.type,
-                    );
-
-                    return {
-                        success: true,
-                    };
-                } catch (error: any) {
-                    console.error(
-                        "Supabase error. File upload failed: ",
-                        error,
-                    );
-                    return {
-                        success: false,
-                        message: "We were unable to send your attachment.",
-                    };
-                }
-            }
-
-            await messagesModel.create(
-                conversationId,
-                values.message,
-                loggedUserId,
-            );
-
-            return {
-                success: true,
-            };
-        }
+        // // TODO: Remove this switch case because messages are being sent through the api endpoint: '/api/conversations/id/messages'.
+        // case "send-message": {
+        //     const file = formData.get("file") as File;
+        //     const { message } = values;
+        //
+        //     const hasFile = file && file.size > 0 && file.name !== "";
+        //
+        //     const validateMessage = validateMessageInConversation({
+        //         message,
+        //     });
+        //
+        //     if (!validateMessage.success) {
+        //         return {
+        //             success: false,
+        //             message: "Error while sending your message.",
+        //             errors: validateMessage.error.issues,
+        //         };
+        //     }
+        //
+        //     if (hasFile) {
+        //         const attachmentValidation =
+        //             await validateMessageAttachment(file);
+        //
+        //         if (!attachmentValidation.success) {
+        //             return {
+        //                 success: false,
+        //                 message: "Unable to send attachment.",
+        //                 errors: attachmentValidation.error.issues,
+        //             };
+        //         }
+        //
+        //         try {
+        //             const {
+        //                 data: {
+        //                     file: { filename },
+        //                 },
+        //             } = attachmentValidation;
+        //
+        //             const {
+        //                 data: { conversationId: cId, loggedUserId: uId },
+        //             } = validateConversation;
+        //
+        //             const supabaseFilename = `${cId}/${uId}-${Date.now()}-${filename}`;
+        //
+        //             const attachmentUrl = await uploadConversationAttachment(
+        //                 "conversation_attachments",
+        //                 supabaseFilename,
+        //                 file,
+        //             );
+        //
+        //             await messageModel.createWithAttachment(
+        //                 validateConversation.data.conversationId,
+        //                 validateMessage.data.message,
+        //                 validateConversation.data.loggedUserId,
+        //                 filename,
+        //                 attachmentUrl,
+        //                 file.type,
+        //             );
+        //
+        //             return {
+        //                 success: true,
+        //             };
+        //         } catch (error: any) {
+        //             console.error(
+        //                 "Supabase error. File upload failed: ",
+        //                 error,
+        //             );
+        //             return {
+        //                 success: false,
+        //                 message: "We were unable to send your attachment.",
+        //             };
+        //         }
+        //     }
+        //
+        //     await messagesModel.create(
+        //         conversationId,
+        //         values.message,
+        //         loggedUserId,
+        //     );
+        //
+        //     return {
+        //         success: true,
+        //     };
+        // }
 
         case "edit-group": {
             const { profilePictureUrl, title, description } = values;

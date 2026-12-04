@@ -36,6 +36,9 @@ export default function DialogBox({
                     )}
                 >
                     <button
+                        style={{
+                            width: "fit-content",
+                        }}
                         title="Close this modal"
                         aria-label="Close this modal"
                         autoFocus

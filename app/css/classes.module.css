@@ -218,20 +218,20 @@
 }
 
 .buttonHoverStyleMainColor {
-    border: 2px solid var(--color-line);
+    border: 1px solid var(--color-line);
     background-color: var(--color-background);
     transition: var(--transition-1);
 }
 
 .buttonHoverStyleMainColor:hover {
-    border: 2px solid var(--color-main);
+    border: 1px solid var(--color-main);
     background-color: var(--color-main-transparent);
 }
 
 .roundDefaultButton {
     display: grid;
     place-items: center;
-    border: 2px solid var(--color-line) !important;
+    border: 1px solid var(--color-line) !important;
     padding: var(--size-1);
     border-radius: var(--radius-total);
     transition: var(--transition-1);
@@ -528,12 +528,12 @@
 
 .hoverBackgroundMainColorWithBorder {
     background-color: var(--color-background);
-    border: 2px solid var(--color-line);
+    border: 1px solid var(--color-line);
 }
 
 .hoverBackgroundMainColorWithBorder:hover {
     background-color: var(--color-main-transparent);
-    border: 2px solid var(--color-main);
+    border: 1px solid var(--color-main);
 }
 
 /* ============= */

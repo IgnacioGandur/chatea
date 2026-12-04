@@ -1,7 +1,8 @@
 import { GoogleIcon } from "../google-icon/GoogleIcon";
 import classes from "~/css/classes.module.css";
 import styles from "./RouteErrorBoundary.module.css";
-import { isRouteErrorResponse } from "react-router";
+import { isRouteErrorResponse, useNavigate } from "react-router";
+import { ButtonWithIconAndText } from "../button-with-icon-and-text/ButtonWithIconAndText";
 
 interface RouteErrorBoundaryProps {
     error: unknown;
@@ -9,6 +10,8 @@ interface RouteErrorBoundaryProps {
 }
 
 export function RouteErrorBoundary({ error, title }: RouteErrorBoundaryProps) {
+    const navigate = useNavigate();
+
     const headTagsHtml = (
         <>
             <title>{title}</title>
@@ -46,6 +49,12 @@ export function RouteErrorBoundary({ error, title }: RouteErrorBoundaryProps) {
                         {error.data.message}
                     </p>
                 )}
+                <ButtonWithIconAndText
+                    onClick={() => navigate(-1)}
+                    className={styles.goBackButton}
+                    icon="undo"
+                    text="Go back"
+                />
             </main>
         );
     }
