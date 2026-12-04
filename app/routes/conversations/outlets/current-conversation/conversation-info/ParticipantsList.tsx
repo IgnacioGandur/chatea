@@ -1,266 +1,243 @@
-import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
-import { useEffect, useState } from "react";
-import useRootData from "~/hooks/useRootData";
-import type conversationModel from "~/db/conversation.model";
+import { NavLink, useFetcher } from "react-router";
 import classes from "~/css/classes.module.css";
+import { format } from "date-fns";
+import type { ParticipantInCurrentConversation as Participant } from "~/db/participant.types";
 import styles from "./ParticipantsList.module.css";
-import { useFetcher } from "react-router";
+import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
+import Popover from "~/components/popover/Popover";
+import useRootData from "~/hooks/useRootData";
+import { ButtonWithIconAndText } from "~/components/button-with-icon-and-text/ButtonWithIconAndText";
 
-type CurrentConversation = NonNullable<
-    Awaited<ReturnType<typeof conversationModel.getCurrentConversation>>
->;
-
-type Participant = CurrentConversation["conversation"]["participants"][number];
-
-interface ParticipantsListProps {
-    participants: Participant[];
-}
-
-export default function ParticipantsList({
-    participants,
-}: ParticipantsListProps) {
-    const rootData = useRootData();
-    const loggedUser = rootData?.user;
-
-    if (!loggedUser) return;
-
-    const loggedUserAsParticipant = participants.find(
-        (p) => p.userId === loggedUser.id,
-    );
-
-    if (!loggedUserAsParticipant) return;
-
-    const owner = participants.find((p) => p.role === "OWNER");
-    const admins = participants.filter((p) => p.role === "ADMIN");
-    const regulars = participants.filter((p) => p.role === "USER");
-
-    return (
-        <section
-            className={`
-            ${styles.participantsList}
-            `}
-        >
-            {owner && (
-                <article className={styles.owner}>
-                    <header>
-                        <h3>Group owner</h3>
-                    </header>
-                    <SingleParticipant
-                        loggedUserAsParticipant={loggedUserAsParticipant}
-                        participant={owner}
-                    />
-                </article>
-            )}
-            {admins.length > 0 && (
-                <article className={styles.admins}>
-                    <header>
-                        <h3>Group admins</h3>
-                    </header>
-                    <div className={styles.container}>
-                        {admins.length === 0 ? (
-                            <p>no admins</p>
-                        ) : (
-                            admins.map((a) => {
-                                return (
-                                    <SingleParticipant
-                                        key={a.userId}
-                                        loggedUserAsParticipant={
-                                            loggedUserAsParticipant
-                                        }
-                                        participant={a}
-                                    />
-                                );
-                            })
-                        )}
-                    </div>
-                </article>
-            )}
-            <article className={styles.regularParticipants}>
-                <header>
-                    <h3>Other participants</h3>
-                </header>
-                <div className={styles.container}>
-                    {regulars.length === 0 ? (
-                        <p>no regulars</p>
-                    ) : (
-                        regulars.map((r) => {
-                            return (
-                                <SingleParticipant
-                                    key={r.userId}
-                                    loggedUserAsParticipant={
-                                        loggedUserAsParticipant
-                                    }
-                                    participant={r}
-                                />
-                            );
-                        })
-                    )}
-                </div>
-            </article>
-        </section>
-    );
+interface SingleParticipantProps {
+    participant: Participant;
+    loggedUserAsParticipant: Participant;
 }
 
 function SingleParticipant({
     participant,
     loggedUserAsParticipant,
-}: {
-    participant: Participant;
-    loggedUserAsParticipant: Participant;
-}) {
+}: SingleParticipantProps) {
     const fetcher = useFetcher();
-    const [showButtons, setShowButtons] = useState(false);
+    const name = `${participant.user.firstName} ${participant.user.lastName}`;
+    const { role } = participant;
 
-    function toggleShowButtons() {
-        setShowButtons((prev) => !prev);
+    const { profilePictureUrl: ppf, joinedOn, username } = participant.user;
+
+    const isLoggedUser = participant.userId === loggedUserAsParticipant.userId;
+
+    const showRemoveButton = isLoggedUser
+        ? null
+        : loggedUserAsParticipant.role === "OWNER" ||
+          (loggedUserAsParticipant.role === "ADMIN" && role === "USER");
+
+    const showParticipantOptions = isLoggedUser
+        ? null
+        : loggedUserAsParticipant.role === "OWNER";
+
+    const isSubmitting = fetcher.state === "submitting";
+
+    return isSubmitting ? (
+        <div
+            className={[
+                styles.participant,
+                styles.loader,
+                classes.gridCenter,
+            ].join(" ")}
+        >
+            <GoogleIcon
+                icon="progress_activity"
+                className={[styles.loaderIcon, classes.spinIcon].join(" ")}
+            />
+        </div>
+    ) : (
+        <article
+            className={[styles.participant, classes.flexColumnCenter].join(" ")}
+        >
+            {isLoggedUser && (
+                <span className={[styles.youText, classes.smallText].join(" ")}>
+                    You
+                </span>
+            )}
+            {showRemoveButton && (
+                <Popover
+                    anchorButtonClass={[
+                        styles.removeFromGroupButton,
+                        classes.flexRowCenter,
+                        classes.outline1,
+                    ].join(" ")}
+                    anchorButtonTitle={`Remove ${name} from this group`}
+                    anchorButtonAriaLabel="Remove this user"
+                    buttonContent={
+                        <GoogleIcon icon="close" className={styles.icon} />
+                    }
+                >
+                    <fetcher.Form
+                        method="post"
+                        className={styles.removeParticipantForm}
+                    >
+                        <input
+                            type="hidden"
+                            name="intent"
+                            value="remove-user"
+                        />
+                        <input
+                            type="hidden"
+                            name="participantId"
+                            value={participant.userId}
+                        />
+                        <p>{`Remove ${name} from this group?`}</p>
+                        <span className={styles.clarification}>
+                            (This can't be undone)
+                        </span>
+                        <ButtonWithIconAndText
+                            className={[styles.formButton, styles.delete].join(
+                                " ",
+                            )}
+                            type="submit"
+                            icon="delete"
+                            text="Delete"
+                        />
+                    </fetcher.Form>
+                </Popover>
+            )}
+            {showParticipantOptions && (
+                <Popover
+                    anchorButtonClass={[
+                        styles.participantOptionsButton,
+                        classes.flexRowCenter,
+                        classes.outline1,
+                    ].join(" ")}
+                    anchorButtonAriaLabel="Show options for this participant"
+                    buttonContent={
+                        <GoogleIcon icon="more_horiz" className={styles.icon} />
+                    }
+                >
+                    <fetcher.Form
+                        className={[styles.participantOptionsForm].join(" ")}
+                        method="post"
+                    >
+                        <p>Update participant role</p>
+                        <input
+                            type="hidden"
+                            name="intent"
+                            value="update-participant-role"
+                        />
+                        <input
+                            type="hidden"
+                            name="role"
+                            value={role === "ADMIN" ? "USER" : "ADMIN"}
+                        />
+                        <input
+                            type="hidden"
+                            name="participantId"
+                            value={participant.userId}
+                        />
+                        <ButtonWithIconAndText
+                            className={[
+                                styles.formButton,
+                                styles.adminship,
+                            ].join(" ")}
+                            type="submit"
+                            icon={
+                                role === "ADMIN"
+                                    ? "remove_moderator"
+                                    : "add_moderator"
+                            }
+                            text={
+                                role === "ADMIN"
+                                    ? "Remove adminship"
+                                    : "Give adminship"
+                            }
+                        />
+                    </fetcher.Form>
+                </Popover>
+            )}
+            <NavLink
+                className={[styles.profileLink, classes.flexColumnCenter].join(
+                    " ",
+                )}
+                aria-label={`Go to ${name}'s profile`}
+                title={`Go to ${name}'s profile`}
+                to={`/users/${username}`}
+            >
+                <div className={styles.outerWrapper}>
+                    <div className={styles.innerWrapper}>
+                        {role !== "USER" && (
+                            <GoogleIcon
+                                title={`Group ${role.toLowerCase()}`}
+                                className={[
+                                    styles.roleIcon,
+                                    classes.textWithMainColorsGradient,
+                                ].join(" ")}
+                                icon={role === "OWNER" ? "crown" : "security"}
+                            />
+                        )}
+                        <img
+                            src={ppf}
+                            alt={name}
+                            className={[
+                                styles.ppf,
+                                classes.correctImage,
+                                classes.profilePictureRound,
+                                classes.pictureMedium,
+                            ].join(" ")}
+                        />
+                    </div>
+                </div>
+                <h3 className={styles.name}>{name}</h3>
+                <p
+                    className={[
+                        styles.username,
+                        classes.textMainDimmedItalic,
+                    ].join(" ")}
+                >
+                    @{username}
+                </p>
+            </NavLink>
+            <span
+                className={[styles.joinDate, classes.textMainDimmedItalic].join(
+                    " ",
+                )}
+            >
+                Joined this group on {format(joinedOn, "dd/MM/yyyy")}
+            </span>
+        </article>
+    );
+}
+
+interface ParticipantsListProps {
+    participants: Participant[];
+}
+export function ParticipantsList({ participants }: ParticipantsListProps) {
+    const rootData = useRootData();
+    const user = rootData!.user;
+
+    if (!participants) {
+        console.error("Need to pass participants list.");
+        return;
     }
 
-    const ppfSrc = participant.user.profilePictureUrl;
-    const name = `${participant.user.firstName} ${participant.user.lastName}`;
-    const username = participant.user.username;
-    const role = participant.role;
-    const icon =
-        participant.role === "OWNER"
-            ? "crown"
-            : participant.role === "ADMIN"
-              ? "security"
-              : null;
+    const owner = participants.find((p) => p.role === "OWNER")!; // At least 1 participant is going to have the role OWNER.
+    const admins = participants.filter((p) => p.role === "ADMIN");
+    const regularParticipants = participants.filter((p) => p.role === "USER");
+    const loggedUserAsParticipant = participants.find(
+        (p) => p.userId === user!.id,
+    )!;
 
-    const isLoggedUser = loggedUserAsParticipant.userId === participant.userId;
-    const loggedUserRole = loggedUserAsParticipant.role;
-
-    const buttons = isLoggedUser ? (
-        <span className={styles.buttonsContainer}>You</span>
-    ) : role === "OWNER" ? null : (
-        <div className={styles.buttonsContainer}>
-            <button
-                className={`
-                    ${classes.gridCenter}
-                    ${styles.showButtonsButton}
-                    `}
-                onClick={toggleShowButtons}
-            >
-                <GoogleIcon icon="more_horiz" className={styles.icon} />
-            </button>
-            {showButtons && (
-                <div
-                    onMouseLeave={toggleShowButtons}
-                    className={`
-                    ${styles.participantOptions}
-                    ${classes.flexColumn}
-                    `}
-                >
-                    {loggedUserRole === "OWNER" ? (
-                        <>
-                            <fetcher.Form method="post">
-                                <input
-                                    type="hidden"
-                                    name="participantId"
-                                    value={participant.userId}
-                                />
-                                <button
-                                    name="intent"
-                                    value="remove-user"
-                                    type="submit"
-                                >
-                                    <GoogleIcon
-                                        icon="person_remove"
-                                        className={styles.icon}
-                                    />
-                                    <span className={styles.text}>
-                                        Remove from group
-                                    </span>
-                                </button>
-                            </fetcher.Form>
-                            {role === "ADMIN" ? (
-                                <fetcher.Form method="post">
-                                    <input
-                                        type="hidden"
-                                        name="participantId"
-                                        value={participant.userId}
-                                    />
-                                    <input
-                                        type="hidden"
-                                        name="role"
-                                        value="USER"
-                                    />
-                                    <button
-                                        type="submit"
-                                        name="intent"
-                                        value="update-participant-role"
-                                    >
-                                        <GoogleIcon
-                                            icon="remove_moderator"
-                                            className={styles.icon}
-                                        />
-                                        <span className={styles.text}>
-                                            Remove adminship
-                                        </span>
-                                    </button>
-                                </fetcher.Form>
-                            ) : role === "USER" ? (
-                                <fetcher.Form method="post">
-                                    <input
-                                        type="hidden"
-                                        name="role"
-                                        value="ADMIN"
-                                    />
-                                    <input
-                                        type="hidden"
-                                        name="participantId"
-                                        value={participant.userId}
-                                    />
-                                    <button
-                                        type="submit"
-                                        name="intent"
-                                        value="update-participant-role"
-                                    >
-                                        <GoogleIcon
-                                            icon="add_moderator"
-                                            className={styles.icon}
-                                        />
-                                        <span className={styles.text}>
-                                            Make admin
-                                        </span>
-                                    </button>
-                                </fetcher.Form>
-                            ) : null}
-                        </>
-                    ) : loggedUserRole === "ADMIN" && role === "USER" ? (
-                        <button>Remove from group</button>
-                    ) : null}
-                </div>
-            )}
-        </div>
-    );
-
-    return (
-        <div className={styles.singleParticipant}>
-            <div className={styles.ppfWrapper}>
-                {icon && (
-                    <GoogleIcon
-                        title={role}
-                        icon={icon}
-                        className={`
-                        ${styles.icon}
-                        ${classes.textWithMainColorsGradient}
-                        `}
+    return participants.length === 0 ? (
+        <section className={styles.noParticipants}>
+            <p>No participants.</p>
+        </section>
+    ) : (
+        <section className={styles.participantsList}>
+            {[owner, ...admins, ...regularParticipants].map((p) => {
+                return (
+                    <SingleParticipant
+                        loggedUserAsParticipant={loggedUserAsParticipant}
+                        participant={p}
                     />
-                )}
-                <img
-                    src={ppfSrc}
-                    alt={`${name} avatar`}
-                    className={`
-                    ${styles.ppf}
-                    ${classes.pictureSmall}
-                    ${classes.correctImage}
-                    ${classes.profilePictureRound}
-                    `}
-                />
-            </div>
-            <h4 className={styles.name}>{name}</h4>
-            <p className={styles.username}>@{username}</p>
-            {buttons}
-        </div>
+                );
+            })}
+        </section>
     );
 }

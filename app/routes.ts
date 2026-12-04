@@ -66,7 +66,5 @@ export default [
             "api/conversations/:id/messages",
             "./routes/api.conversations.$id.messages/route.ts",
         ),
-
-        // route("*", "./routes/not-found/NotFound.tsx"),
     ]),
 ] satisfies RouteConfig;

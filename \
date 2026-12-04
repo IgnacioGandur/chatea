@@ -1,0 +1,40 @@
+import type { ParticipantInCurrentConversation as Participant } from "~/db/participant.types";
+import styles from "./ParticipantsList.module.css";
+
+interface SingleParticipantProps {
+    participant: Participant;
+}
+
+function SingleParticipant({ participant }: SingleParticipantProps) {
+    return (
+        <article className={styles.participant}>
+            <p>user here</p>
+        </article>
+    );
+}
+
+interface ParticipantsListProps {
+    participants: Participant[];
+}
+export function ParticipantsList({ participants }: ParticipantsListProps) {
+    if (!participants) {
+        console.error("Need to pass participants list.");
+        return;
+    }
+
+    const owner = participants.find((p) => p.role === "OWNER")!; // At least 1 participant is going to have the role OWNER.
+    const admins = participants.filter((p) => p.role === "ADMIN");
+    const regularParticipants = participants.filter((p) => p.role === "USER");
+
+    return participants.length === 0 ? (
+        <section className={styles.noParticipants}>
+            <p>No participants.</p>
+        </section>
+    ) : (
+        <section className={styles.participants}>
+            {[owner, ...admins, ...regularParticipants].map((p) => {
+                return <SingleParticipant participant={p} />;
+            })}
+        </section>
+    );
+}

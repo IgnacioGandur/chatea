@@ -1,142 +1,167 @@
-.participantsList {
-    gap: var(--size-2);
-    display: grid;
-    grid-template-areas:
-        "owner regulars"
-        "admins regulars";
-    grid-template-columns: 1fr 2fr;
-    grid-template-rows: auto 1fr;
-    min-height: 0;
+.participant.loader {
+    .loaderIcon {
+        font-size: var(--icon-size-8);
+        color: var(--color-text-dimmed);
+    }
+}
 
-    > * {
+.participant {
+    position: relative;
+    border: 1px solid var(--color-line);
+    gap: var(--size-2);
+    min-height: 300px;
+
+    .youText {
+        position: absolute;
+        top: calc(var(--size-1) * 2);
+        left: calc(var(--size-1) * 2);
+        color: var(--color-text-dimmed);
+    }
+
+    .roleIcon {
+        font-size: var(--icon-size-4);
+    }
+
+    .removeParticipantForm,
+    .participantOptionsForm {
+        padding: var(--size-4);
         display: flex;
         flex-direction: column;
-        gap: var(--size-2);
-    }
+        gap: var(--size-1);
 
-    .owner {
-        grid-area: owner;
-    }
-
-    .admins {
-        grid-area: admins;
-    }
-
-    .regularParticipants {
-        grid-area: regulars;
-    }
-
-    .singleParticipant {
-        display: grid;
-        grid-template-areas:
-            "ppf name buttons"
-            "ppf username buttons";
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        grid-template-rows: auto auto;
-        align-items: center;
-        padding: var(--size-2) calc(var(--size-2) * 2);
-        column-gap: var(--size-2);
-        border-radius: var(--radius-xl);
-        min-width: 500px;
-
-        .ppfWrapper {
-            position: relative;
-            grid-area: ppf;
-
-            .ppf {
-                width: 50px;
-                height: 50px;
-                border: 2px solid var(--color-line);
-            }
-
-            .icon {
-                position: absolute;
-                left: 0;
-                bottom: 0;
-                font-variation-settings: "FILL" 1;
-                font-size: var(--icon-size-1);
-            }
-        }
-
-        .name,
-        .username {
-            font-size: var(--font-size-9);
-        }
-
-        .name {
-            grid-area: name;
-            align-self: end;
-        }
-
-        .username {
-            grid-area: username;
-            align-self: start;
-            font-size: var(--font-size-1);
+        p {
             font-weight: var(--font-thickness-3);
-            color: var(--color-text-dimmed);
+            font-size: var(--font-size-9);
+            text-decoration: underline;
         }
 
-        .showButtonsButton {
-            border: 1px solid var(--color-line);
-            border-radius: var(--radius-total);
-            padding: var(--size-1);
-            transition: var(--transition-1);
+        .clarification {
+            font-size: var(--font-size-1);
+            text-align: center;
+        }
 
-            span {
-                font-size: var(--icon-size-2);
+        .formButton {
+            margin-top: var(--size-4);
+        }
+
+        .formButton.delete {
+            border: 1px solid var(--color-error);
+            background-color: var(--color-error-bright);
+
+            > * {
+                color: var(--color-background);
             }
         }
+    }
 
-        .showButtonsButton:hover {
-            background-color: var(--color-main-transparent);
+    .participantOptionsButton,
+    .removeFromGroupButton {
+        position: absolute;
+        transition: var(--transition-1);
+        padding: var(--size-1);
+
+        .icon {
+            font-size: var(--icon-size-1);
+            font-variation-settings: "FILL" 1;
         }
+    }
 
-        .buttonsContainer {
-            grid-area: buttons;
-            position: relative;
+    .participantOptionsButton {
+        top: var(--size-1);
+        left: var(--size-1);
+    }
 
-            .participantOptions {
-                position: absolute;
-                top: 50%;
-                right: 0;
-                transform: translateY(-50%);
-                padding: var(--size-2);
-                border: 1px solid var(--color-line);
+    .removeFromGroupButton {
+        top: var(--size-1);
+        right: var(--size-1);
+    }
+
+    .removeFromGroupButton:hover,
+    .participantOptionsButton:hover {
+        background-color: var(--color-background-alt);
+    }
+
+    .profileLink {
+        gap: inherit;
+        text-decoration: none;
+        .outerWrapper {
+            background-image: linear-gradient(
+                to left,
+                var(--color-main),
+                var(--color-secondary),
+                transparent,
+                transparent
+            );
+            background-size: 300%;
+            background-position: bottom left;
+            border-radius: var(--radius-total);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3px;
+            transition: all 500ms ease-in-out;
+
+            .innerWrapper {
+                padding: inherit;
+                border-radius: inherit;
                 background-color: var(--color-background);
-                border-radius: var(--radius-md);
-                gap: var(--size-2);
+                display: inherit;
+                align-items: inherit;
+                justify-content: inherit;
+                position: relative;
 
-                form {
-                    button {
-                        width: 100%;
-                        border-radius: var(--radius-md);
-                        padding: var(--size-2);
-                        white-space: nowrap;
-                        color: var(--color-text-dimmed);
-                        transition: var(--transition-1);
-                        display: flex;
-                        align-items: center;
-                        gap: var(--size-2);
+                .roleIcon {
+                    position: absolute;
+                    bottom: 0;
+                    left: 0;
+                    color: transparent;
+                    font-variation-settings: "FILL" 1;
+                }
 
-                        .icon {
-                            font-size: var(--icon-size-2);
-                        }
-                    }
-
-                    button:hover {
-                        background-color: var(--color-main-transparent);
-                        color: var(--color-text);
-                    }
-
-                    button:focus {
-                        outline: 2px solid var(--color-outline);
-                    }
+                .ppf {
+                    width: 125px;
+                    height: 125px;
+                    border: 1px solid var(--color-line);
                 }
             }
         }
+
+        .name {
+            text-transform: capitalize;
+            font-size: var(--font-size-2);
+        }
+
+        .username {
+            color: var(--color-text-dimmed);
+            font-size: var(--font-size-9);
+        }
     }
 
-    .singleParticipant:hover {
-        background-color: var(--color-background-alt);
+    .joinDate {
+        font-size: var(--font-size-1);
+    }
+}
+
+.participant:hover {
+    .outerWrapper {
+        background-position: bottom right;
+    }
+}
+
+.participantsList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+    gap: var(--size-4);
+}
+
+@media screen and (prefers-color-scheme: dark) {
+    .participant {
+        .removeParticipantForm {
+            .formButton.delete {
+                > * {
+                    color: var(--color-text);
+                }
+            }
+        }
     }
 }

@@ -16,7 +16,14 @@ import conversationsModel from "~/db/conversation.model";
 import participantModel from "~/db/participant.model";
 
 // Packages
-import { Await, NavLink, redirect, useFetcher, data } from "react-router";
+import {
+    Await,
+    NavLink,
+    redirect,
+    useFetcher,
+    data,
+    replace,
+} from "react-router";
 import * as z from "zod";
 
 // Components
@@ -541,7 +548,10 @@ export async function action({ request, params }: Route.ActionArgs) {
 
             await groupsModel.deleteGroup(validation.data.conversationId);
 
-            return redirect("/conversations?m=group-deleted");
+            return replace(
+                `/conversations?message=${"something random goes here".replaceAll(" ", "+")}`,
+            );
+            // return redirect("/conversations?m=group-deleted", {replace:true});
         }
 
         case "leave-group": {
@@ -706,7 +716,15 @@ export default function CurrentConversation({
         );
     }, []);
 
-    if (!conversationPromise || !loggedUser) return;
+    if (!conversationPromise) {
+        console.error("There's no conversation promise.");
+        return;
+    }
+
+    if (!loggedUser) {
+        console.error("There's no logged user.");
+        return;
+    }
 
     return (
         <Suspense

@@ -63,60 +63,6 @@
     }
 
     .wrapper {
-        .owner {
-            border: 1px solid var(--color-line);
-            font-size: var(--font-size-9);
-            column-gap: var(--size-1);
-
-            > * {
-                padding: var(--size-1);
-            }
-
-            .header {
-                grid-area: header;
-                text-transform: capitalize;
-                gap: var(--size-2);
-                border-bottom: 1px solid var(--color-line);
-
-                .icon {
-                    font-size: var(--font-size-4);
-                }
-            }
-
-            .ownerInfo {
-                padding: var(--size-2);
-                display: grid;
-                grid-template-areas:
-                    "ownerPpf ownerName"
-                    "ownerPpf ownerUsername";
-                grid-template-columns: auto minmax(0, 1fr);
-                align-items: center;
-                column-gap: var(--size-1);
-
-                .ownerPpf {
-                    grid-area: ownerPpf;
-                }
-
-                .ownerName,
-                .ownerUsername {
-                    font-weight: var(--font-thickness-3);
-                    text-transform: capitalize;
-                }
-
-                .ownerName {
-                    grid-area: ownerName;
-                    align-self: end;
-                }
-
-                .ownerUsername {
-                    grid-area: ownerUsername;
-                    align-self: start;
-                    font-size: var(--font-size-1);
-                    color: var(--color-text-dimmed);
-                }
-            }
-        }
-
         .groupLayout {
             flex: 1;
             display: grid;
@@ -143,6 +89,11 @@
                 color: var(--color-text-dimmed);
                 font-size: var(--font-size-9);
                 font-weight: var(--font-thickness-3);
+            }
+
+            .participantsDialog {
+                width: 95%;
+                height: 95%;
             }
 
             .participants {
@@ -196,7 +147,8 @@
                 grid-area: buttons;
                 gap: inherit;
 
-                button {
+                .deleteGroupButton,
+                .leaveGroupButton {
                     transition: var(--transition-1);
                     padding: var(--size-1) calc(var(--size-1) * 2);
                     border-radius: var(--radius-md);
@@ -208,7 +160,8 @@
                     }
                 }
 
-                button:hover {
+                .deleteGroupButton:hover,
+                .leaveGroupButton:hover {
                     background-color: var(--color-error-dimmed);
                     border: 1px solid var(--color-error);
 
@@ -217,39 +170,47 @@
                     }
                 }
 
-                button:focus {
-                    outline: 2px solid var(--color-outline);
-                }
-
-                .deleteGroupForm {
-                    gap: var(--size-4);
+                .deleteGroupForm,
+                .leaveGroupForm {
+                    gap: var(--size-2);
 
                     h2 {
-                        grid-area: title;
+                        font-size: var(--font-size-3);
+                        text-decoration: underline;
                     }
 
                     p {
-                        grid-area: para;
                         font-size: var(--font-size-9);
                         font-weight: var(--font-thickness-3);
                         color: var(--color-text-dimmed);
+                        max-width: 300px;
                     }
-                }
 
-                .confirmButton {
-                    padding: var(--size-2) calc(var(--size-2) * 1.5);
-                    border-radius: var(--radius-md);
-                    font-weight: var(--font-thickness-2);
-                    font-size: var(--font-size-9);
-                    border: 1px solid var(--color-line);
-                    background-color: var(--color-error);
-                    border: 2px solid var(--color-error-bright);
+                    .confirmButton {
+                        background-color: blue;
+                        padding: var(--size-2) calc(var(--size-2) * 1.5);
+                        border-radius: var(--radius-md);
+                        font-weight: var(--font-thickness-2);
+                        font-size: var(--font-size-9);
+                        border: 1px solid var(--color-line);
+                        background-color: var(--color-error-bright);
+                        border: 2px solid var(--color-error);
+                        color: var(--color-background);
+                        font-weight: var(--font-thickness-3);
+                        margin-top: var(--size-8);
+                    }
                 }
             }
 
             .dialogBoxWrapper {
                 .leaveGroupButton:hover {
                     color: var(--color-background);
+                }
+            }
+
+            .participantsDialogBox {
+                .participantsDialogTitle {
+                    text-decoration: underline;
                 }
             }
         }
@@ -393,7 +354,7 @@
             }
         }
 
-        .participantsDialog {
+        .participantsDialogBox {
             align-self: stretch;
         }
     }

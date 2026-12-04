@@ -21,6 +21,7 @@ export default function Popover({
     children,
 }: PopoverProps) {
     const id = useId();
+    const anchorName = `--anchor-${id.replace(/^a-zA-Z0-9_-/g, "")}`; // Remove characters that are not letters, numbers or hyphens.
 
     return (
         <div
@@ -35,11 +36,8 @@ export default function Popover({
                 popoverTarget={id}
                 className={anchorButtonClass ?? styles.anchor}
                 style={{
-                    anchorName: `--${id}`,
+                    anchorName,
                 }}
-                // style={{
-                //     anchorName,
-                // }}
             >
                 {buttonContent}
             </button>
@@ -51,11 +49,8 @@ export default function Popover({
                 `}
                 id={id}
                 style={{
-                    positionAnchor: id,
+                    positionAnchor: anchorName,
                 }}
-                // style={{
-                //     positionAnchor: anchorName,
-                // }}
             >
                 {children}
             </div>

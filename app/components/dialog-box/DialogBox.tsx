@@ -5,58 +5,50 @@ import styles from "./DialogBox.module.css";
 
 interface DialogBoxProps {
     dialogBoxClassName?: string;
-    headerText: string;
     openModalButtonTitle: string;
     cancelButtonClassName?: string;
     buttonContent: string | ReactNode;
     buttonClassName?: string;
     children?: ReactNode;
+    dialogClassName?: string;
 }
 
 export default function DialogBox({
     dialogBoxClassName,
-    headerText,
     openModalButtonTitle,
     cancelButtonClassName,
     buttonClassName,
     buttonContent,
     children,
+    dialogClassName,
 }: DialogBoxProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
 
     return (
-        <div
-            className={`
-            ${styles.dialogBox}
-            ${dialogBoxClassName ?? ""}
-            `}
-        >
-            <dialog className={styles.dialog} ref={dialogRef}>
+        <div className={[styles.dialogBox, dialogBoxClassName ?? ""].join(" ")}>
+            <dialog
+                className={[styles.dialog, dialogClassName ?? ""].join(" ")}
+                ref={dialogRef}
+            >
                 <div
-                    className={`
-                    ${styles.contentWrapper}
-                    ${classes.flexColumn}
-                    `}
+                    className={[styles.contentWrapper, classes.flexColumn].join(
+                        " ",
+                    )}
                 >
-                    <div
-                        className={`
-                        ${styles.headerWrapper}
-                        ${classes.flexRowAlignCenterJustifyBetween}
-                        `}
+                    <button
+                        title="Close this modal"
+                        aria-label="Close this modal"
+                        autoFocus
+                        onClick={() => dialogRef.current?.close()}
+                        className={[
+                            cancelButtonClassName ?? "",
+                            classes.flexRowCenter,
+                            classes.outline1,
+                            styles.closeButton,
+                        ].join(" ")}
                     >
-                        <h2 className={styles.header}>{headerText}</h2>
-                        <button
-                            autoFocus
-                            onClick={() => dialogRef.current?.close()}
-                            className={`
-                        ${cancelButtonClassName ?? ""}
-                        ${classes.gridCenter}
-                        ${styles.closeButton}
-                        `}
-                        >
-                            <GoogleIcon icon="close" className={styles.icon} />
-                        </button>
-                    </div>
+                        <GoogleIcon icon="close" className={styles.icon} />
+                    </button>
                     {children}
                 </div>
             </dialog>

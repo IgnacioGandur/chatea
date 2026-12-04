@@ -1,4 +1,4 @@
-import ParticipantsList from "./ParticipantsList";
+import { ParticipantsList } from "./ParticipantsList";
 import type { action as currentConversationAction } from "~/routes/conversations/outlets/current-conversation/CurrentConversation";
 import { useEffect } from "react";
 import type { loader as apiFriendshipsLoader } from "~/routes/api.friendships/route";
@@ -71,12 +71,12 @@ export default function ConversationInfo({
         <img
             src={ppfSrc ?? ""}
             alt={`${isGroup ? "Group" : "User"} avatar`}
-            className={`
-            ${styles.ppf}
-            ${classes.profilePictureRound}
-            ${classes.pictureMedium}
-            ${classes.correctImage}
-            `}
+            className={[
+                styles.ppf,
+                classes.profilePictureRound,
+                classes.pictureMedium,
+                classes.correctImage,
+            ].join(" ")}
         />
     );
 
@@ -167,11 +167,11 @@ export default function ConversationInfo({
                             {loggedUserIsGroupOwner ? (
                                 <DialogBox
                                     dialogBoxClassName={styles.dialogBoxWrapper}
-                                    buttonClassName={`
-                                        ${styles.deleteGroupButton}
-                                        ${classes.flexRowStartCenter}
-                                        `}
-                                    headerText="Are you sure you want to delete this group?"
+                                    buttonClassName={[
+                                        styles.deleteGroupButton,
+                                        classes.flexRowStartCenter,
+                                        classes.outline1,
+                                    ].join(" ")}
                                     openModalButtonTitle="Confirm group deletion"
                                     buttonContent={
                                         <>
@@ -192,10 +192,13 @@ export default function ConversationInfo({
                                         ${classes.flexColumn}
                                         `}
                                     >
+                                        <h2>Delete group?</h2>
                                         <p>
-                                            If you delete this group everything
-                                            inside this conversation would be
-                                            lost.
+                                            If this group has other users,
+                                            ownership is going to be transferred
+                                            to one of them, otherwise, the group
+                                            and the messages in it are going to
+                                            be deleted.
                                         </p>
                                         <button
                                             name="intent"
@@ -213,11 +216,11 @@ export default function ConversationInfo({
                             ) : null}
                             <DialogBox
                                 dialogBoxClassName={styles.dialogBoxWrapper}
-                                buttonClassName={`
-                                ${styles.leaveGroupButton}
-                                ${classes.flexRowStartCenter}
-                                `}
-                                headerText="Are you sure you want to leave this group?"
+                                buttonClassName={[
+                                    styles.leaveGroupButton,
+                                    classes.flexRowStartCenter,
+                                    classes.outline1,
+                                ].join(" ")}
                                 openModalButtonTitle="Confirm leave group"
                                 buttonContent={
                                     <>
@@ -231,15 +234,26 @@ export default function ConversationInfo({
                                     </>
                                 }
                             >
-                                <actionFetcher.Form method="post">
+                                <actionFetcher.Form
+                                    method="post"
+                                    className={[
+                                        styles.leaveGroupForm,
+                                        classes.flexColumn,
+                                    ].join(" ")}
+                                >
+                                    <h2>Leave group?</h2>
+                                    <p>
+                                        Please confirm you want to leave this
+                                        group.
+                                    </p>
                                     <button
                                         type="submit"
                                         name="intent"
                                         value="leave-group"
-                                        className={`
-                                        ${classes.outline1}
-                                        ${styles.leaveGroupButton}
-                                        `}
+                                        className={[
+                                            classes.outline1,
+                                            styles.confirmButton,
+                                        ].join(" ")}
                                     >
                                         Leave group
                                     </button>
@@ -253,22 +267,22 @@ export default function ConversationInfo({
                         ) : null}
                         {countsContainerHtml}
                         <DialogBox
-                            dialogBoxClassName={styles.participantsDialog}
-                            headerText={`${participants.length} Participants in this group`}
+                            dialogClassName={styles.participantsDialog}
+                            dialogBoxClassName={styles.participantsDialogBox}
                             openModalButtonTitle="Show participants list"
                             buttonContent={
                                 <section
-                                    className={`
-                                    ${styles.participants}
-                                    ${classes.flexColumn}
-                                    `}
+                                    className={[
+                                        styles.participants,
+                                        classes.flexColumn,
+                                    ].join(" ")}
                                 >
                                     <h4>Participants</h4>
                                     <div
-                                        className={`
-                                        ${styles.participantsContainer}
-                                        ${classes.flexRowStartCenter}
-                                        `}
+                                        className={[
+                                            styles.participantsContainer,
+                                            classes.flexRowStartCenter,
+                                        ].join(" ")}
                                     >
                                         {visibleParticipants.map((p) => {
                                             const participantPpf =
@@ -278,20 +292,20 @@ export default function ConversationInfo({
                                             return (
                                                 <li
                                                     key={p.userId}
-                                                    className={`
-                                                    ${styles.participant}
-                                                    ${classes.gridCenter}
-                                                    `}
+                                                    className={[
+                                                        styles.participant,
+                                                        classes.gridCenter,
+                                                    ].join(" ")}
                                                 >
                                                     <img
                                                         src={participantPpf}
                                                         alt={`${participantName} avatar`}
-                                                        className={`
-                                                        ${styles.ppf}
-                                                        ${classes.pictureSmall}
-                                                        ${classes.correctImage}
-                                                        ${classes.profilePictureRound}
-                                                        `}
+                                                        className={[
+                                                            styles.ppf,
+                                                            classes.pictureSmall,
+                                                            classes.correctImage,
+                                                            classes.profilePictureRound,
+                                                        ].join(" ")}
                                                     />
                                                 </li>
                                             );
@@ -299,20 +313,20 @@ export default function ConversationInfo({
                                         {participants.length >
                                         visibleParticipants.length ? (
                                             <li
-                                                className={`
-                                                ${styles.participant}
-                                                ${styles.moreParticipants}
-                                                ${classes.gridCenter}
-                                                `}
+                                                className={[
+                                                    styles.participant,
+                                                    styles.moreParticipants,
+                                                    classes.gridCenter,
+                                                ].join(" ")}
                                             >
                                                 <div
-                                                    className={`
-                                                    ${styles.ppf}
-                                                    ${classes.pictureSmall}
-                                                    ${classes.correctImage}
-                                                    ${classes.profilePictureRound}
-                                                    ${classes.gridCenter}
-                                                    `}
+                                                    className={[
+                                                        styles.ppf,
+                                                        classes.pictureSmall,
+                                                        classes.correctImage,
+                                                        classes.profilePictureRound,
+                                                        classes.gridCenter,
+                                                    ].join(" ")}
                                                 >
                                                     <span
                                                         className={styles.count}
@@ -329,6 +343,10 @@ export default function ConversationInfo({
                                 </section>
                             }
                         >
+                            <h3 className={styles.participantsDialogTitle}>
+                                Participants in "{title}" group (
+                                {participants.length}){" "}
+                            </h3>
                             <ParticipantsList participants={participants} />
                         </DialogBox>
                     </div>

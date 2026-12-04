@@ -172,7 +172,7 @@
         }
     }
 
-    --logged-user-message-color: #2bbbd7;
+    --logged-user-message-color: #5aa9e6;
     --logged-user-text-color: #fff;
 
     .message.loggedUserMessage {
