@@ -20,9 +20,11 @@ export default function ConversationsSidebarList({
     filter,
 }: ConversationsSidebarListProps) {
     const fetcher = useFetcher<typeof LoadMoreConversationsLoader>();
+
     const [conversations, setConversations] = useState(
         initialPage.conversations,
     );
+
     const [nextCursor, setNextCursor] = useState(initialPage.nextCursor);
 
     const conversationsContainerRef = useRef<HTMLUListElement>(null);
@@ -31,10 +33,21 @@ export default function ConversationsSidebarList({
     // Append data when it arrives.
     useEffect(() => {
         if (!fetcher.data) return;
+        // setConversations((prev) => [...prev, ...fetcher.data!.conversations]);
+        // setNextCursor(fetcher.data!.nextCursor);
 
-        setConversations((prev) => [...prev, ...fetcher.data!.conversations]);
-        setNextCursor(fetcher.data!.nextCursor);
+        const { conversations: incoming, nextCursor: incomingCursor } =
+            fetcher.data;
+
+        setConversations((prev) => {
+            const seen = new Set(prev.map((c) => c.id));
+            const fresh = incoming.filter((c) => !seen.has(c.id));
+            return fresh.length > 0 ? [...prev, ...fresh] : prev;
+        });
+
+        setNextCursor(incomingCursor);
     }, [fetcher.data]);
+    // -----------------------------
 
     // Fetch more conversations when the sentinel is near sight.
     useEffect(() => {
@@ -64,8 +77,9 @@ export default function ConversationsSidebarList({
 
         return () => observer.disconnect();
     }, [nextCursor, fetcher.state, titleOrUsername, filter]);
+    // --------------------------------------------------------
 
-    const isLoadinMoreConversations = fetcher.state === "loading";
+    const isLoadingMoreConversations = fetcher.state === "loading";
 
     return (
         <ScrollContainer
@@ -79,11 +93,11 @@ export default function ConversationsSidebarList({
                     />
                 );
             })}
-            {isLoadinMoreConversations &&
+            {isLoadingMoreConversations &&
                 Array.from({ length: conversationsPageSize }).map((_, i) => (
                     <ConversationPreviewSkeleton key={i} />
                 ))}
-            {nextCursor !== null && !isLoadinMoreConversations ? (
+            {nextCursor !== null && !isLoadingMoreConversations ? (
                 <div ref={sentinelRef} className={styles.sentinel}></div>
             ) : null}
         </ScrollContainer>

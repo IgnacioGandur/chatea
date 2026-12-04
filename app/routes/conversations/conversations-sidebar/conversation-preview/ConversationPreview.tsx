@@ -6,7 +6,7 @@ import { NavLink } from "react-router";
 import { formatDistanceToNow } from "date-fns";
 import avatar from "/images/avatar.png";
 import useRootData from "~/hooks/useRootData";
-import LoggedUser from "~/components/navbar/logged-user/LoggedUser";
+// import LoggedUser from "~/components/navbar/logged-user/LoggedUser";
 
 interface ConversationPreviewProps {
     conversation: GetUserConversations;
