@@ -6,9 +6,6 @@
         overflow: hidden;
         border: none;
         outline: none;
-
-        .previewImage {
-        }
     }
 
     .previewButton:hover,
@@ -37,6 +34,11 @@
     }
 
     .openedImageViewer {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+
         .dialogContent {
             position: relative;
 
@@ -64,5 +66,33 @@
 
     .openedImageViewer::backdrop {
         backdrop-filter: blur(9px);
+    }
+}
+
+@media screen and (max-width: 1024px) {
+    .imageAttachmentViewer {
+        .openedImageViewer {
+            width: 50%;
+
+            .dialogContent {
+                .fullSizeImage {
+                    height: initial;
+                }
+            }
+        }
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .imageAttachmentViewer {
+        .openedImageViewer {
+            width: 90%;
+
+            .dialogContent {
+                .fullSizeImage {
+                    height: initial;
+                }
+            }
+        }
     }
 }

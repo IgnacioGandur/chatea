@@ -89,10 +89,7 @@ export default function ImageAttachmentViewer({
             <dialog
                 onClose={closeDialog}
                 ref={openImageDialogRef}
-                className={`
-                    ${styles.openedImageViewer}
-                    ${classes.positionAbsoluteCenterWithTransform}
-                `}
+                className={styles.openedImageViewer}
             >
                 <div className={styles.dialogContent}>
                     <img

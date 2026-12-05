@@ -158,7 +158,6 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 }
 
 const validIntents = [
-    "send-message",
     "leave-group",
     "edit-group",
     "delete-group",
@@ -220,91 +219,6 @@ export async function action({ request, params }: Route.ActionArgs) {
     }
 
     switch (values.intent) {
-        // // TODO: Remove this switch case because messages are being sent through the api endpoint: '/api/conversations/id/messages'.
-        // case "send-message": {
-        //     const file = formData.get("file") as File;
-        //     const { message } = values;
-        //
-        //     const hasFile = file && file.size > 0 && file.name !== "";
-        //
-        //     const validateMessage = validateMessageInConversation({
-        //         message,
-        //     });
-        //
-        //     if (!validateMessage.success) {
-        //         return {
-        //             success: false,
-        //             message: "Error while sending your message.",
-        //             errors: validateMessage.error.issues,
-        //         };
-        //     }
-        //
-        //     if (hasFile) {
-        //         const attachmentValidation =
-        //             await validateMessageAttachment(file);
-        //
-        //         if (!attachmentValidation.success) {
-        //             return {
-        //                 success: false,
-        //                 message: "Unable to send attachment.",
-        //                 errors: attachmentValidation.error.issues,
-        //             };
-        //         }
-        //
-        //         try {
-        //             const {
-        //                 data: {
-        //                     file: { filename },
-        //                 },
-        //             } = attachmentValidation;
-        //
-        //             const {
-        //                 data: { conversationId: cId, loggedUserId: uId },
-        //             } = validateConversation;
-        //
-        //             const supabaseFilename = `${cId}/${uId}-${Date.now()}-${filename}`;
-        //
-        //             const attachmentUrl = await uploadConversationAttachment(
-        //                 "conversation_attachments",
-        //                 supabaseFilename,
-        //                 file,
-        //             );
-        //
-        //             await messageModel.createWithAttachment(
-        //                 validateConversation.data.conversationId,
-        //                 validateMessage.data.message,
-        //                 validateConversation.data.loggedUserId,
-        //                 filename,
-        //                 attachmentUrl,
-        //                 file.type,
-        //             );
-        //
-        //             return {
-        //                 success: true,
-        //             };
-        //         } catch (error: any) {
-        //             console.error(
-        //                 "Supabase error. File upload failed: ",
-        //                 error,
-        //             );
-        //             return {
-        //                 success: false,
-        //                 message: "We were unable to send your attachment.",
-        //             };
-        //         }
-        //     }
-        //
-        //     await messagesModel.create(
-        //         conversationId,
-        //         values.message,
-        //         loggedUserId,
-        //     );
-        //
-        //     return {
-        //         success: true,
-        //     };
-        // }
-
         case "edit-group": {
             const { profilePictureUrl, title, description } = values;
 
@@ -679,10 +593,8 @@ export default function CurrentConversation({
     }, [sendMessageFetcher.data]);
     // ==============================================================
 
-    // FIX: Use the 'getValidationErrors' util for validation errors.
-
     // If the message fails due to validation reasons, show the errors this
-    // way since I'm not using react router's fetcher.
+    // way since I'm not using react router's fetcher to send messages.
     const [sendMessageValidationErrors, setSendMessageValidationErrors] =
         useState<ValidationErrorsType | null>(null);
 
@@ -771,8 +683,6 @@ export default function CurrentConversation({
                         ? conversation.title
                         : userBName;
 
-                    // TODO: Write the style for 'infoVisible' class.
-                    // TODO: Handle validation errors.
                     return (
                         <section
                             className={`
