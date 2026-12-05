@@ -14,6 +14,7 @@ import FilteringSection from "~/components/filtering-section/FilteringSection";
 import FriendsList from "./FriendsList";
 import FilteringClear from "~/components/filtering-clear/FilteringClear";
 import { getValidationErrors } from "~/utils/getValidationErrors";
+import LoaderErrorElement from "~/components/loader-error-element/LoaderErrorElement";
 
 export async function loader({ request }: Route.LoaderArgs) {
     const params = new URL(request.url).searchParams;
@@ -154,7 +155,15 @@ export default function Friends({ loaderData }: Route.ComponentProps) {
                     />
                 }
             >
-                <Await resolve={friendshipsPagePromise}>
+                <Await
+                    resolve={friendshipsPagePromise}
+                    errorElement={
+                        <LoaderErrorElement
+                            icon="bomb"
+                            title="We were not able to get your friends"
+                        />
+                    }
+                >
                     {({ friendships, nextCursor }) => {
                         return friendships.length === 0 ? (
                             <EmptySection

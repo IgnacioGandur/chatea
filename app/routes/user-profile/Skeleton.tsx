@@ -1,6 +1,6 @@
 import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import type { Stat } from "./UserProfile.tsx";
-import logo from "~/../public/images/icon_light.svg";
+import logo from "/images/icon_light.svg";
 import classes from "~/css/classes.module.css";
 import styles from "./UserProfile.module.css";
 

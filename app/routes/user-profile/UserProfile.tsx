@@ -4,7 +4,7 @@ import type { MaterialSymbol } from "material-symbols";
 import Popover from "~/components/popover/Popover";
 import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import UserProfileErrorElement from "./UserProfileErrorElement";
-import logo from "~/../public/images/icon_light.svg";
+import logo from "/images/icon_light.svg";
 import { getLoggedUserId } from "~/utils/getLoggedUserId";
 import classes from "~/css/classes.module.css";
 import { format } from "date-fns";
@@ -376,50 +376,56 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                                     ${classes.flexRow}
                                     `}
                                 >
-                                    <Popover
-                                        anchorButtonTitle="Send a message to this user"
-                                        anchorButtonAriaLabel="Message this user"
-                                        anchorButtonClass={`
+                                    {isLoggedUserProfile ? null : (
+                                        <Popover
+                                            anchorButtonTitle="Send a message to this user"
+                                            anchorButtonAriaLabel="Message this user"
+                                            anchorButtonClass={`
                                         ${styles.sendMessageButton}
                                         ${classes.flexRowStartCenter}
                                         `}
-                                        buttonContent={
-                                            <>
-                                                <GoogleIcon
-                                                    className={styles.icon}
-                                                    icon="comic_bubble"
-                                                />
-                                                <div
-                                                    className={styles.separator}
-                                                ></div>
-                                                <span className={styles.text}>
-                                                    Send mesage
-                                                </span>
-                                            </>
-                                        }
-                                    >
-                                        <SendMessageForm
-                                            isSubmitting={isSendingMessage}
-                                            altFetcher={fetcher}
+                                            buttonContent={
+                                                <>
+                                                    <GoogleIcon
+                                                        className={styles.icon}
+                                                        icon="comic_bubble"
+                                                    />
+                                                    <div
+                                                        className={
+                                                            styles.separator
+                                                        }
+                                                    ></div>
+                                                    <span
+                                                        className={styles.text}
+                                                    >
+                                                        Send mesage
+                                                    </span>
+                                                </>
+                                            }
                                         >
-                                            {validationErrors && (
-                                                <ValidationErrors
-                                                    title={
-                                                        validationErrors.message
-                                                    }
-                                                    errors={
-                                                        validationErrors.errors
-                                                    }
-                                                    roundBorders
+                                            <SendMessageForm
+                                                isSubmitting={isSendingMessage}
+                                                altFetcher={fetcher}
+                                            >
+                                                {validationErrors && (
+                                                    <ValidationErrors
+                                                        title={
+                                                            validationErrors.message
+                                                        }
+                                                        errors={
+                                                            validationErrors.errors
+                                                        }
+                                                        roundBorders
+                                                    />
+                                                )}
+                                                <input
+                                                    type="hidden"
+                                                    name="intent"
+                                                    value="send-message"
                                                 />
-                                            )}
-                                            <input
-                                                type="hidden"
-                                                name="intent"
-                                                value="send-message"
-                                            />
-                                        </SendMessageForm>
-                                    </Popover>
+                                            </SendMessageForm>
+                                        </Popover>
+                                    )}
                                     <fetcher.Form
                                         method="post"
                                         className={styles.friendshipForm}

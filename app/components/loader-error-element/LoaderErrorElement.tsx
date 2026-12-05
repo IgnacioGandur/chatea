@@ -42,7 +42,7 @@ export default function LoaderErrorElement({
             <GoogleIcon
                 icon={isRetrying ? "autorenew" : icon}
                 className={`
-                ${styles.icon}
+                ${styles.mainIcon}
                 ${isRetrying ? classes.spinIcon : ""}
                 ${classes.iconWithGradientColors}
                 `}

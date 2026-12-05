@@ -51,13 +51,15 @@ export async function loader({ request }: Route.LoaderArgs) {
 
     const groupsCountPromise = groupsModel.getGroupsCount();
 
+    const groupsPagePromise = filter
+        ? groupsModel.getGroupsPage(undefined, title, filter, uId)
+        : groupsModel.getGroupsPage(undefined, title);
+
     return {
         title,
         filter,
         groupsCountPromise,
-        groupsPagePromise: filter
-            ? groupsModel.getGroupsPage(undefined, title, filter, uId)
-            : groupsModel.getGroupsPage(undefined, title),
+        groupsPagePromise,
     };
 }
 

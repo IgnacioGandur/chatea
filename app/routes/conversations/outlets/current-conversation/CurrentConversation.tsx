@@ -679,7 +679,7 @@ export default function CurrentConversation({
     }, [sendMessageFetcher.data]);
     // ==============================================================
 
-    // TODO: Use the 'getValidationErrors' util for validation errors.
+    // FIX: Use the 'getValidationErrors' util for validation errors.
 
     // If the message fails due to validation reasons, show the errors this
     // way since I'm not using react router's fetcher.

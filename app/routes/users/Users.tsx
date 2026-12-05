@@ -45,12 +45,14 @@ export async function loader({ request }: Route.LoaderArgs) {
 
     const usersCountPromise = userModel.getUsersCount();
 
+    const usersPromise = userModel.getUsersPage(username, filter, undefined);
+
     return {
         username,
         filter,
-        usersPromise: userModel.getUsersPage(username, filter, undefined),
         friendshipsPromise,
         usersCountPromise,
+        usersPromise,
     };
 }
 

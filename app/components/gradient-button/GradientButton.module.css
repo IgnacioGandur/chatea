@@ -52,3 +52,11 @@
         opacity: 1;
     }
 }
+
+@media screen and (prefers-color-scheme: light) {
+    .buttonWrapper {
+        .button:hover {
+            color: var(--color-background);
+        }
+    }
+}
