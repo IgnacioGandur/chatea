@@ -9,6 +9,7 @@ import { useFetcher } from "react-router";
 import type { GroupConversation } from "~/db/groups.types";
 import classes from "~/css/classes.module.css";
 import styles from "./Groups.module.css";
+import SafeImage from "~/components/safe-image/SafeImage";
 
 interface SingleGroupProps {
     group: GroupConversation;
@@ -184,9 +185,9 @@ export default function SingleGroup({
                   : loggedUserIsGroupParticipant
                     ? leaveGroupButtonHtml
                     : joinGroupButtonHtml}
-            <img
-                src={group.profilePicture ?? undefined}
-                alt={group.title ?? "Group profile"}
+            <SafeImage
+                src={group.profilePicture}
+                alt={group.title ?? "Group avatar"}
                 className={[
                     styles.ppf,
                     classes.profilePictureRound,
@@ -226,14 +227,14 @@ export default function SingleGroup({
                                 key={participant.userId}
                                 className={styles.participant}
                             >
-                                <img
+                                <SafeImage
+                                    src={participant.user.profilePictureUrl}
+                                    alt={name}
                                     className={[
                                         styles.participantPpf,
                                         classes.profilePictureRound,
                                         classes.pictureSmall,
                                     ].join(" ")}
-                                    src={participant.user.profilePictureUrl}
-                                    alt={name}
                                 />
                             </li>
                         );
@@ -264,7 +265,7 @@ export default function SingleGroup({
                     <span className={styles.text}>Group Owner</span>
                 </div>
                 <div className={styles.ownerInfo}>
-                    <img
+                    <SafeImage
                         src={groupOwner.profilePictureUrl}
                         alt={groupOwnerName}
                         className={[

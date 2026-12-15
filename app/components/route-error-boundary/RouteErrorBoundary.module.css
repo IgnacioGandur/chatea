@@ -21,3 +21,11 @@
         margin-top: var(--size-6);
     }
 }
+
+@media screen and (max-width: 768px) {
+    .routeErrorBoundary {
+        .title {
+            font-size: var(--font-size-6);
+        }
+    }
+}

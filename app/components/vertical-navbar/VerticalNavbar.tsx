@@ -13,6 +13,7 @@ import {
     type TargetAndTransition,
 } from "motion/react";
 import { getLinks } from "~/utils/getNavLinks";
+import SafeImage from "../safe-image/SafeImage";
 
 export default function VerticalNavbar() {
     const data = useRootData();
@@ -40,13 +41,10 @@ export default function VerticalNavbar() {
     );
 
     const ppfHtml = (
-        <img
+        <SafeImage
             src={user?.profilePictureUrl}
             alt={name}
-            className={`
-            ${styles.ppf}
-            ${classes.correctImage}
-            `}
+            className={[styles.ppf, classes.correctImage].join(" ")}
         />
     );
 

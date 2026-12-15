@@ -3,6 +3,7 @@ import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import styles from "./ImageAttachmentViewer.module.css";
 import classes from "~/css/classes.module.css";
 import { useEffect, useRef, useState } from "react";
+import SafeImage from "~/components/safe-image/SafeImage";
 
 interface ImageAttachmentViewerProps {
     className?: string;
@@ -60,16 +61,12 @@ export default function ImageAttachmentViewer({
                     ${styles.previewButton}
                 `}
             >
-                <img
-                    onError={(e) => {
-                        e.currentTarget.onerror = null;
-                        e.currentTarget.src = brokenImage;
-                    }}
-                    className={`
-                    ${imageClassName ?? ""}
-                    ${styles.previewImage}
-                    ${classes.correctImage}
-                `}
+                <SafeImage
+                    className={[
+                        imageClassName ?? "",
+                        styles.previewImage,
+                        classes.correctImage,
+                    ].join(" ")}
                     src={src}
                     alt={alt}
                 />
@@ -97,13 +94,13 @@ export default function ImageAttachmentViewer({
                 className={styles.openedImageViewer}
             >
                 <div className={styles.dialogContent}>
-                    <img
-                        className={`
-                            ${styles.fullSizeImage}
-                            ${classes.correctImage}
-                        `}
+                    <SafeImage
                         src={src}
                         alt={alt}
+                        className={[
+                            styles.fullSizeImage,
+                            classes.correctImage,
+                        ].join(" ")}
                     />
                     <p className={styles.filename}>Filename: {alt}</p>
                     <button

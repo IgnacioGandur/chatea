@@ -4,6 +4,7 @@ import type { UsersPage } from "~/db/user.types";
 import { Link } from "react-router";
 import styles from "./UserProfilePreview.module.css";
 import useRootData from "~/hooks/useRootData";
+import SafeImage from "../safe-image/SafeImage";
 
 interface UserProfilePreviewProps {
     user: UsersPage["users"][number];
@@ -36,14 +37,14 @@ export default function UserProfilePreview({
                     ${classes.flexRowCenter}
                     `}
                 >
-                    <img
+                    <SafeImage
                         src={user.profilePictureUrl}
                         alt={name}
-                        className={`
-                        ${styles.ppf}
-                        ${classes.profilePictureRound}
-                        ${classes.correctImage}
-                        `}
+                        className={[
+                            styles.ppf,
+                            classes.profilePictureRound,
+                            classes.correctImage,
+                        ].join(" ")}
                     />
                 </div>
                 <h3

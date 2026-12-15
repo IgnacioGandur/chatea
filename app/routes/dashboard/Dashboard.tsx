@@ -20,6 +20,7 @@ import { validateProfilePictureUpload } from "~/validators/validateProfilePictur
 import validatePasswordUpdate from "~/validators/validatePasswordUpdate";
 import bcrypt from "bcryptjs";
 import { Skeleton } from "./Skeleton";
+import SafeImage from "~/components/safe-image/SafeImage";
 
 export async function loader({ request }: Route.LoaderArgs) {
     const { loggedUserId } = await getLoggedUserId(request);
@@ -408,14 +409,14 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                                                 ></div>
                                             ) : (
                                                 <>
-                                                    <img
-                                                        className={`
-                                                        ${classes.profilePictureRound}
-                                                        ${classes.pictureGiant}
-                                                        ${styles.ppf}
-                                                        `}
+                                                    <SafeImage
                                                         src={profilePictureUrl}
                                                         alt={name}
+                                                        className={[
+                                                            classes.profilePictureRound,
+                                                            classes.pictureGiant,
+                                                            styles.ppf,
+                                                        ].join(" ")}
                                                     />
                                                     <UpdatePpfPopover
                                                         title="Update your profile picture by uploading an image file"

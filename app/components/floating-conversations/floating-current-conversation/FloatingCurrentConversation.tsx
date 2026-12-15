@@ -14,6 +14,7 @@ import MessagesList from "./MessagesList";
 import type { MessageWithAttachmentsAndSenderOmitPassword } from "~/db/message.types";
 import deduplicateMessages from "./deduplicateMessages";
 import useRootData from "~/hooks/useRootData";
+import SafeImage from "~/components/safe-image/SafeImage";
 
 interface FloatingCurrentConversationProps {
     className?: string;
@@ -146,15 +147,15 @@ export default function FloatingCurrentConversation({
                     ${classes.flexRowStartCenter}
                     `}
                 >
-                    <img
-                        src={ppf || ""}
-                        alt={title || ""}
-                        className={`
-                        ${styles.ppf}
-                        ${classes.profilePictureRound}
-                        ${classes.correctImage}
-                        ${classes.pictureSmall}
-                        `}
+                    <SafeImage
+                        src={ppf ?? ""}
+                        alt={title ?? "Conversation avatar"}
+                        className={[
+                            styles.ppf,
+                            classes.profilePictureRound,
+                            classes.correctImage,
+                            classes.pictureSmall,
+                        ].join(" ")}
                     />
                     <h2
                         className={`

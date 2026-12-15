@@ -61,9 +61,10 @@ export function RouteErrorBoundary({ error, title }: RouteErrorBoundaryProps) {
 
     return (
         <main
-            className={[styles.errorBoundary, classes.flexColumnCenter].join(
-                " ",
-            )}
+            className={[
+                styles.routeErrorBoundary,
+                classes.flexColumnCenter,
+            ].join(" ")}
         >
             {headTagsHtml}
             <GoogleIcon

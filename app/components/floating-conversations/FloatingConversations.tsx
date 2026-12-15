@@ -47,11 +47,11 @@ export default function FloatingConversations() {
                     : "/conversations"
             }
             title="Go to conversations"
-            className={`
-            ${styles.miniButton}
-            ${classes.gridCenter}
-            ${classes.outline1}
-            `}
+            className={[
+                styles.miniButton,
+                classes.gridCenter,
+                classes.outline1,
+            ].join(" ")}
         >
             <GoogleIcon icon="expand_content" className={styles.icon} />
         </NavLink>
@@ -64,12 +64,12 @@ export default function FloatingConversations() {
                 handleState("closed");
                 setConversationId(null);
             }}
-            className={`
-            ${styles.miniButton}
-            ${classes.gridCenter}
-            ${classes.miniButton}
-            ${classes.outline1}
-            `}
+            className={[
+                styles.miniButton,
+                classes.gridCenter,
+                classes.miniButton,
+                classes.outline1,
+            ].join(" ")}
         >
             <GoogleIcon icon="keyboard_arrow_down" className={styles.icon} />
         </button>
@@ -82,12 +82,12 @@ export default function FloatingConversations() {
                 handleState("conversationsList");
                 setConversationId(null);
             }}
-            className={`
-            ${styles.miniButton}
-            ${classes.gridCenter}
-            ${classes.miniButton}
-            ${classes.outline1}
-            `}
+            className={[
+                styles.miniButton,
+                classes.gridCenter,
+                classes.miniButton,
+                classes.outline1,
+            ].join(" ")}
         >
             <GoogleIcon icon="chevron_backward" className={styles.icon} />
         </button>

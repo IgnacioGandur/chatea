@@ -1,6 +1,7 @@
 import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import classes from "~/css/classes.module.css";
 import styles from "./FloatingConversationsList.module.css";
+import SafeImage from "~/components/safe-image/SafeImage";
 
 interface ConversationPreviewProps {
     isGroup: boolean;
@@ -34,15 +35,15 @@ export default function ConversationPreview({
                 ${classes.gridCenter}
                 `}
             >
-                <img
+                <SafeImage
                     src={profilePictureUrl}
                     alt={name}
-                    className={`
-                    ${styles.ppf}
-                    ${classes.correctImage}
-                    ${classes.profilePictureRound}
-                    ${classes.pictureMedium}
-                    `}
+                    className={[
+                        styles.ppf,
+                        classes.correctImage,
+                        classes.profilePictureRound,
+                        classes.pictureMedium,
+                    ].join(" ")}
                 />
                 {isGroup ? (
                     <GoogleIcon

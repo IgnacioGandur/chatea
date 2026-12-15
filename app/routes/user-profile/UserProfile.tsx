@@ -1,3 +1,4 @@
+import SafeImage from "~/components/safe-image/SafeImage";
 import { RouteErrorBoundary } from "~/components/route-error-boundary/RouteErrorBoundary";
 import * as z from "zod";
 import type { MaterialSymbol } from "material-symbols";
@@ -342,15 +343,15 @@ export default function UserProfile({ loaderData }: Route.ComponentProps) {
                                     alt="Website logo"
                                 />
                                 <h2 className={styles.title}>Chateá!</h2>
-                                <img
+                                <SafeImage
                                     src={user.profilePictureUrl}
                                     alt={name}
-                                    className={`
-                                    ${styles.ppf}
-                                    ${classes.correctImage}
-                                    ${classes.profilePictureRound}
-                                    ${classes.pictureBig}
-                                    `}
+                                    className={[
+                                        styles.ppf,
+                                        classes.correctImage,
+                                        classes.profilePictureRound,
+                                        classes.pictureBig,
+                                    ].join(" ")}
                                 />
                             </div>
                             <div

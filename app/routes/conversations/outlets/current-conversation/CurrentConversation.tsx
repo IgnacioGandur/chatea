@@ -8,7 +8,6 @@ import classes from "~/css/classes.module.css";
 import avatar from "/images/avatar.png";
 
 // Db
-// import messagesModel from "~/db/message.model";
 import conversationsModel from "~/db/conversation.model";
 import participantModel from "~/db/participant.model";
 
@@ -42,8 +41,6 @@ import { validateGroupParticipantRoleUpdate } from "~/validators/validateGroupPa
 import { deleteFolderFromSupabaseBucket } from "~/supabase/deleteBucketFolder";
 import { supabaseAdmin } from "~/supabase/supabase.server";
 import { validateConversationById } from "~/validators/validateConversationById";
-// import { validateMessageAttachment } from "~/validators/validateMessageAttachment";
-// import { uploadConversationAttachment } from "~/supabase/uploadConversationAttachment";
 import messageModel from "~/db/message.model";
 import { validateGroupMessageDeletion } from "~/validators/validateGroupMessageDeletion";
 import { validateOwnMessageDeletion } from "~/validators/validateOwnMessageDeletion";
@@ -62,7 +59,6 @@ import { checkIfUrlPointsToImage } from "~/validators/custom-validators/checkIfU
 import { imageFileSchema } from "~/validators/custom-validators/imageFileSchema";
 import { emptyToUndefined } from "./emptyToUndefined";
 import { uploadGroupConversationAvatar } from "~/supabase/uploadGroupConversationAvatar";
-// import { uploadGroupConversationAvatar } from "~/supabase/uploadGroupConversationAvatar";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
     const { loggedUserId } = await getLoggedUserId(request);

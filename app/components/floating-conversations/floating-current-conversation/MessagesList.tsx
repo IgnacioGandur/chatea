@@ -1,4 +1,3 @@
-import brokenImage from "/images/broken-image.png";
 import MessageReadTick from "~/routes/conversations/outlets/current-conversation/conversation-messages/MessageReadTick";
 import type { loader as LoadMoreMessages } from "~/routes/api.conversations.$id.messages/route";
 import LoadMoreMessagesButton from "./LoadMoreMessagesButton";
@@ -13,6 +12,7 @@ import { useFetcher, NavLink } from "react-router";
 import type { StateMessage } from "~/routes/conversations/outlets/current-conversation/conversation-messages/ConversationMessages";
 import useRootData from "~/hooks/useRootData";
 import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
+import SafeImage from "~/components/safe-image/SafeImage";
 
 interface MessagesListProps {
     conversationId: number;
@@ -159,15 +159,11 @@ export default function MessagesList({
                             {!m.deleted &&
                             hasAttachment &&
                             attachment.fileType.includes("image") ? (
-                                <img
-                                    onError={(e) => {
-                                        e.currentTarget.onerror = null;
-                                        e.currentTarget.src = brokenImage;
-                                    }}
-                                    className={`
-                                    ${styles.attachment}
-                                    ${classes.correctImage}
-                                    `}
+                                <SafeImage
+                                    className={[
+                                        styles.attachment,
+                                        classes.correctImage,
+                                    ].join(" ")}
                                     src={attachment.fileUrl}
                                     alt={attachment.fileName}
                                 />

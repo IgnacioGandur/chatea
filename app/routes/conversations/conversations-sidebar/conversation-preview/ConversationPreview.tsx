@@ -6,6 +6,7 @@ import { NavLink } from "react-router";
 import { formatDistanceToNow } from "date-fns";
 import avatar from "/images/avatar.png";
 import useRootData from "~/hooks/useRootData";
+import SafeImage from "~/components/safe-image/SafeImage";
 // import LoggedUser from "~/components/navbar/logged-user/LoggedUser";
 
 interface ConversationPreviewProps {
@@ -57,15 +58,15 @@ export default function ConversationPreview({
                 }}
             >
                 <div className={styles.ppfWrapper}>
-                    <img
+                    <SafeImage
                         src={ppf ?? avatar}
-                        alt={title ?? "Avatar"}
-                        className={`
-                        ${styles.ppf}
-                        ${classes.profilePictureRound}
-                        ${classes.correctImage}
-                        ${classes.pictureMedium}
-                        `}
+                        alt={title ?? "Conversation avatar"}
+                        className={[
+                            styles.ppf,
+                            classes.profilePictureRound,
+                            classes.correctImage,
+                            classes.pictureMedium,
+                        ].join(" ")}
                     />
                     {isGroup && (
                         <GoogleIcon
