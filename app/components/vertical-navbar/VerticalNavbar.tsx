@@ -216,9 +216,9 @@ export default function VerticalNavbar() {
                     animate={motionAnimate}
                     exit={motionExit}
                     className={`
-                    ${styles.navbar}
                     ${classes.flexColumnStartCenter}
                     ${styles.closed}
+                    ${styles.navbar}
                     `}
                 >
                     {user ? <Notifications /> : logoHtml}

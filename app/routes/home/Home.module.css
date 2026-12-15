@@ -41,7 +41,6 @@
 
         .blobWrapper {
             flex: inherit;
-            width: clamp(200px, 100%, 425px);
             width: 400px;
 
             .blob {
@@ -169,7 +168,15 @@
         }
 
         .logoContainer {
-            flex: 2;
+            flex: 5;
+
+            .blobWrapper {
+                .blob {
+                    .iconInsideBlob {
+                        width: 30%;
+                    }
+                }
+            }
         }
 
         .paragraph {

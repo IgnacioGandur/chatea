@@ -229,7 +229,8 @@
 }
 
 @media screen and (max-width: 480px) {
-    .navbar {
+    .navbar.closed,
+    .navbar.opened {
         display: none;
     }
 }
