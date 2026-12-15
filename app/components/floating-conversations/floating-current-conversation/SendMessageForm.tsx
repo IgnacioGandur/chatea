@@ -2,9 +2,10 @@ import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import classes from "~/css/classes.module.css";
 import styles from "./FloatingCurrentConversation.module.css";
 import { useEffect, useRef } from "react";
-import type { SendMessageApiActionResponse } from "~/routes/api.conversations.$id.messages/route";
 import { useFetcher } from "react-router";
 import type { MessageWithAttachmentsAndSenderOmitPassword } from "~/db/message.types";
+import { getValidationErrors } from "~/utils/getValidationErrors";
+import ValidationErrors from "~/components/validation-errors/ValidationErrors";
 
 interface SendMessageFormProps {
     onMessageSent: (
@@ -19,7 +20,7 @@ export default function SendMessageForm({
 }: SendMessageFormProps) {
     const messageInputRef = useRef<HTMLInputElement | null>(null);
 
-    const fetcher = useFetcher<SendMessageApiActionResponse>({
+    const fetcher = useFetcher({
         key: "floating:send-message",
     });
 
@@ -46,29 +47,17 @@ export default function SendMessageForm({
     }, [fetcher.data]);
     // =================================================================
 
+    const validationErrors = getValidationErrors(fetcher.data);
+
     return (
         <div className={styles.sendMessageFormWrapper}>
-            {fetcher.data?.success === false ? (
-                <div
-                    className={`
-                        ${styles.validationErrors}
-                        ${classes.flexColumn}
-                    `}
-                >
-                    <h3 className={styles.headerTitle}>
-                        {fetcher.data.message}
-                    </h3>
-                    <ul className={styles.errors}>
-                        {fetcher.data.errors.map((e, i) => {
-                            return (
-                                <li key={i} className={styles.error}>
-                                    {e.message}
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </div>
-            ) : null}
+            {validationErrors && (
+                <ValidationErrors
+                    className={styles.validationErrors}
+                    errors={validationErrors.errors}
+                    title={validationErrors.message}
+                />
+            )}
             <fetcher.Form
                 method="post"
                 onSubmit={sendMessage}
@@ -86,6 +75,7 @@ export default function SendMessageForm({
                     type="text"
                     name="message"
                     placeholder="Write your message..."
+                    required
                 />
                 <button
                     className={`

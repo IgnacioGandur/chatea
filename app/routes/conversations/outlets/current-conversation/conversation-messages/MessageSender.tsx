@@ -2,6 +2,7 @@ import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import type { MaterialSymbol } from "material-symbols";
 import classes from "~/css/classes.module.css";
 import styles from "./ConversationMessages.module.css";
+import { NavLink } from "react-router";
 
 interface MessageSenderProps {
     profilePictureUrl: string;
@@ -9,6 +10,7 @@ interface MessageSenderProps {
     roleIcon: MaterialSymbol;
     showRoleIconInSender: boolean;
     role: string;
+    username: string;
 }
 
 export default function MessageSender({
@@ -17,9 +19,13 @@ export default function MessageSender({
     role,
     showRoleIconInSender,
     roleIcon,
+    username,
 }: MessageSenderProps) {
     return (
-        <div
+        <NavLink
+            title="Go to this user's profile"
+            aria-label="Go to this user's profile"
+            to={`/users/${username}`}
             className={`
             ${styles.sender}
             ${classes.flexRowStartCenter}
@@ -52,6 +58,6 @@ export default function MessageSender({
                     />
                 ) : null}
             </div>
-        </div>
+        </NavLink>
     );
 }

@@ -1,3 +1,4 @@
+import brokenImage from "/images/broken-image.png";
 import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
 import styles from "./ImageAttachmentViewer.module.css";
 import classes from "~/css/classes.module.css";
@@ -60,6 +61,10 @@ export default function ImageAttachmentViewer({
                 `}
             >
                 <img
+                    onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = brokenImage;
+                    }}
                     className={`
                     ${imageClassName ?? ""}
                     ${styles.previewImage}

@@ -233,6 +233,7 @@ export function ParticipantsList({ participants }: ParticipantsListProps) {
             {[owner, ...admins, ...regularParticipants].map((p) => {
                 return (
                     <SingleParticipant
+                        key={p.userId}
                         loggedUserAsParticipant={loggedUserAsParticipant}
                         participant={p}
                     />

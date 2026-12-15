@@ -238,6 +238,7 @@ export default function ConversationMessages({
                     const showAttachment = hasAttachments && !m.deleted;
 
                     // Sender values
+                    const senderUsername = m.sender.username;
                     const senderProfilePicture = m.sender.profilePictureUrl;
                     const loggedUserIsSender = m.senderId === user?.id;
                     const senderName = loggedUserIsSender
@@ -398,6 +399,7 @@ export default function ConversationMessages({
                             </div>
                             {showSender && (
                                 <MessageSender
+                                    username={senderUsername}
                                     profilePictureUrl={senderProfilePicture}
                                     name={senderName}
                                     roleIcon={roleIcon}

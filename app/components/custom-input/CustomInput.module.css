@@ -45,6 +45,31 @@
             padding: var(--size-2);
         }
 
+        .input.file {
+            padding: var(--size-1);
+        }
+
+        .deselectFileButton {
+            border: 1px solid var(--color-line);
+            border-radius: var(--radius-total);
+            padding: var(--size-1);
+        }
+
+        .deselectFileButton:hover {
+            .icon {
+                color: var(--color-error-bright);
+            }
+        }
+
+        .input.file::file-selector-button {
+            background-color: var(--color-background);
+            color: var(--color-text);
+            border: 1px solid var(--color-line);
+            border-radius: var(--radius-md);
+            padding: var(--size-1);
+            font-family: var(--font-main);
+        }
+
         .togglePasswordVisibility {
             display: flex;
             align-items: center;

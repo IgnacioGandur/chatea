@@ -7,8 +7,8 @@ import type {
     getUserConversationsPageInclude,
 } from "./conversation.includes";
 
-export type GetCurrentConversation = Awaited<
-    ReturnType<typeof conversationModel.getCurrentConversation>
+export type GetCurrentConversation = NonNullable<
+    Awaited<ReturnType<typeof conversationModel.getCurrentConversation>>
 >;
 
 export type UserConversationsPage = {

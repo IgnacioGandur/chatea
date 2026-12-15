@@ -65,14 +65,11 @@ export async function action({ request }: ActionFunctionArgs) {
 
     session.set("userId", String(user.id));
 
-    return redirect(
-        `/dashboard?welcome=${encodeURIComponent("Welcome aboard " + user.username + "!")}`,
-        {
-            headers: {
-                "Set-Cookie": await commitSession(session),
-            },
+    return redirect(`/dashboard`, {
+        headers: {
+            "Set-Cookie": await commitSession(session),
         },
-    );
+    });
 }
 
 export default function Register() {

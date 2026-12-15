@@ -1,4 +1,3 @@
-import { ParticipantsList } from "./ParticipantsList";
 import type { action as currentConversationAction } from "~/routes/conversations/outlets/current-conversation/CurrentConversation";
 import { useEffect } from "react";
 import type { loader as apiFriendshipsLoader } from "~/routes/api.friendships/route";
@@ -9,8 +8,10 @@ import styles from "./ConversationInfo.module.css";
 import classes from "~/css/classes.module.css";
 import PageHeader from "~/components/page-header/PageHeader";
 import useRootData from "~/hooks/useRootData";
-import DialogBox from "~/components/dialog-box/DialogBox";
 import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
+import GroupLayout from "./GroupLayout";
+import { getValidationErrors } from "~/utils/getValidationErrors";
+import ValidationErrors from "~/components/validation-errors/ValidationErrors";
 
 interface ConversationInfoProps {
     closeInfo: () => void;
@@ -32,14 +33,11 @@ export default function ConversationInfo({
 
     const isGroup = conversation.isGroup;
     const participants = conversation.participants;
-    const visibleParticipants = participants.slice(0, 11);
 
     const userB =
         !isGroup && participants.find((p) => p.userId !== loggedUser.id)?.user;
 
     const userBName = userB && `${userB.firstName} ${userB.lastName}`;
-
-    // const userBIsLoggedUserFriend =
 
     const title = isGroup ? conversation.title : userB && userBName;
 
@@ -53,19 +51,11 @@ export default function ConversationInfo({
 
     const creationDate = format(conversation.createdAt, "dd/mm/yyyy");
 
-    const description = isGroup && conversation.description;
-
     const messagesCount = conversation.messages.length;
 
     const loggedUserMessagesCount = conversation.messages.filter(
         (m) => m.senderId === loggedUser.id,
     ).length;
-
-    const owner = isGroup
-        ? participants.find((p) => p.role === "OWNER")?.user
-        : null;
-
-    const loggedUserIsGroupOwner = isGroup && owner?.id === loggedUser.id;
 
     const ppfHtml = (
         <img
@@ -111,245 +101,53 @@ export default function ConversationInfo({
     }, [isGroup, userB]);
 
     const countsContainerHtml = (
-        <div
-            className={`
-            ${styles.countsContainer}
-            ${classes.flexRowStartCenter}
-            `}
-        >
+        <div className={[styles.countsContainer, classes.flexColumn].join(" ")}>
+            <h3>Conversation Details</h3>
             {totalMessagesCountHtml}
             {loggedUserMessagesCountHtml}
             {creationDateCountHtml}
         </div>
     );
 
+    const validationErrors = getValidationErrors(actionFetcher.data);
     return (
         <section
-            className={`
-            ${styles.conversationInfo}
-            ${className ?? ""}
-            `}
+            className={[styles.conversationInfo, className ?? ""].join(" ")}
         >
             <PageHeader
-                className={`
-                    ${styles.header}
-                    ${classes.flexRowAlignCenterJustifyBetween}
-                    `}
+                className={[
+                    styles.header,
+                    classes.flexRowAlignCenterJustifyBetween,
+                ].join(" ")}
                 icon={isGroup ? "groups_3" : "domino_mask"}
                 title={isGroup ? "Group Conversation" : "Private Conversation"}
             >
                 <button
                     onClick={closeInfo}
-                    className={`
-                    ${styles.closeInfoButton}
-                    ${classes.flexRowStartCenter}
-                    ${classes.outline1}
-                    `}
+                    className={[
+                        styles.closeInfoButton,
+                        classes.flexRowStartCenter,
+                        classes.outline1,
+                    ].join(" ")}
                 >
                     <GoogleIcon className={styles.icon} icon="close" />
                     <span className={styles.text}>Close details</span>
                 </button>
             </PageHeader>
+            {validationErrors && (
+                <ValidationErrors
+                    errors={validationErrors.errors}
+                    title={validationErrors.message}
+                />
+            )}
             {isGroup ? (
-                <div
-                    className={`
-                    ${styles.wrapper}
-                    ${classes.flexRow}
-                    `}
-                >
-                    <div className={styles.groupLayout}>
-                        <div
-                            className={`
-                            ${styles.buttons}
-                            ${classes.flexRowAlignCenterJustifyEnd}
-                            `}
-                        >
-                            {loggedUserIsGroupOwner ? (
-                                <DialogBox
-                                    dialogBoxClassName={styles.dialogBoxWrapper}
-                                    buttonClassName={[
-                                        styles.deleteGroupButton,
-                                        classes.flexRowStartCenter,
-                                        classes.outline1,
-                                    ].join(" ")}
-                                    openModalButtonTitle="Confirm group deletion"
-                                    buttonContent={
-                                        <>
-                                            <GoogleIcon
-                                                icon="delete"
-                                                className={styles.icon}
-                                            />
-                                            <span className={styles.text}>
-                                                Delete group
-                                            </span>
-                                        </>
-                                    }
-                                >
-                                    <actionFetcher.Form
-                                        method="post"
-                                        className={`
-                                        ${styles.deleteGroupForm}
-                                        ${classes.flexColumn}
-                                        `}
-                                    >
-                                        <h2>Delete group?</h2>
-                                        <p>
-                                            If this group has other users,
-                                            ownership is going to be transferred
-                                            to one of them, otherwise, the group
-                                            and the messages in it are going to
-                                            be deleted.
-                                        </p>
-                                        <button
-                                            name="intent"
-                                            value="delete-group"
-                                            type="submit"
-                                            className={`
-                                            ${classes.outline1}
-                                            ${styles.confirmButton}
-                                            `}
-                                        >
-                                            Delete group
-                                        </button>
-                                    </actionFetcher.Form>
-                                </DialogBox>
-                            ) : null}
-                            <DialogBox
-                                dialogBoxClassName={styles.dialogBoxWrapper}
-                                buttonClassName={[
-                                    styles.leaveGroupButton,
-                                    classes.flexRowStartCenter,
-                                    classes.outline1,
-                                ].join(" ")}
-                                openModalButtonTitle="Confirm leave group"
-                                buttonContent={
-                                    <>
-                                        <GoogleIcon
-                                            icon="door_open"
-                                            className={styles.icon}
-                                        />
-                                        <span className={styles.text}>
-                                            Leave group
-                                        </span>
-                                    </>
-                                }
-                            >
-                                <actionFetcher.Form
-                                    method="post"
-                                    className={[
-                                        styles.leaveGroupForm,
-                                        classes.flexColumn,
-                                    ].join(" ")}
-                                >
-                                    <h2>Leave group?</h2>
-                                    <p>
-                                        Please confirm you want to leave this
-                                        group.
-                                    </p>
-                                    <button
-                                        type="submit"
-                                        name="intent"
-                                        value="leave-group"
-                                        className={[
-                                            classes.outline1,
-                                            styles.confirmButton,
-                                        ].join(" ")}
-                                    >
-                                        Leave group
-                                    </button>
-                                </actionFetcher.Form>
-                            </DialogBox>
-                        </div>
-                        {ppfHtml}
-                        {titleHtml}
-                        {isGroup ? (
-                            <p className={styles.description}>{description}</p>
-                        ) : null}
+                <div className={[styles.wrapper, classes.flexRow].join(" ")}>
+                    <GroupLayout
+                        fetcher={actionFetcher}
+                        conversation={conversation}
+                    >
                         {countsContainerHtml}
-                        <DialogBox
-                            dialogClassName={styles.participantsDialog}
-                            dialogBoxClassName={styles.participantsDialogBox}
-                            openModalButtonTitle="Show participants list"
-                            buttonContent={
-                                <section
-                                    className={[
-                                        styles.participants,
-                                        classes.flexColumn,
-                                    ].join(" ")}
-                                >
-                                    <h4>Participants</h4>
-                                    <div
-                                        className={[
-                                            styles.participantsContainer,
-                                            classes.flexRowStartCenter,
-                                        ].join(" ")}
-                                    >
-                                        {visibleParticipants.map((p) => {
-                                            const participantPpf =
-                                                p.user.profilePictureUrl;
-                                            const participantName = `${p.user.firstName} ${p.user.lastName}`;
-
-                                            return (
-                                                <li
-                                                    key={p.userId}
-                                                    className={[
-                                                        styles.participant,
-                                                        classes.gridCenter,
-                                                    ].join(" ")}
-                                                >
-                                                    <img
-                                                        src={participantPpf}
-                                                        alt={`${participantName} avatar`}
-                                                        className={[
-                                                            styles.ppf,
-                                                            classes.pictureSmall,
-                                                            classes.correctImage,
-                                                            classes.profilePictureRound,
-                                                        ].join(" ")}
-                                                    />
-                                                </li>
-                                            );
-                                        })}
-                                        {participants.length >
-                                        visibleParticipants.length ? (
-                                            <li
-                                                className={[
-                                                    styles.participant,
-                                                    styles.moreParticipants,
-                                                    classes.gridCenter,
-                                                ].join(" ")}
-                                            >
-                                                <div
-                                                    className={[
-                                                        styles.ppf,
-                                                        classes.pictureSmall,
-                                                        classes.correctImage,
-                                                        classes.profilePictureRound,
-                                                        classes.gridCenter,
-                                                    ].join(" ")}
-                                                >
-                                                    <span
-                                                        className={styles.count}
-                                                    >
-                                                        {
-                                                            visibleParticipants.length
-                                                        }
-                                                        +
-                                                    </span>
-                                                </div>
-                                            </li>
-                                        ) : null}
-                                    </div>
-                                </section>
-                            }
-                        >
-                            <h3 className={styles.participantsDialogTitle}>
-                                Participants in "{title}" group (
-                                {participants.length}){" "}
-                            </h3>
-                            <ParticipantsList participants={participants} />
-                        </DialogBox>
-                    </div>
+                    </GroupLayout>
                 </div>
             ) : (
                 <div className={styles.privateLayout}>

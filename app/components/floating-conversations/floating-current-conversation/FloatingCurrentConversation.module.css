@@ -311,21 +311,8 @@
     gap: var(--size-1);
 
     .validationErrors {
-        background-color: var(--color-error-dimmed);
-        padding: var(--size-2);
-        gap: var(--size-2);
-        border: 1px solid var(--color-error);
-
-        .title {
-            font-size: var(--font-size-1);
-        }
-
-        .errors {
-            padding-left: var(--size-3);
-
-            .error {
-                font-size: var(--font-size-1);
-            }
+        h3 {
+            font-size: var(--font-size-2);
         }
     }
 

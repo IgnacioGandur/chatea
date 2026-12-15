@@ -1,3 +1,4 @@
+import brokenImage from "/images/broken-image.png";
 import MessageReadTick from "~/routes/conversations/outlets/current-conversation/conversation-messages/MessageReadTick";
 import type { loader as LoadMoreMessages } from "~/routes/api.conversations.$id.messages/route";
 import LoadMoreMessagesButton from "./LoadMoreMessagesButton";
@@ -159,6 +160,10 @@ export default function MessagesList({
                             hasAttachment &&
                             attachment.fileType.includes("image") ? (
                                 <img
+                                    onError={(e) => {
+                                        e.currentTarget.onerror = null;
+                                        e.currentTarget.src = brokenImage;
+                                    }}
                                     className={`
                                     ${styles.attachment}
                                     ${classes.correctImage}

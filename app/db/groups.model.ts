@@ -23,6 +23,22 @@ class Group {
         this.prisma = prisma;
     }
 
+    async updateGroupFields(
+        id: number,
+        fields: {
+            title?: string;
+            description?: string;
+            profilePicture?: string;
+        },
+    ) {
+        return await this.prisma.conversation.update({
+            where: {
+                id,
+            },
+            data: fields,
+        });
+    }
+
     async getGroupById(conversationId: number) {
         return await this.prisma.conversation.findUnique({
             where: {

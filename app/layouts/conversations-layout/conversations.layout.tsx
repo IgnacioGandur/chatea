@@ -1,8 +1,9 @@
+import toast from "react-hot-toast";
 import FilteringClear from "~/components/filtering-clear/FilteringClear";
 import type { FilterOption } from "~/types/FilterOption";
 import classes from "~/css/classes.module.css";
 import styles from "./conversations.layout.module.css";
-import { NavLink, Outlet, useParams } from "react-router";
+import { NavLink, Outlet, useParams, useSearchParams } from "react-router";
 import ConversationsSidebar from "~/routes/conversations/conversations-sidebar/ConversationsSidebar";
 import type { Route } from "./+types/conversations.layout";
 import conversationsModel from "~/db/conversation.model";
@@ -10,6 +11,7 @@ import { getLoggedUserId } from "~/utils/getLoggedUserId";
 import PageHeader from "~/components/page-header/PageHeader";
 import FilteringSection from "~/components/filtering-section/FilteringSection";
 import { GoogleIcon } from "~/components/google-icon/GoogleIcon";
+import { useEffect } from "react";
 
 export async function loader({ request }: Route.LoaderArgs) {
     const { loggedUserId: userId } = await getLoggedUserId(request);
@@ -34,6 +36,14 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function ConversationLayout({
     loaderData,
 }: Route.ComponentProps) {
+    const [searchParams] = useSearchParams();
+    const message = searchParams.get("message");
+
+    const paramMessages = {
+        "group-deleted": "Your group was deleted!",
+        "left-group": "You left the group!",
+    } as const;
+
     const { id: conversationId } = useParams();
     const { conversationsPagePromise, conversationsCountPromise, q, filter } =
         loaderData;
@@ -50,6 +60,12 @@ export default function ConversationLayout({
             value: "private",
         },
     ];
+
+    useEffect(() => {
+        if (message && message in paramMessages) {
+            toast.success(paramMessages[message as keyof typeof paramMessages]);
+        }
+    }, [message]);
 
     return (
         <main

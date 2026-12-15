@@ -25,7 +25,7 @@ export default function ValidationErrors({
             ].join(" ")}
         >
             <h3 className={styles.title}>{title}</h3>
-            {errors ? (
+            {errors && errors.length > 0 ? (
                 <ul className={styles.errors}>
                     {errors.map((e, i) => {
                         return (

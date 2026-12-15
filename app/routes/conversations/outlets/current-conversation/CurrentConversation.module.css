@@ -144,28 +144,6 @@
     }
 }
 
-/* Update grid when conversation 'showInfo' is enabled */
-.currentConversation,
-.infoVisible {
-    grid-template-areas:
-        "validationErrors info"
-        "header info"
-        "messages info"
-        "sendMessage info";
-    grid-template-columns: 1fr 250px;
-}
-
-/* Update grid when conversation 'showInfo' is disabled */
-.currentConversation,
-.infoHidden {
-    grid-template-areas:
-        "validationErrors"
-        "header"
-        "messages"
-        "sendMessage";
-    grid-template-columns: 1fr;
-}
-
 @media screen and (max-width: 1024px) {
     .currentConversation {
         .header {

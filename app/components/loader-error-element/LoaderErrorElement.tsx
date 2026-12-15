@@ -20,6 +20,11 @@ export default function LoaderErrorElement({
 
     return (
         <section className={styles.error}>
+            <title>We were not able to load this page... | Chateá!</title>
+            <meta
+                name="description"
+                content="Something went wrong when loading this page."
+            />
             <h1
                 className={`
                 ${styles.title}

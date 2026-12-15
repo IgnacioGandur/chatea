@@ -61,6 +61,7 @@
                 }
 
                 .textContent {
+                    word-break: break-all;
                     font-size: var(--font-size-2);
                     padding: var(--size-2);
                 }
@@ -143,6 +144,7 @@
 
         .sender {
             gap: var(--size-2);
+            text-decoration: none;
 
             .nameAndRoleIcon {
                 gap: var(--size-1);

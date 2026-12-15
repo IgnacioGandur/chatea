@@ -104,6 +104,7 @@
                     position: absolute;
                     font-size: var(--icon-size-1);
                     font-variation-settings: "FILL" 1;
+                    color: var(--color-text);
                 }
 
                 .groupIcon {

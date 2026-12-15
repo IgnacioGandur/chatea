@@ -1,3 +1,4 @@
+import classes from "~/css/classes.module.css";
 import { type ReactNode, useId } from "react";
 import styles from "./Popover.module.css";
 
@@ -31,10 +32,14 @@ export default function Popover({
             `}
         >
             <button
+                type="button"
                 aria-label={anchorButtonAriaLabel}
                 title={anchorButtonTitle}
                 popoverTarget={id}
-                className={anchorButtonClass ?? styles.anchor}
+                className={[
+                    anchorButtonClass ?? styles.anchor,
+                    classes.outline1,
+                ].join(" ")}
                 style={{
                     anchorName,
                 }}

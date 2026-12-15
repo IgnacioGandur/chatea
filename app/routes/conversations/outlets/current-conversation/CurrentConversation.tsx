@@ -7,9 +7,6 @@ import classes from "~/css/classes.module.css";
 // Assets
 import avatar from "/images/avatar.png";
 
-// Validators
-// import validateMessageInConversation from "~/validators/validateMessageInConversation";
-
 // Db
 // import messagesModel from "~/db/message.model";
 import conversationsModel from "~/db/conversation.model";
@@ -60,6 +57,12 @@ import validateGroupDeletion from "~/validators/validateGroupDeletion";
 import validateParticipantLeavingGroup from "~/validators/validateParticipantLeavingGroup";
 import conversationModel from "~/db/conversation.model";
 import { RouteErrorBoundary } from "~/components/route-error-boundary/RouteErrorBoundary";
+import LoaderErrorElement from "~/components/loader-error-element/LoaderErrorElement";
+import { checkIfUrlPointsToImage } from "~/validators/custom-validators/checkIfUrlPointsToImage";
+import { imageFileSchema } from "~/validators/custom-validators/imageFileSchema";
+import { emptyToUndefined } from "./emptyToUndefined";
+import { uploadGroupConversationAvatar } from "~/supabase/uploadGroupConversationAvatar";
+// import { uploadGroupConversationAvatar } from "~/supabase/uploadGroupConversationAvatar";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
     const { loggedUserId } = await getLoggedUserId(request);
@@ -159,7 +162,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
 const validIntents = [
     "leave-group",
-    "edit-group",
+    "update-group",
     "delete-group",
     "remove-user",
     "update-participant-role",
@@ -175,6 +178,7 @@ type FormValues = {
     message: string;
     conversationId: string;
     profilePictureUrl: string;
+    profilePictureFile: File;
     title: string;
     description: string;
     participantId: string;
@@ -206,7 +210,10 @@ export async function action({ request, params }: Route.ActionArgs) {
 
     const intentValidation = z
         .object({
-            intent: z.enum(validIntents),
+            intent: z.enum(
+                validIntents,
+                `Intent: "${values.intent}" is not valid.`,
+            ),
         })
         .safeParse({ intent: values.intent });
 
@@ -219,50 +226,161 @@ export async function action({ request, params }: Route.ActionArgs) {
     }
 
     switch (values.intent) {
-        case "edit-group": {
-            const { profilePictureUrl, title, description } = values;
+        case "update-group": {
+            const {
+                title,
+                description,
+                profilePictureUrl,
+                profilePictureFile,
+            } = values;
 
-            if (!profilePictureUrl && !title && !description) {
+            if (
+                !emptyToUndefined(title) &&
+                !emptyToUndefined(description) &&
+                !emptyToUndefined(profilePictureUrl) &&
+                !emptyToUndefined(profilePictureFile)
+            ) {
                 return {
                     success: false,
-                    message: "Invalid field to update.",
-                    errors: [
+                    message: "No fields to update.",
+                    errors: [],
+                };
+            }
+
+            if (title) {
+                const validation = z
+                    .string()
+                    .trim()
+                    .min(3, "Title should be at least 3 characters long.")
+                    .max(30, "Title should be 30 characters max.")
+                    .safeParse(title);
+
+                if (!validation.success) {
+                    return {
+                        success: false,
+                        message: "Failed updating group title: ",
+                        errors: validation.error.issues,
+                    };
+                }
+
+                const updatedGroup = await groupsModel.updateGroupFields(
+                    validateConversation.data.conversationId,
+                    {
+                        title: validation.data,
+                    },
+                );
+
+                return {
+                    success: true,
+                    message: "Group title updated!",
+                    updatedGroup,
+                };
+            }
+
+            if (description) {
+                const validation = z
+                    .string()
+                    .trim()
+                    .min(
+                        10,
+                        "Description should be at least 10 characters  long.",
+                    )
+                    .max(100, "Description should be 100 characters max.")
+                    .safeParse(description);
+
+                if (!validation.success) {
+                    return {
+                        success: false,
+                        message: "Failed updating group description: ",
+                        errors: validation.error.issues,
+                    };
+                }
+
+                const updatedGroup = await groupsModel.updateGroupFields(
+                    validateConversation.data.conversationId,
+                    {
+                        description: validation.data,
+                    },
+                );
+
+                return {
+                    success: true,
+                    message: "Group description updated!",
+                    updatedGroup,
+                };
+            }
+
+            if (profilePictureUrl) {
+                const validation = await z
+                    .string()
+                    .trim()
+                    .min(1, "Profile picture URL can't be empty.")
+                    .refine(
+                        checkIfUrlPointsToImage,
+                        "The URL should point to an image.",
+                    )
+                    .safeParseAsync(profilePictureUrl);
+
+                if (!validation.success) {
+                    return {
+                        success: false,
+                        message: "Failed updating group profile picture URL: ",
+                        errors: validation.error.issues,
+                    };
+                }
+
+                const updatedGroup = await groupsModel.updateGroupFields(
+                    validateConversation.data.conversationId,
+                    {
+                        profilePicture: validation.data,
+                    },
+                );
+
+                return {
+                    success: true,
+                    message: "Group profile picture updated!",
+                    updatedGroup,
+                };
+            }
+
+            if (profilePictureFile) {
+                const validation =
+                    await imageFileSchema.safeParseAsync(profilePictureFile);
+
+                if (!validation.success) {
+                    return {
+                        success: false,
+                        message: "Failed updating group profile picture file: ",
+                        errors: validation.error.issues,
+                    };
+                }
+
+                try {
+                    const supabasePublicUrl =
+                        await uploadGroupConversationAvatar(
+                            validateConversation.data.conversationId,
+                            validation.data.blob,
+                        );
+
+                    const updatedGroup = await groupsModel.updateGroupFields(
+                        validateConversation.data.conversationId,
                         {
-                            message:
-                                "You should provide a profile picture, title or description field.",
+                            profilePicture: supabasePublicUrl,
                         },
-                    ],
-                };
+                    );
+
+                    return {
+                        success: true,
+                        message: "Group profile picture updated!",
+                        updatedGroup,
+                    };
+                } catch (e) {
+                    return {
+                        success: false,
+                        message: e,
+                    };
+                }
             }
-
-            const validation = profilePictureUrl
-                ? await validateGroupUpdate.profilePicture(profilePictureUrl)
-                : title
-                  ? validateGroupUpdate.title(title)
-                  : validateGroupUpdate.description(description);
-
-            if (!validation.success) {
-                return {
-                    success: false,
-                    message: "Group update failed.",
-                    errors: validation.error.issues,
-                };
-            }
-
-            const field = profilePictureUrl
-                ? "profilePicture"
-                : title
-                  ? "title"
-                  : "description";
-
-            const value = profilePictureUrl || title || description;
-
-            await groupsModel.updateGroup(Number(conversationId), field, value);
-
-            return {
-                success: true,
-                message: "Group updated!",
-            };
         }
 
         case "remove-user": {
@@ -461,9 +579,11 @@ export async function action({ request, params }: Route.ActionArgs) {
 
             await groupsModel.deleteGroup(validation.data.conversationId);
 
-            return replace(
-                `/conversations?message=${"something random goes here".replaceAll(" ", "+")}`,
-            );
+            return replace(`/conversations?message=group-deleted`);
+
+            // return replace(
+            //     `/conversations?message=${"something random goes here".replaceAll(" ", "+")}`,
+            // );
             // return redirect("/conversations?m=group-deleted", {replace:true});
         }
 
@@ -513,9 +633,7 @@ export async function action({ request, params }: Route.ActionArgs) {
                     // delete the group.
                     await groupsModel.deleteGroup(cId);
 
-                    return redirect(
-                        `/conversations?m=${encodeURIComponent("exited group successfully!")}`,
-                    );
+                    return redirect(`/conversations?message=left-group`);
                 }
             } else {
                 await participantModel.deleteParticipantFromConversation(
@@ -523,13 +641,12 @@ export async function action({ request, params }: Route.ActionArgs) {
                     cId,
                 );
 
-                return redirect(
-                    `/conversations?m=${encodeURIComponent("Exited group successfully!")}`,
-                );
+                return redirect(`/conversations?message=left-group`);
             }
         }
 
         default: {
+            console.error("Intent for CurrentConversation not provided.");
             return {
                 success: false,
                 message: "Invalid intent.",
@@ -642,7 +759,15 @@ export default function CurrentConversation({
             key={conversationId}
             fallback={<CustomPageLoader message="Loading conversation..." />}
         >
-            <Await resolve={conversationPromise}>
+            <Await
+                resolve={conversationPromise}
+                errorElement={
+                    <LoaderErrorElement
+                        icon="bomb"
+                        title="We were not able to get the current conversation"
+                    />
+                }
+            >
                 {(promise) => {
                     const conversation = promise?.conversation;
                     const messagesNextCursor =
@@ -685,11 +810,10 @@ export default function CurrentConversation({
 
                     return (
                         <section
-                            className={`
-                            ${styles.currentConversation}
-                            ${classes.flexColumn}
-                            ${showInfo ? styles.infoVisible : styles.infoHidden}
-                            `}
+                            className={[
+                                styles.currentConversation,
+                                classes.flexColumn,
+                            ].join(" ")}
                         >
                             {sendMessageValidationErrors ? (
                                 <ValidationErrors

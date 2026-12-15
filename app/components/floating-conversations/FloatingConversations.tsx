@@ -21,6 +21,7 @@ export default function FloatingConversations() {
 
     const rootData = useRootData();
     const user = rootData?.user;
+    const userId = user?.id;
 
     const [state, setState] = useState<FloatingConversationState>("closed");
 
@@ -33,7 +34,8 @@ export default function FloatingConversations() {
     // When the user logs in/out, close the floating conversation.
     useEffect(() => {
         setState("closed");
-    }, [user]);
+        setConversationId(null);
+    }, [userId]);
     // ===========================================================
 
     // Mini Buttons
